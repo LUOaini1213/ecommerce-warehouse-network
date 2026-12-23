@@ -74,6 +74,7 @@ def main():
         "by_route_top": rows(data.query(con, "07_by_route.sql", days=days).head(40)),
         "by_month": rows(data.query(con, "08_by_month.sql", days=days)),
         "by_distance": rows(data.query(con, "09_by_distance.sql")),
+        "by_handover_week": [{**r, "week": str(r["week"])[:10]} for r in rows(data.query(con, "14_by_handover_week.sql"))],
     })
     con.close()
     print(quality.to_string(index=False))

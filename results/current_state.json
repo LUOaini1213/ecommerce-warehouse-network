@@ -1472,5 +1472,72 @@
    "median_transit_days": 14.7868,
    "avg_transit_days": 17.7594
   }
+ ],
+ "by_handover_week": [
+  {
+   "week": "2018-04-02",
+   "parcels": 1675,
+   "median_transit_days": 7.0888
+  },
+  {
+   "week": "2018-04-09",
+   "parcels": 1443,
+   "median_transit_days": 6.6486
+  },
+  {
+   "week": "2018-04-16",
+   "parcels": 1556,
+   "median_transit_days": 6.9339
+  },
+  {
+   "week": "2018-04-23",
+   "parcels": 1589,
+   "median_transit_days": 6.9783
+  },
+  {
+   "week": "2018-04-30",
+   "parcels": 1432,
+   "median_transit_days": 6.243
+  },
+  {
+   "week": "2018-05-07",
+   "parcels": 1851,
+   "median_transit_days": 6.1733
+  },
+  {
+   "week": "2018-05-14",
+   "parcels": 1841,
+   "median_transit_days": 6.1289
+  },
+  {
+   "week": "2018-05-21",
+   "parcels": 1139,
+   "median_transit_days": 11.9523
+  },
+  {
+   "week": "2018-05-28",
+   "parcels": 770,
+   "median_transit_days": 7.8763
+  },
+  {
+   "week": "2018-06-04",
+   "parcels": 1380,
+   "median_transit_days": 6.5462
+  },
+  {
+   "week": "2018-06-11",
+   "parcels": 1509,
+   "median_transit_days": 6.1338
+  },
+  {
+   "week": "2018-06-18",
+   "parcels": 1359,
+   "median_transit_days": 5.3173
+  },
+  {
+   "week": "2018-06-25",
+   "parcels": 1418,
+   "median_transit_days": 5.0929
+  }
  ]
 }
