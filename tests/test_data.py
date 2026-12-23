@@ -19,13 +19,13 @@ def test_buyers_and_sellers_with_a_wrong_state_are_both_dropped(con):
         SELECT count(*) FILTER (WHERE zc.state <> c.state), count(*) FILTER (WHERE zs.state <> s.state)
         FROM orders_all o JOIN raw_orders r USING (order_id) JOIN raw_customers c USING (customer_id)
         JOIN zip_points zc ON zc.zip = c.zip JOIN order_items_sum i USING (order_id)
-        JOIN raw_sellers s USING (seller_id) JOIN zip_points zs ON zs.zip = s.zip
+        JOIN raw_sellers s ON s.seller_id = i.seller_id JOIN zip_points zs ON zs.zip = s.zip
         WHERE o.drop_reason = '登记的州和邮编所在的州不一致'""").fetchone()
     assert wrong == (3, 4)
 
 
 def test_weekday_table_by_hand(con, orders):
-    table = data.query(con, "16_by_weekday.sql").set_index("weekday")
+    table = data.query(con, "07_by_weekday.sql").set_index("weekday")
     assert table.index.tolist() == [1, 2, 3, 4, 5, 6, 7]
     handed = orders.handed_at.dt.day_of_week.value_counts(normalize=True).sort_index()
     paid = (orders.bought_at + pd.to_timedelta(orders.pay_days, unit="D")).dt.day_of_week.value_counts(normalize=True).sort_index()
@@ -87,22 +87,14 @@ def test_distance_column_matches_the_coordinates(orders):
     assert np.allclose(km, orders.km, atol=1e-6)
 
 
-def test_on_time_compares_calendar_days(con):
-    row = con.execute("""SELECT count(*) FROM orders o JOIN orders_all a USING (order_id)
-                         WHERE o.on_time <> (CAST(a.delivered_at AS DATE) <= CAST(a.promised_at AS DATE))""").fetchone()[0]
-    assert row == 0
-    shares = con.execute("SELECT avg(on_time::INT) FROM orders").fetchone()[0]
-    assert 0.5 < shares < 1.0                            # the invented promise is kept most of the time, not always
-
-
 def test_weekly_demand_counts_every_order_and_starts_on_monday(con):
-    weekly = data.query(con, "10_weekly_demand.sql")
+    weekly = data.query(con, "09_weekly_demand.sql")
     assert weekly.orders.sum() == con.execute("SELECT count(*) FROM raw_orders").fetchone()[0]
     assert (pd.to_datetime(weekly.week).dt.day_of_week == 0).all()
 
 
 def test_product_sales_window_is_the_90_days_before(con):
-    sales = data.query(con, "11_product_sales.sql", decision_day="2018-04-02")
+    sales = data.query(con, "10_product_sales.sql", day="2018-04-02")
     raw = con.execute("""SELECT i.product_id, o.bought_at FROM raw_items i JOIN raw_orders o USING (order_id)""").df()
     day = pd.Timestamp("2018-04-02")
     inside = raw[(raw.bought_at >= day - pd.Timedelta(days=90)) & (raw.bought_at < day)]
@@ -112,7 +104,7 @@ def test_product_sales_window_is_the_90_days_before(con):
 @pytest.mark.parametrize("units", [1, 3])
 def test_popular_products_use_only_past_sales(con, units):
     """Recompute the list with pandas; an order may never make its own product popular."""
-    flags = data.query(con, "12_popular_orders.sql", min_units=units).set_index("order_id").popular
+    flags = data.query(con, "11_popular_orders.sql", min_units=units).set_index("order_id").popular
     raw = con.execute("SELECT i.order_id, i.product_id, o.bought_at FROM raw_items i JOIN raw_orders o USING (order_id)").df()
     raw["month"] = raw.bought_at.dt.to_period("M").dt.start_time
     expected = {}
@@ -147,18 +139,35 @@ def test_an_order_still_on_the_road_on_the_decision_day_is_not_learned_from():
     assert learn.order_id.tolist() == ["known"] and test.order_id.tolist() == ["first test day"]
 
 
-def test_monthly_table_uses_all_orders_for_volume(con):
-    table = data.query(con, "08_by_month.sql", days=7)
-    assert table.all_orders.sum() == con.execute("SELECT count(*) FROM raw_orders").fetchone()[0]
-    assert table.usable_orders.sum() == make_fixture.GOOD_ORDERS
+def test_order_lines_hold_every_order_of_the_period(con):
+    """Also orders that were cancelled later or cannot be used: a warehouse must be ready for them, too."""
+    lines = data.query(con, "12_order_lines.sql", first="2018-04-02", end="2018-08-20")
+    raw = con.execute("""SELECT o.order_id, o.bought_at, i.product_id, c.state FROM raw_items i JOIN raw_orders o USING (order_id)
+                         JOIN raw_customers c USING (customer_id)""").df()
+    inside = raw[(raw.bought_at >= "2018-04-02") & (raw.bought_at < "2018-08-20")]
+    assert lines.units.sum() == len(inside) and lines.order_id.nunique() == inside.order_id.nunique()
+    assert lines.units.max() == 2 and lines.bought_at.is_monotonic_increasing
+    assert lines.set_index("order_id").state.to_dict() == inside.set_index("order_id").state.to_dict()
+    usable = con.execute("SELECT count(*) FROM orders WHERE bought_at >= '2018-04-02' AND bought_at < '2018-08-20'").fetchone()[0]
+    assert lines.order_id.nunique() > usable
 
 
-def test_state_tables_agree_with_pandas(con, orders):
-    by_state = data.query(con, "05_by_destination.sql", days=7).set_index("state")
-    check = orders.groupby("to_state")
-    assert np.allclose(by_state.avg_days.sort_index(), check.total_days.mean())
-    assert np.allclose(by_state.share_within_target.sort_index(), check.total_days.apply(lambda d: (d <= 7).mean()))
-    assert by_state.order_share.sum() == pytest.approx(1.0)
+def test_shares_per_state_agree_with_pandas(con, orders):
+    table = data.query(con, "05_by_state.sql").set_index("state")
+    assert len(table) == 27 and table.destination_share.sum() == pytest.approx(1.0) and table.origin_share.sum() == pytest.approx(1.0)
+    assert table.destination_share["SP"] == pytest.approx((orders.to_state == "SP").mean())
+    assert table.origin_share["SP"] == pytest.approx((orders.from_state == "SP").mean()) and table.origin_share["AC"] == 0
+
+
+def test_the_map_leaves_out_cells_in_the_wrong_state():
+    """A cell of state B in the middle of state A has a wrong position. A lonely cell far away is fine."""
+    con = data.duckdb.connect()
+    rows = [(0.4 * y + 0.1, 0.4 * x + 0.1, "B" if (y, x) == (1, 1) else "A") for y in range(3) for x in range(3)] + [(8.1, 8.1, "C")]
+    con.execute("CREATE TABLE zip_points (lat DOUBLE, lng DOUBLE, state VARCHAR)")
+    con.executemany("INSERT INTO zip_points VALUES (?, ?, ?)", rows)
+    points = data.query(con, "14_map_points.sql")
+    con.close()
+    assert points.state.value_counts().to_dict() == {"A": 8, "C": 1} and (points.lat[points.state == "C"] == 8.2).all()
 
 
 def test_slowdown_compares_the_two_windows(con, orders):

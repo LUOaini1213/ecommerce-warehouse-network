@@ -1,4 +1,4 @@
-"""Stock on the shelves of a warehouse, counted in whole units.
+"""How much a warehouse plans to keep on its shelves, counted in whole units.
 
 A warehouse keeps `s` units of a product, on the shelf or already ordered. Until new stock arrives,
 customers want `m` units on average, at random moments (Poisson). Then
@@ -6,16 +6,17 @@ customers want `m` units on average, at random moments (Poisson). Then
     units on the shelf, on average          P(demand <= 0) + P(demand <= 1) + ... + P(demand <= s - 1)
 so one more unit raises the chance by P(demand = s) and fills the shelf by P(demand <= s) units.
 
-The cheapest stock for a promised in-stock rate: start with empty shelves and always add the unit
+The cheapest stock for a planned in-stock rate: start with empty shelves and always add the unit
 that serves the most extra orders per reais lying on the shelf, until enough orders find their
-product. Most products here sell one or two units in 90 days. The usual square-root rule would keep
-fractions of a unit of them and make every extra warehouse look too cheap.
+product. Most products here sell a few units in 90 days, so fractions of a unit would be misleading.
+
+This is only the plan. It assumes that every product keeps selling as it did. How many real orders
+find their goods on these shelves is counted in shelf_replay.py.
 """
 import numpy as np
 from scipy.special import gammaln
 
 SALES_WEEKS = 90.0 / 7.0                     # product sales are counted over 90 days
-SIZES = np.geomspace(0.001, 200.0, 90)       # the cost curve is computed here and read in between
 
 
 def demand_table(wanted):
@@ -34,7 +35,7 @@ def useful_units(wanted):
 class Shelves:
     """What a warehouse has to keep on its shelves, depending on its size.
 
-    Size 1.0 means: it sells as many units of every product as the whole country did in the sample.
+    The size is the share of the country's orders that come from the states of the warehouse.
     """
 
     def __init__(self, units_90_days, price, in_stock_rate, replenish_weeks):
@@ -43,45 +44,39 @@ class Shelves:
         self.rate, self.weeks = in_stock_rate, replenish_weeks
         # products that sell equally fast share one row of the demand table
         self.speeds, self.speed = np.unique(self.per_week, return_inverse=True)
-        self._curve = None
 
-    def _table(self, size, slower=1.0):
-        return demand_table(self.speeds * size * self.weeks * slower)
+    def _table(self, size):
+        return demand_table(self.speeds * size * self.weeks)
 
     def cheapest_levels(self, size):
-        """Units to keep of every product so that the promised share of orders finds its product."""
+        """Units to keep of every product so that the planned share of orders finds its product."""
         exactly, up_to = self._table(size)
         steps = useful_units(self.speeds * size * self.weeks)[self.speed]
         product = np.repeat(np.arange(len(steps)), steps)
         unit = np.arange(len(product)) - np.repeat(np.cumsum(steps) - steps, steps)     # 0, 1, 2 ... per product
-        # extra chance / extra units on the shelf. The first units of a product that sells very fast
-        # have a chance too small for the computer (0 / 0); the ratio is then 1, the best there is.
-        gain = np.divide(exactly, up_to, out=np.ones_like(up_to), where=up_to > 0)
-        per_reais = gain[self.speed[product], unit] * self.per_week[product] / self.price[product]
-        best_first = np.argsort(-per_reais, kind="stable")
+        gain = (exactly / up_to)[self.speed[product], unit]                             # extra chance per extra unit on the shelf
+        best_first = np.argsort(-gain * self.per_week[product] / self.price[product], kind="stable")
         served = np.cumsum(exactly[self.speed[product], unit][best_first] * self.per_week[product[best_first]])
         enough = int(np.searchsorted(served, self.rate * self.per_week.sum())) + 1
         return np.bincount(product[best_first[:enough]], minlength=len(steps))
 
-    def equal_levels(self, size):
-        """The stricter promise, for comparison: every single product reaches the in-stock rate."""
+    def found(self, size, levels):
+        """Planned share of the orders that find their product."""
         _, up_to = self._table(size)
-        return ((up_to < self.rate).sum(axis=1) + 1)[self.speed]
+        chance = np.column_stack([np.zeros(len(up_to)), up_to])[self.speed, levels]
+        return float((chance * self.per_week).sum() / self.per_week.sum())
 
-    def exact_value(self, size, levels):
-        """Average value (reais) of the units on the shelf."""
+    def value(self, size, levels=None):
+        """Average value (reais) of the units on the shelf; with the cheapest levels if none are given."""
+        levels = self.cheapest_levels(size) if levels is None else levels
         _, up_to = self._table(size)
         on_shelf = np.cumsum(np.column_stack([np.zeros(len(up_to)), up_to]), axis=1)
         return float((on_shelf[self.speed, levels] * self.price).sum())
 
-    def found(self, size, levels, slower=1.0):
-        """Share of the orders that find their product, if new stock takes `slower` times as long."""
-        _, up_to = self._table(size, slower)
-        chance = np.column_stack([np.zeros(len(up_to)), up_to])[self.speed, levels]
-        return float((chance * self.per_week).sum() / self.per_week.sum())
-
-    def value(self, size):
-        """Value on the shelf with the cheapest stock, read from a curve so that it can be used often."""
-        if self._curve is None:
-            self._curve = np.log([self.exact_value(s, self.cheapest_levels(s)) for s in SIZES])
-        return float(np.exp(np.interp(np.log(size), np.log(SIZES), self._curve)))
+    def straight_line(self, sizes=np.geomspace(0.05, 1.0, 13)):
+        """The same value as a fixed part per warehouse plus a part that grows with its size, for the
+        integer programme. Returns both parts and the largest error as a share of the exact value."""
+        exact = np.array([self.value(size) for size in sizes])
+        columns = np.column_stack([np.ones(len(sizes)), sizes]) / exact[:, None]        # errors count as shares, not in reais
+        (fixed, growing), *_ = np.linalg.lstsq(columns, np.ones(len(sizes)), rcond=None)
+        return float(fixed), float(growing), float(np.abs((fixed + growing * sizes) / exact - 1).max())

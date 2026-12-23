@@ -29,10 +29,13 @@ def test_days_formula_predicts_the_average_not_too_low(orders, learned):
 def test_weights_count_orders_several_times(orders):
     """Used to redraw the learning weeks: weight 2 must be the same as having the order twice."""
     twice = orders.prep_days > 2
-    weighted = formulas.fit_days(orders, weight=np.where(twice, 2.0, 1.0))
-    doubled = formulas.fit_days(pd.concat([orders, orders[twice]], ignore_index=True))
+    weight, longer = np.where(twice, 2.0, 1.0), pd.concat([orders, orders[twice]], ignore_index=True)
+    weighted, doubled = formulas.fit_days(orders, weight), formulas.fit_days(longer)
     assert (weighted.power, weighted.same_state) == pytest.approx((doubled.power, doubled.same_state), rel=1e-5)
     assert weighted.power != pytest.approx(formulas.fit_days(orders).power, rel=1e-5)
+    weighted, doubled = formulas.fit_freight(orders, weight), formulas.fit_freight(longer)
+    assert (weighted.start, weighted.per_kg) == pytest.approx((doubled.start, doubled.per_kg), rel=1e-6)
+    assert weighted.start != pytest.approx(formulas.fit_freight(orders).start, rel=1e-5)
 
 
 def test_freight_by_hand():
@@ -62,8 +65,7 @@ def test_route_median_and_its_fallbacks():
 
 
 def test_errors_by_hand():
-    e = formulas.errors([10, 20], [12, 15])
-    assert e == {"average_error": 3.5, "average_error_share": round(7 / 30, 4), "bias": -1.5, "bias_share": -0.1}
+    assert formulas.errors([10, 20], [12, 15]) == {"average_error": 3.5, "bias": -1.5}
 
 
 def test_same_level_keeps_the_ratios():
@@ -101,7 +103,26 @@ def test_local_check_notices_a_formula_that_promises_too_much():
     table, formula = make_places(np.random.default_rng(0), 1.5)
     row = formulas.local_check(table, formula).iloc[0]
     assert row.real_avg_days > 1.4 * row.formula_avg_days
-    assert row.formula_within_5 > row.real_within_5
+    assert row.formula_within_7 > row.real_within_7
+
+
+def test_planned_and_real_local_parcels_by_hand():
+    """The city is at (0, 0). Real: 20 light parcels with 2 days for 8 reais and 10 heavy ones with 4 days
+    for 20 reais, sold and bought next to it. Planned: 30 light and 90 heavy parcels that came from far away."""
+    freight = formulas.FreightFormula(start=10, per_1000km=0, per_kg=0, per_kg_1000km=0, per_extra_item=0, same_state=-5)
+    days = formulas.DaysFormula(power=0.0, same_state=0.5, zone_level={"z": 1.0})
+    def parcels(n, kg, origin, lat, took, paid):
+        return pd.DataFrame({"to_state": "A", "from_state": origin, "same_state": origin == "A", "to_lat": 0.1, "to_lng": 0.0, "from_lat": lat, "from_lng": 0.0,
+                             "km": 10.0 if origin == "A" else 900.0, "kg": kg, "items": 1, "transit_days": took, "freight": paid}, index=range(n))
+    others = [parcels(9, 1.0, "A", 5.0, 99.0, 99.0),                    # sold in the state, but far from the city
+              parcels(4, 9.0, "A", 0.1, 99.0, 99.0)]                    # too few parcels of this weight class
+    table = pd.concat([parcels(20, 1.0, "A", 0.1, 2.0, 8.0), parcels(10, 3.0, "A", 0.1, 4.0, 20.0), parcels(30, 1.0, "B", 9.0, 6.0, 30.0), parcels(90, 3.0, "B", 9.0, 8.0, 40.0), *others], ignore_index=True)
+    out = formulas.local_parcels(table, {"state": "A", "lat": 0.0, "lng": 0.0}, freight, days)
+    assert (out["real_parcels"], out["planned_parcels"]) == (30, 120)
+    # from the warehouse: half the days and half the freight; the real parcels are weighted 1 to 3 like the planned ones
+    assert (out["planned_days"], out["real_days"]) == (0.25 * 3 + 0.75 * 4, 0.25 * 2 + 0.75 * 4)
+    assert (out["planned_freight"], out["real_freight"]) == (0.25 * 15 + 0.75 * 20, 0.25 * 8 + 0.75 * 20)
+    assert formulas.local_parcels(table[:12], {"state": "A", "lat": 0.0, "lng": 0.0}, freight, days) is None
 
 
 def test_origin_check_by_hand():

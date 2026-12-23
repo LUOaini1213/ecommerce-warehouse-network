@@ -125,14 +125,15 @@ def test_planted_problems_have_the_stated_size(routes):
 
 
 def test_weekly_windows_around_the_truck_stoppage(monkeypatch):
-    """The documents quote three windows: ten slow weeks from 12 February, five weeks from 23 April, two from 28 May."""
+    """The documents quote four windows: ten slow weeks from 12 February, four weeks from 23 April, the
+    first week of the stoppage (21 May), and the two weeks after it. One week each is flagged at the edges."""
     weeks = pd.date_range("2018-01-01", "2018-07-30", freq="W-MON")
-    table = pd.DataFrame({"period": range(len(weeks)), "flagged": [d in (pd.Timestamp("2018-02-05"), pd.Timestamp("2018-02-12"), pd.Timestamp("2018-04-16"), pd.Timestamp("2018-06-04"), pd.Timestamp("2018-06-11")) for d in weeks]})
+    flags = pd.to_datetime(["2018-02-05", "2018-02-12", "2018-04-16", "2018-05-14", "2018-05-21", "2018-06-04", "2018-06-11"])
+    table = pd.DataFrame({"period": range(len(weeks)), "flagged": weeks.isin(flags)})
     monkeypatch.setattr(diagnose, "check_routes", lambda by_week: table)
-    out = step7_diagnose.weekly_check(None)
-    assert out["ten_slow_weeks_from_12_february"] == {"checked": 10, "flagged": 2}
-    assert out["five_weeks_before"] == {"checked": 5, "flagged": 0}
-    assert out["weeks_of_28_may_and_4_june"] == {"checked": 2, "flagged": 1}
+    assert step7_diagnose.weekly_check(None) == {
+        "ten_slow_weeks_from_12_february": {"checked": 10, "flagged": 2}, "four_weeks_before": {"checked": 4, "flagged": 1},
+        "first_week_of_the_stoppage": {"checked": 1, "flagged": 1}, "two_weeks_after_that": {"checked": 2, "flagged": 1}}
 
 
 def test_score_by_hand():

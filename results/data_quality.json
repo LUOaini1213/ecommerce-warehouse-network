@@ -1,6 +1,8 @@
 {
  "all_orders": 99441,
  "usable_orders": 93620,
+ "learning_orders": 52993,
+ "test_orders": 29490,
  "reasons": [
   {
    "reason": "保留",
@@ -47,13 +49,5 @@
    "orders": 22,
    "share": 0.0002
   }
- ],
- "geolocation_rows": 1000163,
- "geolocation_outside_brazil": 42,
- "handed_over_before_payment_confirmed": 1129,
- "learning_orders": 52993,
- "learning_orders_not_yet_delivered_on_decision_day": 351,
- "test_orders": 29490,
- "first_order": "2016-09-04 21:15:19",
- "last_order": "2018-10-17 17:30:18"
+ ]
 }

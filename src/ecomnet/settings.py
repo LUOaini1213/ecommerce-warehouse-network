@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 # Data, results and web data live under HOME. The end-to-end test rebuilds an invented project in
-# another folder (ECOMNET_HOME) and tries fewer cases (ECOMNET_QUICK=1).
+# another folder (ECOMNET_HOME), with its own assumptions, and tries fewer cases (ECOMNET_QUICK=1).
 HOME = Path(os.environ.get("ECOMNET_HOME", ROOT))
 QUICK = os.environ.get("ECOMNET_QUICK") == "1"
 RAW = HOME / "data" / "raw"
@@ -17,16 +17,14 @@ SQL = ROOT / "sql"
 CONFIG = ROOT / "config"
 
 
-def load_config(path=CONFIG / "assumptions.json"):
+def load_config(path=HOME / "config" / "assumptions.json"):
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
 def base_values(config=None):
     """The base value of every assumption, as a plain {name: number} dictionary."""
     config = config or load_config()
-    values = {key: item["base"] for key, item in config["assumptions"].items()}
-    values.update({k: v for k, v in config["targets"].items() if k != "note"})
-    return values
+    return {**{key: item["base"] for key, item in config["assumptions"].items()}, "service_days": config["report"]["service_days"]}
 
 
 def load_states(path=CONFIG / "states.csv"):

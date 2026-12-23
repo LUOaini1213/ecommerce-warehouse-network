@@ -1,3279 +1,1200 @@
 {
- "km_sao_paulo_to_rio": 352.6,
- "km_sao_paulo_to_belo_horizonte": 491.8,
- "target_share_in_time": 0.438,
- "service_days": 7,
- "monthly_orders_in_sample": 6960.8,
- "today": {
-  "cost_per_order": 21.398,
-  "avg_km": 593.5,
-  "avg_days": 13.165,
-  "share_in_time": 0.219
- },
- "sellers_hand_over_next_working_day": {
-  "cost_per_order": 21.398,
-  "avg_km": 593.5,
-  "avg_days": 11.374,
-  "share_in_time": 0.3053
- },
- "plans": [
+ "learning_orders": 52993,
+ "step_one_days_in_the_learning_months": 11.374,
+ "monthly_orders_forecast": 6960.8,
+ "stock_line_largest_error": 0.0797,
+ "all_prices": [
   {
-   "count": 1,
+   "price": 9.881,
    "warehouses": [
-    "SP"
+    "RJ"
    ],
-   "serves": {
-    "SP": [
-     "AC",
-     "AL",
-     "AM",
-     "AP",
-     "BA",
-     "CE",
-     "DF",
-     "ES",
-     "GO",
-     "MA",
-     "MG",
-     "MS",
-     "MT",
-     "PA",
-     "PB",
-     "PE",
-     "PI",
-     "PR",
-     "RJ",
-     "RN",
-     "RO",
-     "RR",
-     "RS",
-     "SC",
-     "SE",
-     "SP",
-     "TO"
-    ]
-   },
-   "order_share": {
-    "SP": 1.0
-   },
-   "capacity_week": {
-    "SP": 2000.0
-   },
-   "capacity_use": {
-    "SP": 0.8032
-   },
-   "cost_parts": {
-    "parcel_freight": 20.511,
-    "linehaul": 1.384,
-    "handling": 1.9,
-    "building": 2.155,
-    "stock": 4.107
-   },
-   "cost_per_order": 30.056,
-   "avg_days": 10.986,
-   "share_in_time": 0.3511,
-   "avg_km": 517.2,
-   "meets_target": false,
-   "serve_by_state": {
-    "AC": "SP",
-    "AL": "SP",
-    "AM": "SP",
-    "AP": "SP",
-    "BA": "SP",
-    "CE": "SP",
-    "DF": "SP",
-    "ES": "SP",
-    "GO": "SP",
-    "MA": "SP",
-    "MG": "SP",
-    "MS": "SP",
-    "MT": "SP",
-    "PA": "SP",
-    "PB": "SP",
-    "PE": "SP",
-    "PI": "SP",
-    "PR": "SP",
-    "RJ": "SP",
-    "RN": "SP",
-    "RO": "SP",
-    "RR": "SP",
-    "RS": "SP",
-    "SC": "SP",
-    "SE": "SP",
-    "SP": "SP",
-    "TO": "SP"
-   }
+   "states": 2
   },
   {
-   "count": 2,
+   "price": 15.658,
+   "warehouses": [
+    "RJ"
+   ],
+   "states": 3
+  },
+  {
+   "price": 16.568,
    "warehouses": [
     "RJ",
     "SP"
    ],
-   "serves": {
-    "RJ": [
-     "AL",
-     "BA",
-     "CE",
-     "ES",
-     "MA",
-     "MG",
-     "PB",
-     "PE",
-     "RJ",
-     "RN",
-     "SE"
-    ],
-    "SP": [
-     "AC",
-     "AM",
-     "AP",
-     "DF",
-     "GO",
-     "MS",
-     "MT",
-     "PA",
-     "PI",
-     "PR",
-     "RO",
-     "RR",
-     "RS",
-     "SC",
-     "SP",
-     "TO"
-    ]
-   },
-   "order_share": {
-    "RJ": 0.351,
-    "SP": 0.649
-   },
-   "capacity_week": {
-    "RJ": 2000.0,
-    "SP": 2000.0
-   },
-   "capacity_use": {
-    "RJ": 0.2819,
-    "SP": 0.5213
-   },
-   "cost_parts": {
-    "parcel_freight": 19.386,
-    "linehaul": 2.194,
-    "handling": 1.9,
-    "building": 4.31,
-    "stock": 6.792
-   },
-   "cost_per_order": 34.583,
-   "avg_days": 10.14,
-   "share_in_time": 0.4101,
-   "avg_km": 444.7,
-   "meets_target": false,
-   "serve_by_state": {
-    "AC": "SP",
-    "AL": "RJ",
-    "AM": "SP",
-    "AP": "SP",
-    "BA": "RJ",
-    "CE": "RJ",
-    "DF": "SP",
-    "ES": "RJ",
-    "GO": "SP",
-    "MA": "RJ",
-    "MG": "RJ",
-    "MS": "SP",
-    "MT": "SP",
-    "PA": "SP",
-    "PB": "RJ",
-    "PE": "RJ",
-    "PI": "SP",
-    "PR": "SP",
-    "RJ": "RJ",
-    "RN": "RJ",
-    "RO": "SP",
-    "RR": "SP",
-    "RS": "SP",
-    "SC": "SP",
-    "SE": "RJ",
-    "SP": "SP",
-    "TO": "SP"
-   }
+   "states": 4
   },
   {
-   "count": 3,
+   "price": 16.913,
    "warehouses": [
-    "MG",
     "RJ",
-    "SP"
+    "SP",
+    "BA"
    ],
-   "serves": {
-    "MG": [
-     "AL",
-     "AP",
-     "BA",
-     "CE",
-     "DF",
-     "ES",
-     "MA",
-     "MG",
-     "PA",
-     "PB",
-     "PE",
-     "PI",
-     "RN",
-     "RR",
-     "SE",
-     "TO"
-    ],
-    "RJ": [
-     "RJ"
-    ],
-    "SP": [
-     "AC",
-     "AM",
-     "GO",
-     "MS",
-     "MT",
-     "PR",
-     "RO",
-     "RS",
-     "SC",
-     "SP"
-    ]
-   },
-   "order_share": {
-    "MG": 0.2677,
-    "RJ": 0.1226,
-    "SP": 0.6097
-   },
-   "capacity_week": {
-    "MG": 2000.0,
-    "RJ": 2000.0,
-    "SP": 2000.0
-   },
-   "capacity_use": {
-    "MG": 0.215,
-    "RJ": 0.0985,
-    "SP": 0.4897
-   },
-   "cost_parts": {
-    "parcel_freight": 18.412,
-    "linehaul": 2.381,
-    "handling": 1.9,
-    "building": 6.465,
-    "stock": 9.209
-   },
-   "cost_per_order": 38.366,
-   "avg_days": 9.655,
-   "share_in_time": 0.4522,
-   "avg_km": 385.1,
-   "meets_target": true,
-   "serve_by_state": {
-    "AC": "SP",
-    "AL": "MG",
-    "AM": "SP",
-    "AP": "MG",
-    "BA": "MG",
-    "CE": "MG",
-    "DF": "MG",
-    "ES": "MG",
-    "GO": "SP",
-    "MA": "MG",
-    "MG": "MG",
-    "MS": "SP",
-    "MT": "SP",
-    "PA": "MG",
-    "PB": "MG",
-    "PE": "MG",
-    "PI": "MG",
-    "PR": "SP",
-    "RJ": "RJ",
-    "RN": "MG",
-    "RO": "SP",
-    "RR": "MG",
-    "RS": "SP",
-    "SC": "SP",
-    "SE": "MG",
-    "SP": "SP",
-    "TO": "MG"
-   }
+   "states": 16
   },
   {
-   "count": 4,
+   "price": 19.163,
    "warehouses": [
-    "MG",
-    "PR",
     "RJ",
-    "SP"
+    "SP",
+    "BA",
+    "MG"
    ],
-   "serves": {
-    "MG": [
-     "AL",
-     "AP",
-     "BA",
-     "CE",
-     "DF",
-     "ES",
-     "MA",
-     "MG",
-     "PA",
-     "PB",
-     "PE",
-     "PI",
-     "RN",
-     "RR",
-     "SE",
-     "TO"
-    ],
-    "PR": [
-     "PR",
-     "RS",
-     "SC"
-    ],
-    "RJ": [
-     "RJ"
-    ],
-    "SP": [
-     "AC",
-     "AM",
-     "GO",
-     "MS",
-     "MT",
-     "RO",
-     "SP"
-    ]
-   },
-   "order_share": {
-    "MG": 0.2677,
-    "PR": 0.144,
-    "RJ": 0.1226,
-    "SP": 0.4657
-   },
-   "capacity_week": {
-    "MG": 2000.0,
-    "PR": 2000.0,
-    "RJ": 2000.0,
-    "SP": 2000.0
-   },
-   "capacity_use": {
-    "MG": 0.215,
-    "PR": 0.1156,
-    "RJ": 0.0985,
-    "SP": 0.374
-   },
-   "cost_parts": {
-    "parcel_freight": 17.877,
-    "linehaul": 2.618,
-    "handling": 1.9,
-    "building": 8.62,
-    "stock": 11.674
-   },
-   "cost_per_order": 42.689,
-   "avg_days": 9.316,
-   "share_in_time": 0.4742,
-   "avg_km": 345.4,
-   "meets_target": true,
-   "serve_by_state": {
-    "AC": "SP",
-    "AL": "MG",
-    "AM": "SP",
-    "AP": "MG",
-    "BA": "MG",
-    "CE": "MG",
-    "DF": "MG",
-    "ES": "MG",
-    "GO": "SP",
-    "MA": "MG",
-    "MG": "MG",
-    "MS": "SP",
-    "MT": "SP",
-    "PA": "MG",
-    "PB": "MG",
-    "PE": "MG",
-    "PI": "MG",
-    "PR": "PR",
-    "RJ": "RJ",
-    "RN": "MG",
-    "RO": "SP",
-    "RR": "MG",
-    "RS": "PR",
-    "SC": "PR",
-    "SE": "MG",
-    "SP": "SP",
-    "TO": "MG"
-   }
+   "states": 18
   },
   {
-   "count": 5,
+   "price": 19.791,
    "warehouses": [
+    "RJ",
+    "SP",
     "BA",
     "MG",
-    "PR",
-    "RJ",
-    "SP"
+    "RS"
    ],
-   "serves": {
-    "BA": [
-     "AL",
-     "BA",
-     "CE",
-     "MA",
-     "PB",
-     "PE",
-     "PI",
-     "RN",
-     "SE"
-    ],
-    "MG": [
-     "AP",
-     "DF",
-     "ES",
-     "MG",
-     "PA",
-     "RR",
-     "TO"
-    ],
-    "PR": [
-     "PR",
-     "RS",
-     "SC"
-    ],
-    "RJ": [
-     "RJ"
-    ],
-    "SP": [
-     "AC",
-     "AM",
-     "GO",
-     "MS",
-     "MT",
-     "RO",
-     "SP"
-    ]
-   },
-   "order_share": {
-    "BA": 0.0931,
-    "MG": 0.1746,
-    "PR": 0.144,
-    "RJ": 0.1226,
-    "SP": 0.4657
-   },
-   "capacity_week": {
-    "BA": 2000.0,
-    "MG": 2000.0,
-    "PR": 2000.0,
-    "RJ": 2000.0,
-    "SP": 2000.0
-   },
-   "capacity_use": {
-    "BA": 0.0747,
-    "MG": 0.1403,
-    "PR": 0.1156,
-    "RJ": 0.0985,
-    "SP": 0.374
-   },
-   "cost_parts": {
-    "parcel_freight": 17.138,
-    "linehaul": 3.228,
-    "handling": 1.9,
-    "building": 10.775,
-    "stock": 14.013
-   },
-   "cost_per_order": 47.053,
-   "avg_days": 8.906,
-   "share_in_time": 0.4883,
-   "avg_km": 273.9,
-   "meets_target": true,
-   "serve_by_state": {
-    "AC": "SP",
-    "AL": "BA",
-    "AM": "SP",
-    "AP": "MG",
-    "BA": "BA",
-    "CE": "BA",
-    "DF": "MG",
-    "ES": "MG",
-    "GO": "SP",
-    "MA": "BA",
-    "MG": "MG",
-    "MS": "SP",
-    "MT": "SP",
-    "PA": "MG",
-    "PB": "BA",
-    "PE": "BA",
-    "PI": "BA",
-    "PR": "PR",
-    "RJ": "RJ",
-    "RN": "BA",
-    "RO": "SP",
-    "RR": "MG",
-    "RS": "PR",
-    "SC": "PR",
-    "SE": "BA",
-    "SP": "SP",
-    "TO": "MG"
-   }
-  },
-  {
-   "count": 6,
-   "warehouses": [
-    "BA",
-    "GO",
-    "MG",
-    "PR",
-    "RJ",
-    "SP"
-   ],
-   "serves": {
-    "BA": [
-     "AL",
-     "BA",
-     "CE",
-     "PB",
-     "PE",
-     "PI",
-     "RN",
-     "SE"
-    ],
-    "GO": [
-     "AC",
-     "AM",
-     "AP",
-     "DF",
-     "GO",
-     "MA",
-     "MT",
-     "PA",
-     "RO",
-     "RR",
-     "TO"
-    ],
-    "MG": [
-     "ES",
-     "MG"
-    ],
-    "PR": [
-     "PR",
-     "RS",
-     "SC"
-    ],
-    "RJ": [
-     "RJ"
-    ],
-    "SP": [
-     "MS",
-     "SP"
-    ]
-   },
-   "order_share": {
-    "BA": 0.0854,
-    "GO": 0.0718,
-    "MG": 0.1404,
-    "PR": 0.144,
-    "RJ": 0.1226,
-    "SP": 0.4358
-   },
-   "capacity_week": {
-    "BA": 2000.0,
-    "GO": 2000.0,
-    "MG": 2000.0,
-    "PR": 2000.0,
-    "RJ": 2000.0,
-    "SP": 2000.0
-   },
-   "capacity_use": {
-    "BA": 0.0686,
-    "GO": 0.0577,
-    "MG": 0.1128,
-    "PR": 0.1156,
-    "RJ": 0.0985,
-    "SP": 0.35
-   },
-   "cost_parts": {
-    "parcel_freight": 16.783,
-    "linehaul": 3.385,
-    "handling": 1.9,
-    "building": 12.929,
-    "stock": 16.328
-   },
-   "cost_per_order": 51.325,
-   "avg_days": 8.682,
-   "share_in_time": 0.5002,
-   "avg_km": 241.4,
-   "meets_target": true,
-   "serve_by_state": {
-    "AC": "GO",
-    "AL": "BA",
-    "AM": "GO",
-    "AP": "GO",
-    "BA": "BA",
-    "CE": "BA",
-    "DF": "GO",
-    "ES": "MG",
-    "GO": "GO",
-    "MA": "GO",
-    "MG": "MG",
-    "MS": "SP",
-    "MT": "GO",
-    "PA": "GO",
-    "PB": "BA",
-    "PE": "BA",
-    "PI": "BA",
-    "PR": "PR",
-    "RJ": "RJ",
-    "RN": "BA",
-    "RO": "GO",
-    "RR": "GO",
-    "RS": "PR",
-    "SC": "PR",
-    "SE": "BA",
-    "SP": "SP",
-    "TO": "GO"
-   }
-  },
-  {
-   "count": 7,
-   "warehouses": [
-    "BA",
-    "GO",
-    "MG",
-    "PR",
-    "RJ",
-    "RS",
-    "SP"
-   ],
-   "serves": {
-    "BA": [
-     "AL",
-     "BA",
-     "CE",
-     "PB",
-     "PE",
-     "PI",
-     "RN",
-     "SE"
-    ],
-    "GO": [
-     "AC",
-     "AM",
-     "AP",
-     "DF",
-     "GO",
-     "MA",
-     "MT",
-     "PA",
-     "RO",
-     "RR",
-     "TO"
-    ],
-    "MG": [
-     "ES",
-     "MG"
-    ],
-    "PR": [
-     "PR",
-     "SC"
-    ],
-    "RJ": [
-     "RJ"
-    ],
-    "RS": [
-     "RS"
-    ],
-    "SP": [
-     "MS",
-     "SP"
-    ]
-   },
-   "order_share": {
-    "BA": 0.0854,
-    "GO": 0.0718,
-    "MG": 0.1404,
-    "PR": 0.0861,
-    "RJ": 0.1226,
-    "RS": 0.0579,
-    "SP": 0.4358
-   },
-   "capacity_week": {
-    "BA": 2000.0,
-    "GO": 2000.0,
-    "MG": 2000.0,
-    "PR": 2000.0,
-    "RJ": 2000.0,
-    "RS": 2000.0,
-    "SP": 2000.0
-   },
-   "capacity_use": {
-    "BA": 0.0686,
-    "GO": 0.0577,
-    "MG": 0.1128,
-    "PR": 0.0691,
-    "RJ": 0.0985,
-    "RS": 0.0465,
-    "SP": 0.35
-   },
-   "cost_parts": {
-    "parcel_freight": 16.393,
-    "linehaul": 3.574,
-    "handling": 1.9,
-    "building": 15.084,
-    "stock": 18.589
-   },
-   "cost_per_order": 55.541,
-   "avg_days": 8.366,
-   "share_in_time": 0.5223,
-   "avg_km": 217.6,
-   "meets_target": true,
-   "serve_by_state": {
-    "AC": "GO",
-    "AL": "BA",
-    "AM": "GO",
-    "AP": "GO",
-    "BA": "BA",
-    "CE": "BA",
-    "DF": "GO",
-    "ES": "MG",
-    "GO": "GO",
-    "MA": "GO",
-    "MG": "MG",
-    "MS": "SP",
-    "MT": "GO",
-    "PA": "GO",
-    "PB": "BA",
-    "PE": "BA",
-    "PI": "BA",
-    "PR": "PR",
-    "RJ": "RJ",
-    "RN": "BA",
-    "RO": "GO",
-    "RR": "GO",
-    "RS": "RS",
-    "SC": "PR",
-    "SE": "BA",
-    "SP": "SP",
-    "TO": "GO"
-   }
-  },
-  {
-   "count": 8,
-   "warehouses": [
-    "BA",
-    "GO",
-    "MG",
-    "PR",
-    "RJ",
-    "RS",
-    "SC",
-    "SP"
-   ],
-   "serves": {
-    "BA": [
-     "AL",
-     "BA",
-     "CE",
-     "PB",
-     "PE",
-     "PI",
-     "RN",
-     "SE"
-    ],
-    "GO": [
-     "AC",
-     "AM",
-     "AP",
-     "DF",
-     "GO",
-     "MA",
-     "MT",
-     "PA",
-     "RO",
-     "RR",
-     "TO"
-    ],
-    "MG": [
-     "ES",
-     "MG"
-    ],
-    "PR": [
-     "PR"
-    ],
-    "RJ": [
-     "RJ"
-    ],
-    "RS": [
-     "RS"
-    ],
-    "SC": [
-     "SC"
-    ],
-    "SP": [
-     "MS",
-     "SP"
-    ]
-   },
-   "order_share": {
-    "BA": 0.0854,
-    "GO": 0.0718,
-    "MG": 0.1404,
-    "PR": 0.052,
-    "RJ": 0.1226,
-    "RS": 0.0579,
-    "SC": 0.0341,
-    "SP": 0.4358
-   },
-   "capacity_week": {
-    "BA": 2000.0,
-    "GO": 2000.0,
-    "MG": 2000.0,
-    "PR": 2000.0,
-    "RJ": 2000.0,
-    "RS": 2000.0,
-    "SC": 2000.0,
-    "SP": 2000.0
-   },
-   "capacity_use": {
-    "BA": 0.0686,
-    "GO": 0.0577,
-    "MG": 0.1128,
-    "PR": 0.0418,
-    "RJ": 0.0985,
-    "RS": 0.0465,
-    "SC": 0.0274,
-    "SP": 0.35
-   },
-   "cost_parts": {
-    "parcel_freight": 16.24,
-    "linehaul": 3.613,
-    "handling": 1.9,
-    "building": 17.239,
-    "stock": 20.795
-   },
-   "cost_per_order": 59.787,
-   "avg_days": 8.253,
-   "share_in_time": 0.5296,
-   "avg_km": 214.5,
-   "meets_target": true,
-   "serve_by_state": {
-    "AC": "GO",
-    "AL": "BA",
-    "AM": "GO",
-    "AP": "GO",
-    "BA": "BA",
-    "CE": "BA",
-    "DF": "GO",
-    "ES": "MG",
-    "GO": "GO",
-    "MA": "GO",
-    "MG": "MG",
-    "MS": "SP",
-    "MT": "GO",
-    "PA": "GO",
-    "PB": "BA",
-    "PE": "BA",
-    "PI": "BA",
-    "PR": "PR",
-    "RJ": "RJ",
-    "RN": "BA",
-    "RO": "GO",
-    "RR": "GO",
-    "RS": "RS",
-    "SC": "SC",
-    "SE": "BA",
-    "SP": "SP",
-    "TO": "GO"
-   }
+   "states": 20
   }
  ],
- "methods": {
-  "圣保罗单仓": {
-   "count": 1,
-   "warehouses": [
-    "SP"
-   ],
-   "serves": {
-    "SP": [
-     "AC",
-     "AL",
-     "AM",
-     "AP",
-     "BA",
-     "CE",
-     "DF",
-     "ES",
-     "GO",
-     "MA",
-     "MG",
-     "MS",
-     "MT",
-     "PA",
-     "PB",
-     "PE",
-     "PI",
-     "PR",
-     "RJ",
-     "RN",
-     "RO",
-     "RR",
-     "RS",
-     "SC",
-     "SE",
-     "SP",
-     "TO"
-    ]
-   },
-   "order_share": {
-    "SP": 1.0
-   },
-   "capacity_week": {
-    "SP": 2000.0
-   },
-   "capacity_use": {
-    "SP": 0.8032
-   },
-   "cost_parts": {
-    "parcel_freight": 20.511,
-    "linehaul": 1.384,
-    "handling": 1.9,
-    "building": 2.155,
-    "stock": 4.107
-   },
-   "cost_per_order": 30.056,
-   "avg_days": 10.986,
-   "share_in_time": 0.3511,
-   "avg_km": 517.2
+ "opening_alone": [
+  {
+   "city": "RJ",
+   "price": 9.88,
+   "states": [
+    "ES",
+    "RJ"
+   ]
   },
-  "贪心法": {
-   "warehouses": [
+  {
+   "city": "MG",
+   "price": 15.6,
+   "states": [
+    "AL",
+    "BA",
+    "CE",
+    "DF",
+    "ES",
+    "MA",
     "MG",
+    "PB",
+    "PE",
+    "PI",
+    "RJ",
+    "SE",
+    "TO"
+   ]
+  },
+  {
+   "city": "SP",
+   "price": 16.2,
+   "states": [
     "RJ",
     "SP"
-   ],
-   "count": 3,
-   "cost_per_order": 38.366,
-   "share_in_time": 0.4522
-  },
-  "整数规划": {
-   "warehouses": [
-    "MG",
-    "RJ",
-    "SP"
-   ],
-   "count": 3,
-   "cost_per_order": 38.366,
-   "share_in_time": 0.4522
-  },
-  "局部搜索（完整费用）": {
-   "warehouses": [
-    "MG",
-    "RJ",
-    "SP"
-   ],
-   "count": 3,
-   "cost_per_order": 38.323,
-   "share_in_time": 0.4501,
-   "saving_found": 0.0433
-  }
- },
- "by_region": [
-  {
-   "region": "东南部",
-   "order_share": 0.6905,
-   "today_days": 11.34,
-   "plan_days": 7.04,
-   "today_freight": 18.96,
-   "plan_freight": 15.1,
-   "today_in_time": 0.2898,
-   "plan_in_time": 0.6197
+   ]
   },
   {
-   "region": "南部",
-   "order_share": 0.144,
-   "today_days": 15.14,
-   "plan_days": 13.74,
-   "today_freight": 22.37,
-   "plan_freight": 22.58,
-   "today_in_time": 0.0936,
-   "plan_in_time": 0.1153
-  },
-  {
-   "region": "中西部",
-   "order_share": 0.0563,
-   "today_days": 15.74,
-   "plan_days": 14.39,
-   "today_freight": 24.53,
-   "plan_freight": 24.26,
-   "today_in_time": 0.0575,
-   "plan_in_time": 0.0815
-  },
-  {
-   "region": "东北部",
-   "order_share": 0.0931,
-   "today_days": 20.37,
-   "plan_days": 17.86,
-   "today_freight": 33.28,
-   "plan_freight": 29.96,
-   "today_in_time": 0.0214,
-   "plan_in_time": 0.0291
-  },
-  {
-   "region": "北部",
-   "order_share": 0.0161,
-   "today_days": 23.12,
-   "plan_days": 21.13,
-   "today_freight": 37.72,
-   "plan_freight": 36.16,
-   "today_in_time": 0.0111,
-   "plan_in_time": 0.0232
-  }
- ],
- "swap_one_city": [
-  {
-   "instead_of": "RJ",
-   "city": "AM",
-   "extra_cost": 0.157,
-   "share_in_time": 0.3997,
-   "meets_target": false
-  },
-  {
-   "instead_of": "RJ",
-   "city": "RS",
-   "extra_cost": 0.162,
-   "share_in_time": 0.423,
-   "meets_target": false
-  },
-  {
-   "instead_of": "MG",
    "city": "BA",
-   "extra_cost": 0.164,
-   "share_in_time": 0.4198,
-   "meets_target": false
+   "price": 16.91,
+   "states": [
+    "AL",
+    "AP",
+    "BA",
+    "CE",
+    "MA",
+    "PA",
+    "PB",
+    "PE",
+    "PI",
+    "RN",
+    "RR",
+    "SE",
+    "TO"
+   ]
   },
   {
-   "instead_of": "RJ",
-   "city": "RR",
-   "extra_cost": 0.165,
-   "share_in_time": 0.3998,
-   "meets_target": false
-  },
-  {
-   "instead_of": "RJ",
-   "city": "AC",
-   "extra_cost": 0.175,
-   "share_in_time": 0.3993,
-   "meets_target": false
-  },
-  {
-   "instead_of": "RJ",
-   "city": "RO",
-   "extra_cost": 0.181,
-   "share_in_time": 0.4,
-   "meets_target": false
-  },
-  {
-   "instead_of": "RJ",
-   "city": "ES",
-   "extra_cost": 0.193,
-   "share_in_time": 0.4086,
-   "meets_target": false
-  },
-  {
-   "instead_of": "RJ",
-   "city": "MT",
-   "extra_cost": 0.207,
-   "share_in_time": 0.4012,
-   "meets_target": false
-  },
-  {
-   "instead_of": "MG",
-   "city": "AM",
-   "extra_cost": 0.213,
-   "share_in_time": 0.4057,
-   "meets_target": false
-  },
-  {
-   "instead_of": "RJ",
-   "city": "TO",
-   "extra_cost": 0.215,
-   "share_in_time": 0.4005,
-   "meets_target": false
-  },
-  {
-   "instead_of": "MG",
    "city": "RS",
-   "extra_cost": 0.218,
-   "share_in_time": 0.4291,
-   "meets_target": false
+   "price": 19.79,
+   "states": [
+    "RS",
+    "SC"
+   ]
+  }
+ ],
+ "opening_second": [
+  {
+   "city": "SP",
+   "price": 16.57
   },
   {
-   "instead_of": "MG",
-   "city": "RR",
-   "extra_cost": 0.221,
-   "share_in_time": 0.4058,
-   "meets_target": false
-  },
-  {
-   "instead_of": "RJ",
-   "city": "GO",
-   "extra_cost": 0.221,
-   "share_in_time": 0.4112,
-   "meets_target": false
-  },
-  {
-   "instead_of": "RJ",
-   "city": "DF",
-   "extra_cost": 0.23,
-   "share_in_time": 0.4144,
-   "meets_target": false
-  },
-  {
-   "instead_of": "MG",
-   "city": "AC",
-   "extra_cost": 0.231,
-   "share_in_time": 0.4053,
-   "meets_target": false
-  },
-  {
-   "instead_of": "RJ",
-   "city": "PA",
-   "extra_cost": 0.232,
-   "share_in_time": 0.4031,
-   "meets_target": false
-  },
-  {
-   "instead_of": "MG",
-   "city": "RO",
-   "extra_cost": 0.237,
-   "share_in_time": 0.406,
-   "meets_target": false
-  },
-  {
-   "instead_of": "RJ",
-   "city": "MA",
-   "extra_cost": 0.243,
-   "share_in_time": 0.4027,
-   "meets_target": false
-  },
-  {
-   "instead_of": "RJ",
-   "city": "MS",
-   "extra_cost": 0.248,
-   "share_in_time": 0.4029,
-   "meets_target": false
-  },
-  {
-   "instead_of": "RJ",
-   "city": "PR",
-   "extra_cost": 0.249,
-   "share_in_time": 0.4212,
-   "meets_target": false
-  },
-  {
-   "instead_of": "RJ",
-   "city": "AP",
-   "extra_cost": 0.256,
-   "share_in_time": 0.4001,
-   "meets_target": false
-  },
-  {
-   "instead_of": "MG",
-   "city": "SE",
-   "extra_cost": 0.258,
-   "share_in_time": 0.4093,
-   "meets_target": false
-  },
-  {
-   "instead_of": "RJ",
-   "city": "PE",
-   "extra_cost": 0.258,
-   "share_in_time": 0.409,
-   "meets_target": false
-  },
-  {
-   "instead_of": "MG",
-   "city": "MT",
-   "extra_cost": 0.264,
-   "share_in_time": 0.4072,
-   "meets_target": false
-  },
-  {
-   "instead_of": "RJ",
-   "city": "SE",
-   "extra_cost": 0.267,
-   "share_in_time": 0.4031,
-   "meets_target": false
-  },
-  {
-   "instead_of": "MG",
-   "city": "PE",
-   "extra_cost": 0.268,
-   "share_in_time": 0.4153,
-   "meets_target": false
-  },
-  {
-   "instead_of": "RJ",
    "city": "BA",
-   "extra_cost": 0.268,
-   "share_in_time": 0.4134,
-   "meets_target": false
+   "price": 16.91
   },
   {
-   "instead_of": "RJ",
-   "city": "AL",
-   "extra_cost": 0.271,
-   "share_in_time": 0.4042,
-   "meets_target": false
+   "city": "MG",
+   "price": 17.07
   },
   {
-   "instead_of": "RJ",
-   "city": "PI",
-   "extra_cost": 0.278,
-   "share_in_time": 0.4034,
-   "meets_target": false
+   "city": "RS",
+   "price": 19.79
   },
   {
-   "instead_of": "RJ",
-   "city": "CE",
-   "extra_cost": 0.288,
-   "share_in_time": 0.4063,
-   "meets_target": false
-  },
-  {
-   "instead_of": "MG",
-   "city": "CE",
-   "extra_cost": 0.291,
-   "share_in_time": 0.4125,
-   "meets_target": false
-  },
-  {
-   "instead_of": "RJ",
-   "city": "SC",
-   "extra_cost": 0.293,
-   "share_in_time": 0.4124,
-   "meets_target": false
-  },
-  {
-   "instead_of": "MG",
-   "city": "PA",
-   "extra_cost": 0.295,
-   "share_in_time": 0.4092,
-   "meets_target": false
-  },
-  {
-   "instead_of": "MG",
-   "city": "AL",
-   "extra_cost": 0.296,
-   "share_in_time": 0.4105,
-   "meets_target": false
-  },
-  {
-   "instead_of": "MG",
-   "city": "MS",
-   "extra_cost": 0.305,
-   "share_in_time": 0.4089,
-   "meets_target": false
-  },
-  {
-   "instead_of": "MG",
-   "city": "TO",
-   "extra_cost": 0.305,
-   "share_in_time": 0.4067,
-   "meets_target": false
-  },
-  {
-   "instead_of": "MG",
-   "city": "PR",
-   "extra_cost": 0.307,
-   "share_in_time": 0.4272,
-   "meets_target": false
-  },
-  {
-   "instead_of": "MG",
-   "city": "GO",
-   "extra_cost": 0.313,
-   "share_in_time": 0.418,
-   "meets_target": false
-  },
-  {
-   "instead_of": "MG",
-   "city": "PI",
-   "extra_cost": 0.315,
-   "share_in_time": 0.4096,
-   "meets_target": false
-  },
-  {
-   "instead_of": "RJ",
-   "city": "PB",
-   "extra_cost": 0.322,
-   "share_in_time": 0.4057,
-   "meets_target": false
-  },
-  {
-   "instead_of": "MG",
-   "city": "PB",
-   "extra_cost": 0.324,
-   "share_in_time": 0.4119,
-   "meets_target": false
-  },
-  {
-   "instead_of": "MG",
-   "city": "ES",
-   "extra_cost": 0.325,
-   "share_in_time": 0.4156,
-   "meets_target": false
-  },
-  {
-   "instead_of": "MG",
-   "city": "DF",
-   "extra_cost": 0.338,
-   "share_in_time": 0.4213,
-   "meets_target": false
-  },
-  {
-   "instead_of": "RJ",
-   "city": "RN",
-   "extra_cost": 0.341,
-   "share_in_time": 0.4045,
-   "meets_target": false
-  },
-  {
-   "instead_of": "MG",
-   "city": "MA",
-   "extra_cost": 0.35,
-   "share_in_time": 0.4093,
-   "meets_target": false
-  },
-  {
-   "instead_of": "MG",
-   "city": "SC",
-   "extra_cost": 0.351,
-   "share_in_time": 0.4184,
-   "meets_target": false
-  },
-  {
-   "instead_of": "MG",
-   "city": "RN",
-   "extra_cost": 0.366,
-   "share_in_time": 0.4108,
-   "meets_target": false
-  },
-  {
-   "instead_of": "MG",
-   "city": "AP",
-   "extra_cost": 0.384,
-   "share_in_time": 0.4063,
-   "meets_target": false
+   "city": "SE",
+   "price": 20.28
   }
  ],
- "fastest_sets": [
-  {
-   "count": 1,
-   "sets_tried": 27,
-   "sets_that_reach_the_target": 0,
-   "fastest": {
-    "cities": [
-     "SP"
-    ],
-    "share_in_time": 0.3511
-   },
-   "second_fastest": {
-    "cities": [
-     "RJ"
-    ],
-    "share_in_time": 0.2703
-   }
-  },
-  {
-   "count": 2,
-   "sets_tried": 351,
-   "sets_that_reach_the_target": 0,
-   "fastest": {
-    "cities": [
-     "RJ",
-     "SP"
-    ],
-    "share_in_time": 0.4101
-   },
-   "second_fastest": {
-    "cities": [
-     "MG",
-     "SP"
-    ],
-    "share_in_time": 0.401
-   }
-  },
-  {
-   "count": 3,
-   "sets_tried": 2925,
-   "sets_that_reach_the_target": 1,
-   "fastest": {
-    "cities": [
-     "MG",
-     "RJ",
-     "SP"
-    ],
-    "share_in_time": 0.4524
-   },
-   "second_fastest": {
-    "cities": [
-     "RJ",
-     "RS",
-     "SP"
-    ],
-    "share_in_time": 0.4344
-   }
-  }
- ],
- "redraw_learning_weeks": {
-  "draws": 200,
-  "learning_weeks": 53,
-  "target_multiple": 2.0,
-  "recommended": {
-   "cities": [
-    "MG",
-    "RJ",
-    "SP"
-   ],
-   "average": 2.067,
-   "low": 1.991,
-   "high": 2.141,
-   "share_that_reaches_the_target": 0.935
-  },
-  "fastest_by_count": {
-   "1": {
-    "average": 1.605,
-    "low": 1.553,
-    "high": 1.66,
-    "share_that_reaches_the_target": 0.0,
-    "how_often": {
-     "SP": 200
-    }
-   },
-   "2": {
-    "average": 1.873,
-    "low": 1.81,
-    "high": 1.937,
-    "share_that_reaches_the_target": 0.0,
-    "how_often": {
-     "RJ+SP": 200
-    }
-   },
-   "3": {
-    "average": 2.067,
-    "low": 1.991,
-    "high": 2.141,
-    "share_that_reaches_the_target": 0.935,
-    "how_often": {
-     "MG+RJ+SP": 200
-    }
-   }
-  }
+ "solver_check": {
+  "prices": 31,
+  "prices_compared": 31,
+  "largest_set": 5,
+  "sets_tried": 101584,
+  "largest_gap": 0.0,
+  "greedy_same_cities": 31
  },
- "borderline_states": [
-  {
-   "state": "MA",
-   "now": "MG",
-   "other": "SP",
-   "order_share": 0.0076,
-   "extra_cost_per_order": 0.257,
-   "change_in_time_share": -0.0065,
-   "keeps_target": true
-  },
-  {
-   "state": "BA",
-   "now": "MG",
-   "other": "SP",
-   "order_share": 0.0349,
-   "extra_cost_per_order": 0.323,
-   "change_in_time_share": -0.0088,
-   "keeps_target": true
-  },
-  {
-   "state": "TO",
-   "now": "MG",
-   "other": "SP",
-   "order_share": 0.0026,
-   "extra_cost_per_order": -0.332,
-   "change_in_time_share": -0.0064,
-   "keeps_target": true
-  },
-  {
-   "state": "CE",
-   "now": "MG",
-   "other": "SP",
-   "order_share": 0.014,
-   "extra_cost_per_order": 0.449,
-   "change_in_time_share": -0.0026,
-   "keeps_target": true
-  },
-  {
-   "state": "ES",
-   "now": "MG",
-   "other": "SP",
-   "order_share": 0.0191,
-   "extra_cost_per_order": -0.553,
-   "change_in_time_share": -0.0723,
-   "keeps_target": true
-  },
-  {
-   "state": "PE",
-   "now": "MG",
-   "other": "SP",
-   "order_share": 0.0154,
-   "extra_cost_per_order": 0.612,
-   "change_in_time_share": -0.0115,
-   "keeps_target": true
-  },
-  {
-   "state": "PA",
-   "now": "MG",
-   "other": "SP",
-   "order_share": 0.009,
-   "extra_cost_per_order": -0.684,
-   "change_in_time_share": -0.005,
-   "keeps_target": true
-  },
-  {
-   "state": "RR",
-   "now": "MG",
-   "other": "SP",
-   "order_share": 0.0008,
-   "extra_cost_per_order": -0.842,
-   "change_in_time_share": 0.0,
-   "keeps_target": true
-  },
-  {
-   "state": "PI",
-   "now": "MG",
-   "other": "SP",
-   "order_share": 0.0051,
-   "extra_cost_per_order": 0.873,
-   "change_in_time_share": 0.0,
-   "keeps_target": true
-  },
-  {
-   "state": "DF",
-   "now": "MG",
-   "other": "SP",
-   "order_share": 0.0209,
-   "extra_cost_per_order": -1.026,
-   "change_in_time_share": -0.034,
-   "keeps_target": true
-  },
-  {
-   "state": "AP",
-   "now": "MG",
-   "other": "SP",
-   "order_share": 0.0009,
-   "extra_cost_per_order": -1.184,
-   "change_in_time_share": 0.0,
-   "keeps_target": true
-  },
-  {
-   "state": "RN",
-   "now": "MG",
-   "other": "SP",
-   "order_share": 0.0042,
-   "extra_cost_per_order": 1.195,
-   "change_in_time_share": -0.0035,
-   "keeps_target": true
-  },
-  {
-   "state": "AL",
-   "now": "MG",
-   "other": "SP",
-   "order_share": 0.0044,
-   "extra_cost_per_order": 1.494,
-   "change_in_time_share": 0.0,
-   "keeps_target": true
-  },
-  {
-   "state": "PB",
-   "now": "MG",
-   "other": "SP",
-   "order_share": 0.0048,
-   "extra_cost_per_order": 1.575,
-   "change_in_time_share": -0.0131,
-   "keeps_target": true
-  },
-  {
-   "state": "AM",
-   "now": "SP",
-   "other": "MG",
-   "order_share": 0.0011,
-   "extra_cost_per_order": 1.808,
-   "change_in_time_share": 0.0,
-   "keeps_target": true
-  },
-  {
-   "state": "SE",
-   "now": "MG",
-   "other": "SP",
-   "order_share": 0.0026,
-   "extra_cost_per_order": 1.952,
-   "change_in_time_share": -0.0237,
-   "keeps_target": true
-  },
-  {
-   "state": "GO",
-   "now": "SP",
-   "other": "MG",
-   "order_share": 0.0201,
-   "extra_cost_per_order": 2.052,
-   "change_in_time_share": 0.0101,
-   "keeps_target": true
-  },
-  {
-   "state": "MG",
-   "now": "MG",
-   "other": "SP",
-   "order_share": 0.1212,
-   "extra_cost_per_order": 2.918,
-   "change_in_time_share": -0.3737,
-   "keeps_target": false
-  },
-  {
-   "state": "MT",
-   "now": "SP",
-   "other": "MG",
-   "order_share": 0.0072,
-   "extra_cost_per_order": 3.789,
-   "change_in_time_share": 0.0,
-   "keeps_target": true
-  },
-  {
-   "state": "AC",
-   "now": "SP",
-   "other": "MG",
-   "order_share": 0.0001,
-   "extra_cost_per_order": 4.572,
-   "change_in_time_share": 0.0,
-   "keeps_target": true
-  },
-  {
-   "state": "RO",
-   "now": "SP",
-   "other": "MG",
-   "order_share": 0.0016,
-   "extra_cost_per_order": 5.188,
-   "change_in_time_share": 0.0,
-   "keeps_target": true
-  },
-  {
-   "state": "MS",
-   "now": "SP",
-   "other": "MG",
-   "order_share": 0.0082,
-   "extra_cost_per_order": 5.309,
-   "change_in_time_share": -0.0095,
-   "keeps_target": true
-  },
-  {
-   "state": "RS",
-   "now": "SP",
-   "other": "RJ",
-   "order_share": 0.0579,
-   "extra_cost_per_order": 5.723,
-   "change_in_time_share": -0.013,
-   "keeps_target": true
-  },
-  {
-   "state": "SC",
-   "now": "SP",
-   "other": "RJ",
-   "order_share": 0.0341,
-   "extra_cost_per_order": 5.939,
-   "change_in_time_share": -0.027,
-   "keeps_target": true
-  },
-  {
-   "state": "PR",
-   "now": "SP",
-   "other": "RJ",
-   "order_share": 0.052,
-   "extra_cost_per_order": 6.386,
-   "change_in_time_share": -0.0514,
-   "keeps_target": true
-  },
-  {
-   "state": "SP",
-   "now": "SP",
-   "other": "RJ",
-   "order_share": 0.4275,
-   "extra_cost_per_order": 7.77,
-   "change_in_time_share": -0.3162,
-   "keeps_target": false
-  }
- ],
- "stock_check": {
-  "share_of_products_kept": {
-   "MG": 0.9442,
-   "RJ": 0.9253,
-   "SP": 0.9629
-  },
-  "one_warehouse": 4.107,
-  "plan": 9.209,
-  "times_one_warehouse": 2.242,
-  "times_by_the_square_root_rule": 1.648,
-  "plan_if_every_product_reaches_the_rate": 16.285
+ "greedy_under_random_assumptions": {
+  "cases": 100,
+  "most_warehouses": 13,
+  "same_cities": 100,
+  "largest_loss": 0.0
  },
- "targets": [
-  {
-   "target": 0.35,
-   "is_ours": false,
-   "warehouses": [
-    "SP"
-   ],
-   "count": 1,
-   "cost_per_order": 30.056,
-   "share_in_time": 0.3511
-  },
-  {
-   "target": 0.38,
-   "is_ours": false,
-   "warehouses": [
-    "MG",
-    "SP"
-   ],
-   "count": 2,
-   "cost_per_order": 34.27,
-   "share_in_time": 0.3993
-  },
-  {
-   "target": 0.41,
-   "is_ours": false,
-   "warehouses": [
-    "RJ",
-    "SP"
-   ],
-   "count": 2,
-   "cost_per_order": 34.568,
-   "share_in_time": 0.4101
-  },
-  {
-   "target": 0.438,
-   "is_ours": true,
-   "warehouses": [
-    "MG",
-    "RJ",
-    "SP"
-   ],
-   "count": 3,
-   "cost_per_order": 38.366,
-   "share_in_time": 0.4522
-  },
-  {
-   "target": 0.45,
-   "is_ours": false,
-   "warehouses": [
-    "MG",
-    "RJ",
-    "SP"
-   ],
-   "count": 3,
-   "cost_per_order": 38.366,
-   "share_in_time": 0.4522
-  },
-  {
-   "target": 0.5,
-   "is_ours": false,
-   "warehouses": [
-    "BA",
-    "GO",
-    "MG",
-    "PR",
-    "RJ",
-    "SP"
-   ],
-   "count": 6,
-   "cost_per_order": 51.325,
-   "share_in_time": 0.5002
-  },
-  {
-   "target": 0.55,
-   "is_ours": false,
-   "warehouses": null
-  }
- ],
- "hand_over": [
-  {
-   "ready_days": 0.5,
-   "pickup_days_per_week": 5,
-   "average_wait_days": 0.88,
-   "warehouses": [
-    "MG",
-    "SP"
-   ],
-   "count": 2,
-   "cost_per_order": 34.27,
-   "share_in_time": 0.4405
-  },
-  {
-   "ready_days": 1.0,
-   "pickup_days_per_week": 7,
-   "average_wait_days": 1.0,
-   "warehouses": [
-    "RJ",
-    "SP"
-   ],
-   "count": 2,
-   "cost_per_order": 34.568,
-   "share_in_time": 0.44
-  },
-  {
-   "ready_days": 1.0,
-   "pickup_days_per_week": 5,
-   "average_wait_days": 1.43,
-   "warehouses": [
-    "MG",
-    "RJ",
-    "SP"
-   ],
-   "count": 3,
-   "cost_per_order": 38.366,
-   "share_in_time": 0.4522
-  },
-  {
-   "ready_days": 1.25,
-   "pickup_days_per_week": 5,
-   "average_wait_days": 1.69,
-   "warehouses": [
-    "MG",
-    "PR",
-    "RJ",
-    "SP"
-   ],
-   "count": 4,
-   "cost_per_order": 42.689,
-   "share_in_time": 0.4513
-  },
-  {
-   "ready_days": 1.5,
-   "pickup_days_per_week": 5,
-   "average_wait_days": 1.94,
-   "warehouses": [
-    "BA",
-    "MG",
-    "PR",
-    "RJ",
-    "SP"
-   ],
-   "count": 5,
-   "cost_per_order": 47.053,
-   "share_in_time": 0.4408
-  },
-  {
-   "ready_days": 2.0,
-   "pickup_days_per_week": 5,
-   "average_wait_days": 2.45,
-   "warehouses": null
-  }
- ],
- "volume": {
-  "rows": [
-   {
-    "volume": 1,
-    "monthly_orders": 6961,
-    "today_cost": 21.398,
-    "cheapest": {
-     "warehouses": [
-      "SP"
-     ],
-     "count": 1,
-     "cost_per_order": 30.056,
-     "share_in_time": 0.3511
-    },
-    "cheapest_that_meets_target": {
-     "warehouses": [
-      "MG",
-      "RJ",
-      "SP"
-     ],
-     "count": 3,
-     "cost_per_order": 38.366,
-     "share_in_time": 0.4522
-    },
-    "recommended_cost": 38.366
-   },
-   {
-    "volume": 1.3,
-    "monthly_orders": 9049,
-    "today_cost": 21.398,
-    "cheapest": {
-     "warehouses": [
-      "SP"
-     ],
-     "count": 1,
-     "cost_per_order": 29.068,
-     "share_in_time": 0.3511
-    },
-    "cheapest_that_meets_target": {
-     "warehouses": [
-      "MG",
-      "RJ",
-      "SP"
-     ],
-     "count": 3,
-     "cost_per_order": 35.092,
-     "share_in_time": 0.4522
-    },
-    "recommended_cost": 35.092
-   },
-   {
-    "volume": 2,
-    "monthly_orders": 13922,
-    "today_cost": 21.398,
-    "cheapest": {
-     "warehouses": [
-      "SP"
-     ],
-     "count": 1,
-     "cost_per_order": 27.904,
-     "share_in_time": 0.3511
-    },
-    "cheapest_that_meets_target": {
-     "warehouses": [
-      "MG",
-      "RJ",
-      "SP"
-     ],
-     "count": 3,
-     "cost_per_order": 31.109,
-     "share_in_time": 0.4524
-    },
-    "recommended_cost": 31.149
-   },
-   {
-    "volume": 3,
-    "monthly_orders": 20883,
-    "today_cost": 21.398,
-    "cheapest": {
-     "warehouses": [
-      "SP"
-     ],
-     "count": 1,
-     "cost_per_order": 27.109,
-     "share_in_time": 0.3511
-    },
-    "cheapest_that_meets_target": {
-     "warehouses": [
-      "MG",
-      "RJ",
-      "SP"
-     ],
-     "count": 3,
-     "cost_per_order": 28.652,
-     "share_in_time": 0.4524
-    },
-    "recommended_cost": 28.692
-   },
-   {
-    "volume": 5,
-    "monthly_orders": 34804,
-    "today_cost": 21.398,
-    "cheapest": {
-     "warehouses": [
-      "SP"
-     ],
-     "count": 1,
-     "cost_per_order": 26.291,
-     "share_in_time": 0.3511
-    },
-    "cheapest_that_meets_target": {
-     "warehouses": [
-      "MG",
-      "RJ",
-      "SP"
-     ],
-     "count": 3,
-     "cost_per_order": 26.604,
-     "share_in_time": 0.4517
-    },
-    "recommended_cost": 26.613
-   },
-   {
-    "volume": 7,
-    "monthly_orders": 48726,
-    "today_cost": 21.398,
-    "cheapest": {
-     "warehouses": [
-      "MG",
-      "SP"
-     ],
-     "count": 2,
-     "cost_per_order": 25.617,
-     "share_in_time": 0.3995
-    },
-    "cheapest_that_meets_target": {
-     "warehouses": [
-      "MG",
-      "RJ",
-      "SP"
-     ],
-     "count": 3,
-     "cost_per_order": 25.639,
-     "share_in_time": 0.4519
-    },
-    "recommended_cost": 25.66
-   },
-   {
-    "volume": 10,
-    "monthly_orders": 69608,
-    "today_cost": 21.398,
-    "cheapest": {
-     "warehouses": [
-      "MG",
-      "RJ",
-      "SP"
-     ],
-     "count": 3,
-     "cost_per_order": 24.895,
-     "share_in_time": 0.4524
-    },
-    "cheapest_that_meets_target": {
-     "warehouses": [
-      "MG",
-      "RJ",
-      "SP"
-     ],
-     "count": 3,
-     "cost_per_order": 24.895,
-     "share_in_time": 0.4524
-    },
-    "recommended_cost": 24.899
-   },
-   {
-    "volume": 15,
-    "monthly_orders": 104413,
-    "today_cost": 21.398,
-    "cheapest": {
-     "warehouses": [
-      "BA",
-      "MG",
-      "PR",
-      "RJ",
-      "SP"
-     ],
-     "count": 5,
-     "cost_per_order": 24.086,
-     "share_in_time": 0.4886
-    },
-    "cheapest_that_meets_target": {
-     "warehouses": [
-      "BA",
-      "MG",
-      "PR",
-      "RJ",
-      "SP"
-     ],
-     "count": 5,
-     "cost_per_order": 24.086,
-     "share_in_time": 0.4886
-    },
-    "recommended_cost": 24.281
-   },
-   {
-    "volume": 20,
-    "monthly_orders": 139217,
-    "today_cost": 21.398,
-    "cheapest": {
-     "warehouses": [
-      "BA",
-      "GO",
-      "MG",
-      "PR",
-      "RJ",
-      "RS",
-      "SP"
-     ],
-     "count": 7,
-     "cost_per_order": 23.523,
-     "share_in_time": 0.5224
-    },
-    "cheapest_that_meets_target": {
-     "warehouses": [
-      "BA",
-      "GO",
-      "MG",
-      "PR",
-      "RJ",
-      "RS",
-      "SP"
-     ],
-     "count": 7,
-     "cost_per_order": 23.523,
-     "share_in_time": 0.5224
-    },
-    "recommended_cost": 23.921
-   },
-   {
-    "volume": 30,
-    "monthly_orders": 208826,
-    "today_cost": 21.398,
-    "cheapest": {
-     "warehouses": [
-      "BA",
-      "GO",
-      "MG",
-      "PR",
-      "RJ",
-      "RS",
-      "SP"
-     ],
-     "count": 7,
-     "cost_per_order": 22.809,
-     "share_in_time": 0.5224
-    },
-    "cheapest_that_meets_target": {
-     "warehouses": [
-      "BA",
-      "GO",
-      "MG",
-      "PR",
-      "RJ",
-      "RS",
-      "SP"
-     ],
-     "count": 7,
-     "cost_per_order": 22.809,
-     "share_in_time": 0.5224
-    },
-    "recommended_cost": 23.498
-   },
-   {
-    "volume": 40,
-    "monthly_orders": 278434,
-    "today_cost": 21.398,
-    "cheapest": {
-     "warehouses": [
-      "BA",
-      "GO",
-      "MG",
-      "PI",
-      "PR",
-      "RJ",
-      "RS",
-      "SP"
-     ],
-     "count": 8,
-     "cost_per_order": 22.383,
-     "share_in_time": 0.5261
-    },
-    "cheapest_that_meets_target": {
-     "warehouses": [
-      "BA",
-      "GO",
-      "MG",
-      "PI",
-      "PR",
-      "RJ",
-      "RS",
-      "SP"
-     ],
-     "count": 8,
-     "cost_per_order": 22.383,
-     "share_in_time": 0.5261
-    },
-    "recommended_cost": 23.246
-   },
-   {
-    "volume": 60,
-    "monthly_orders": 417651,
-    "today_cost": 21.398,
-    "cheapest": {
-     "warehouses": [
-      "BA",
-      "GO",
-      "MG",
-      "PI",
-      "PR",
-      "RJ",
-      "RS",
-      "SC",
-      "SP"
-     ],
-     "count": 9,
-     "cost_per_order": 21.821,
-     "share_in_time": 0.5334
-    },
-    "cheapest_that_meets_target": {
-     "warehouses": [
-      "BA",
-      "GO",
-      "MG",
-      "PI",
-      "PR",
-      "RJ",
-      "RS",
-      "SC",
-      "SP"
-     ],
-     "count": 9,
-     "cost_per_order": 21.821,
-     "share_in_time": 0.5334
-    },
-    "recommended_cost": 22.954
-   },
-   {
-    "volume": 80,
-    "monthly_orders": 556868,
-    "today_cost": 21.398,
-    "cheapest": {
-     "warehouses": [
-      "BA",
-      "CE",
-      "DF",
-      "ES",
-      "GO",
-      "MG",
-      "PA",
-      "PE",
-      "PR",
-      "RJ",
-      "RS",
-      "SC",
-      "SP"
-     ],
-     "count": 13,
-     "cost_per_order": 21.452,
-     "share_in_time": 0.566
-    },
-    "cheapest_that_meets_target": {
-     "warehouses": [
-      "BA",
-      "CE",
-      "DF",
-      "ES",
-      "GO",
-      "MG",
-      "PA",
-      "PE",
-      "PR",
-      "RJ",
-      "RS",
-      "SC",
-      "SP"
-     ],
-     "count": 13,
-     "cost_per_order": 21.452,
-     "share_in_time": 0.566
-    },
-    "recommended_cost": 22.788
-   },
-   {
-    "volume": 100,
-    "monthly_orders": 696085,
-    "today_cost": 21.398,
-    "cheapest": {
-     "warehouses": [
-      "BA",
-      "CE",
-      "DF",
-      "ES",
-      "GO",
-      "MG",
-      "PA",
-      "PE",
-      "PR",
-      "RJ",
-      "RS",
-      "SC",
-      "SP"
-     ],
-     "count": 13,
-     "cost_per_order": 21.182,
-     "share_in_time": 0.566
-    },
-    "cheapest_that_meets_target": {
-     "warehouses": [
-      "BA",
-      "CE",
-      "DF",
-      "ES",
-      "GO",
-      "MG",
-      "PA",
-      "PE",
-      "PR",
-      "RJ",
-      "RS",
-      "SC",
-      "SP"
-     ],
-     "count": 13,
-     "cost_per_order": 21.182,
-     "share_in_time": 0.566
-    },
-    "recommended_cost": 22.682
-   }
-  ],
-  "orders_per_month_from_which_this_many_warehouses_or_more_are_cheapest": {
-   "2": 35002,
-   "3": 50201,
-   "4": 80691,
-   "5": 84755
-  },
-  "orders_per_month_when_some_network_costs_no_more_than_today": 581225,
-  "warehouses_of_that_network": 13,
-  "recommended_plan": {
-   "lowest_possible_cost": 22.016,
-   "today_cost": 21.398
-  }
+ "trial_of_the_shelves": {
+  "weeks": 13,
+  "orders_on_the_list": 7107,
+  "in_stock": 0.7889
  },
+ "thresholds": [
+  {
+   "min_units": 1,
+   "products": 9209,
+   "steps": [
+    {
+     "price": 10.74,
+     "warehouses": [
+      "RJ"
+     ]
+    },
+    {
+     "price": 17.47,
+     "warehouses": [
+      "RJ",
+      "SP"
+     ]
+    },
+    {
+     "price": 17.76,
+     "warehouses": [
+      "RJ",
+      "SP",
+      "BA"
+     ]
+    }
+   ]
+  },
+  {
+   "min_units": 2,
+   "products": 3603,
+   "steps": [
+    {
+     "price": 9.35,
+     "warehouses": [
+      "RJ"
+     ]
+    },
+    {
+     "price": 15.54,
+     "warehouses": [
+      "RJ",
+      "SP"
+     ]
+    },
+    {
+     "price": 15.55,
+     "warehouses": [
+      "RJ",
+      "SP",
+      "BA"
+     ]
+    }
+   ]
+  },
+  {
+   "min_units": 3,
+   "products": 2038,
+   "steps": [
+    {
+     "price": 9.88,
+     "warehouses": [
+      "RJ"
+     ]
+    },
+    {
+     "price": 16.57,
+     "warehouses": [
+      "RJ",
+      "SP"
+     ]
+    },
+    {
+     "price": 16.91,
+     "warehouses": [
+      "RJ",
+      "SP",
+      "BA"
+     ]
+    }
+   ]
+  },
+  {
+   "min_units": 5,
+   "products": 975,
+   "steps": [
+    {
+     "price": 11.36,
+     "warehouses": [
+      "RJ"
+     ]
+    },
+    {
+     "price": 18.66,
+     "warehouses": [
+      "RJ",
+      "SP"
+     ]
+    },
+    {
+     "price": 19.58,
+     "warehouses": [
+      "RJ",
+      "SP",
+      "MG"
+     ]
+    }
+   ]
+  }
+ ],
+ "decision_days": [
+  {
+   "day": "2017-12-04",
+   "learning_orders": 29798,
+   "steps": [
+    {
+     "price": 12.69,
+     "warehouses": [
+      "RJ"
+     ]
+    },
+    {
+     "price": 21.23,
+     "warehouses": [
+      "RJ",
+      "BA"
+     ]
+    },
+    {
+     "price": 24.32,
+     "warehouses": [
+      "RJ",
+      "BA",
+      "SP"
+     ]
+    }
+   ]
+  },
+  {
+   "day": "2018-01-01",
+   "learning_orders": 36631,
+   "steps": [
+    {
+     "price": 18.05,
+     "warehouses": [
+      "RJ"
+     ]
+    },
+    {
+     "price": 28.83,
+     "warehouses": [
+      "RJ",
+      "BA"
+     ]
+    },
+    {
+     "price": 31.24,
+     "warehouses": [
+      "RJ",
+      "BA",
+      "SP"
+     ]
+    }
+   ]
+  },
+  {
+   "day": "2018-02-05",
+   "learning_orders": 42281,
+   "steps": [
+    {
+     "price": 12.26,
+     "warehouses": [
+      "RJ"
+     ]
+    },
+    {
+     "price": 19.95,
+     "warehouses": [
+      "RJ",
+      "BA"
+     ]
+    },
+    {
+     "price": 21.0,
+     "warehouses": [
+      "RJ",
+      "BA",
+      "SP"
+     ]
+    }
+   ]
+  },
+  {
+   "day": "2018-03-05",
+   "learning_orders": 48381,
+   "steps": [
+    {
+     "price": 9.21,
+     "warehouses": [
+      "RJ"
+     ]
+    },
+    {
+     "price": 18.09,
+     "warehouses": [
+      "RJ",
+      "BA"
+     ]
+    },
+    {
+     "price": 19.0,
+     "warehouses": [
+      "RJ",
+      "BA",
+      "SP"
+     ]
+    }
+   ]
+  },
+  {
+   "day": "2018-04-02",
+   "learning_orders": 52993,
+   "steps": [
+    {
+     "price": 9.88,
+     "warehouses": [
+      "RJ"
+     ]
+    },
+    {
+     "price": 16.57,
+     "warehouses": [
+      "RJ",
+      "SP"
+     ]
+    },
+    {
+     "price": 16.91,
+     "warehouses": [
+      "RJ",
+      "SP",
+      "BA"
+     ]
+    }
+   ]
+  },
+  {
+   "day": "2018-05-07",
+   "learning_orders": 57535,
+   "steps": [
+    {
+     "price": 7.63,
+     "warehouses": [
+      "RJ"
+     ]
+    },
+    {
+     "price": 13.43,
+     "warehouses": [
+      "RJ",
+      "SP"
+     ]
+    },
+    {
+     "price": 14.42,
+     "warehouses": [
+      "RJ",
+      "SP",
+      "MG"
+     ]
+    }
+   ]
+  },
+  {
+   "day": "2018-06-04",
+   "learning_orders": 61813,
+   "steps": [
+    {
+     "price": 8.21,
+     "warehouses": [
+      "RJ"
+     ]
+    },
+    {
+     "price": 13.95,
+     "warehouses": [
+      "RJ",
+      "SP"
+     ]
+    },
+    {
+     "price": 16.02,
+     "warehouses": [
+      "RJ",
+      "SP",
+      "MG"
+     ]
+    }
+   ]
+  },
+  {
+   "day": "2018-07-02",
+   "learning_orders": 64764,
+   "steps": [
+    {
+     "price": 8.38,
+     "warehouses": [
+      "RJ"
+     ]
+    },
+    {
+     "price": 13.71,
+     "warehouses": [
+      "RJ",
+      "SP"
+     ]
+    },
+    {
+     "price": 14.57,
+     "warehouses": [
+      "RJ",
+      "SP",
+      "MG"
+     ]
+    }
+   ]
+  },
+  {
+   "day": "2018-08-06",
+   "learning_orders": 67608,
+   "steps": [
+    {
+     "price": 7.47,
+     "warehouses": [
+      "RJ"
+     ]
+    },
+    {
+     "price": 10.88,
+     "warehouses": [
+      "RJ",
+      "BA"
+     ]
+    },
+    {
+     "price": 12.93,
+     "warehouses": [
+      "RJ",
+      "BA",
+      "SP"
+     ]
+    }
+   ]
+  }
+ ],
  "one_at_a_time": [
   {
    "assumption": "基准值",
    "key": "base",
    "value": null,
    "unit": "",
-   "warehouses": [
-    "MG",
-    "RJ",
-    "SP"
-   ],
-   "count": 3,
-   "cost_per_order": 38.366,
-   "share_in_time": 0.4522
+   "steps": [
+    {
+     "price": 9.88,
+     "warehouses": [
+      "RJ"
+     ]
+    },
+    {
+     "price": 16.57,
+     "warehouses": [
+      "RJ",
+      "SP"
+     ]
+    },
+    {
+     "price": 16.91,
+     "warehouses": [
+      "RJ",
+      "SP",
+      "BA"
+     ]
+    }
+   ]
   },
   {
-   "assumption": "每个仓的开仓费（不论大小）",
+   "assumption": "每个仓每月的固定费（不论大小）",
    "key": "site_fee_month",
    "value": 1000,
    "unit": "雷亚尔/月",
-   "warehouses": [
-    "MG",
-    "RJ",
-    "SP"
-   ],
-   "count": 3,
-   "cost_per_order": 36.212,
-   "share_in_time": 0.4522
+   "steps": [
+    {
+     "price": 7.3,
+     "warehouses": [
+      "RJ"
+     ]
+    },
+    {
+     "price": 12.65,
+     "warehouses": [
+      "RJ",
+      "BA"
+     ]
+    },
+    {
+     "price": 12.87,
+     "warehouses": [
+      "RJ",
+      "BA",
+      "SP"
+     ]
+    }
+   ]
   },
   {
-   "assumption": "每个仓的开仓费（不论大小）",
+   "assumption": "每个仓每月的固定费（不论大小）",
    "key": "site_fee_month",
    "value": 60000,
    "unit": "雷亚尔/月",
-   "warehouses": [
-    "MG",
-    "RJ",
-    "SP"
-   ],
-   "count": 3,
-   "cost_per_order": 61.639,
-   "share_in_time": 0.4522
+   "steps": [
+    {
+     "price": 37.63,
+     "warehouses": [
+      "RJ"
+     ]
+    },
+    {
+     "price": 56.49,
+     "warehouses": [
+      "RJ",
+      "SP"
+     ]
+    }
+   ]
   },
   {
    "assumption": "每块场地的租金（500 平方米）",
    "key": "block_rent_month",
    "value": 4500,
    "unit": "雷亚尔/月",
-   "warehouses": [
-    "MG",
-    "RJ",
-    "SP"
-   ],
-   "count": 3,
-   "cost_per_order": 36.427,
-   "share_in_time": 0.4522
+   "steps": [
+    {
+     "price": 7.56,
+     "warehouses": [
+      "RJ"
+     ]
+    },
+    {
+     "price": 13.08,
+     "warehouses": [
+      "RJ",
+      "BA"
+     ]
+    },
+    {
+     "price": 13.24,
+     "warehouses": [
+      "RJ",
+      "BA",
+      "SP"
+     ]
+    }
+   ]
   },
   {
    "assumption": "每块场地的租金（500 平方米）",
    "key": "block_rent_month",
    "value": 27000,
    "unit": "雷亚尔/月",
-   "warehouses": [
-    "MG",
-    "RJ",
-    "SP"
-   ],
-   "count": 3,
-   "cost_per_order": 46.124,
-   "share_in_time": 0.4522
+   "steps": [
+    {
+     "price": 19.17,
+     "warehouses": [
+      "RJ"
+     ]
+    },
+    {
+     "price": 29.88,
+     "warehouses": [
+      "RJ",
+      "SP"
+     ]
+    },
+    {
+     "price": 31.87,
+     "warehouses": [
+      "RJ",
+      "SP",
+      "MG"
+     ]
+    }
+   ]
   },
   {
    "assumption": "每块场地每周最多处理的订单数",
    "key": "block_orders_week",
    "value": 1000,
    "unit": "单/周",
-   "warehouses": [
-    "MG",
-    "RJ",
-    "SP"
-   ],
-   "count": 3,
-   "cost_per_order": 38.592,
-   "share_in_time": 0.4524
+   "steps": [
+    {
+     "price": 9.88,
+     "warehouses": [
+      "RJ"
+     ]
+    },
+    {
+     "price": 16.57,
+     "warehouses": [
+      "RJ",
+      "SP"
+     ]
+    },
+    {
+     "price": 16.91,
+     "warehouses": [
+      "RJ",
+      "SP",
+      "BA"
+     ]
+    }
+   ]
   },
   {
    "assumption": "每块场地每周最多处理的订单数",
    "key": "block_orders_week",
    "value": 4000,
    "unit": "单/周",
-   "warehouses": [
-    "MG",
-    "RJ",
-    "SP"
-   ],
-   "count": 3,
-   "cost_per_order": 38.366,
-   "share_in_time": 0.4522
+   "steps": [
+    {
+     "price": 9.88,
+     "warehouses": [
+      "RJ"
+     ]
+    },
+    {
+     "price": 16.57,
+     "warehouses": [
+      "RJ",
+      "SP"
+     ]
+    },
+    {
+     "price": 16.91,
+     "warehouses": [
+      "RJ",
+      "SP",
+      "BA"
+     ]
+    }
+   ]
   },
   {
    "assumption": "每单仓内处理净增加的费用",
    "key": "handling_per_order",
    "value": 0.0,
    "unit": "雷亚尔/单",
-   "warehouses": [
-    "MG",
-    "RJ",
-    "SP"
-   ],
-   "count": 3,
-   "cost_per_order": 36.466,
-   "share_in_time": 0.4522
+   "steps": [
+    {
+     "price": 9.55,
+     "warehouses": [
+      "RJ"
+     ]
+    },
+    {
+     "price": 15.16,
+     "warehouses": [
+      "RJ",
+      "SP"
+     ]
+    },
+    {
+     "price": 16.17,
+     "warehouses": [
+      "RJ",
+      "SP",
+      "MG"
+     ]
+    }
+   ]
   },
   {
    "assumption": "每单仓内处理净增加的费用",
    "key": "handling_per_order",
    "value": 6.0,
    "unit": "雷亚尔/单",
-   "warehouses": [
-    "MG",
-    "RJ",
-    "SP"
-   ],
-   "count": 3,
-   "cost_per_order": 42.166,
-   "share_in_time": 0.4522
+   "steps": [
+    {
+     "price": 10.54,
+     "warehouses": [
+      "RJ"
+     ]
+    },
+    {
+     "price": 17.75,
+     "warehouses": [
+      "RJ",
+      "BA"
+     ]
+    },
+    {
+     "price": 19.38,
+     "warehouses": [
+      "RJ",
+      "BA",
+      "SP"
+     ]
+    }
+   ]
   },
   {
    "assumption": "入仓时和别人拼车的运价",
    "key": "shared_truck_tonne_km",
    "value": 0.6,
    "unit": "雷亚尔/吨公里",
-   "warehouses": [
-    "MG",
-    "RJ",
-    "SP"
-   ],
-   "count": 3,
-   "cost_per_order": 36.44,
-   "share_in_time": 0.4524
+   "steps": [
+    {
+     "price": 9.35,
+     "warehouses": [
+      "RJ"
+     ]
+    },
+    {
+     "price": 15.19,
+     "warehouses": [
+      "RJ",
+      "BA"
+     ]
+    },
+    {
+     "price": 15.66,
+     "warehouses": [
+      "RJ",
+      "BA",
+      "SP"
+     ]
+    }
+   ]
   },
   {
    "assumption": "入仓时和别人拼车的运价",
    "key": "shared_truck_tonne_km",
    "value": 6.6,
    "unit": "雷亚尔/吨公里",
-   "warehouses": [
-    "MG",
-    "RJ",
-    "SP"
-   ],
-   "count": 3,
-   "cost_per_order": 40.347,
-   "share_in_time": 0.451
-  },
-  {
-   "assumption": "入仓时包一辆车每公里的费用（三轴）",
-   "key": "truck_km",
-   "value": 1.65,
-   "unit": "雷亚尔/公里",
-   "warehouses": [
-    "MG",
-    "RJ",
-    "SP"
-   ],
-   "count": 3,
-   "cost_per_order": 38.094,
-   "share_in_time": 0.4522
-  },
-  {
-   "assumption": "入仓时包一辆车每公里的费用（三轴）",
-   "key": "truck_km",
-   "value": 6.6,
-   "unit": "雷亚尔/公里",
-   "warehouses": [
-    "MG",
-    "RJ",
-    "SP"
-   ],
-   "count": 3,
-   "cost_per_order": 38.506,
-   "share_in_time": 0.4522
-  },
-  {
-   "assumption": "一辆车装满是多少货",
-   "key": "truck_full_tonnes",
-   "value": 4.0,
-   "unit": "吨",
-   "warehouses": [
-    "MG",
-    "RJ",
-    "SP"
-   ],
-   "count": 3,
-   "cost_per_order": 38.366,
-   "share_in_time": 0.4522
-  },
-  {
-   "assumption": "一辆车装满是多少货",
-   "key": "truck_full_tonnes",
-   "value": 10.0,
-   "unit": "吨",
-   "warehouses": [
-    "MG",
-    "RJ",
-    "SP"
-   ],
-   "count": 3,
-   "cost_per_order": 38.366,
-   "share_in_time": 0.4522
+   "steps": [
+    {
+     "price": 10.52,
+     "warehouses": [
+      "RJ"
+     ]
+    },
+    {
+     "price": 17.67,
+     "warehouses": [
+      "RJ",
+      "SP"
+     ]
+    },
+    {
+     "price": 18.82,
+     "warehouses": [
+      "RJ",
+      "SP",
+      "MG"
+     ]
+    }
+   ]
   },
   {
    "assumption": "仓库从付款确认到备好货的时间",
    "key": "warehouse_dispatch_days",
    "value": 0.5,
    "unit": "天",
-   "warehouses": [
-    "MG",
-    "SP"
-   ],
-   "count": 2,
-   "cost_per_order": 34.27,
-   "share_in_time": 0.4405
+   "steps": [
+    {
+     "price": 9.03,
+     "warehouses": [
+      "RJ"
+     ]
+    },
+    {
+     "price": 11.93,
+     "warehouses": [
+      "RJ",
+      "SP"
+     ]
+    },
+    {
+     "price": 14.5,
+     "warehouses": [
+      "RJ",
+      "SP",
+      "MG"
+     ]
+    }
+   ]
   },
   {
    "assumption": "仓库从付款确认到备好货的时间",
    "key": "warehouse_dispatch_days",
    "value": 2.0,
    "unit": "天",
-   "warehouses": null
+   "steps": [
+    {
+     "price": 11.85,
+     "warehouses": [
+      "RJ"
+     ]
+    },
+    {
+     "price": 21.21,
+     "warehouses": [
+      "RJ",
+      "BA"
+     ]
+    },
+    {
+     "price": 24.12,
+     "warehouses": [
+      "RJ",
+      "BA",
+      "RS"
+     ]
+    }
+   ]
   },
   {
    "assumption": "承运商每周来取货几天",
    "key": "pickup_days_per_week",
    "value": 7,
    "unit": "天",
-   "warehouses": [
-    "RJ",
-    "SP"
-   ],
-   "count": 2,
-   "cost_per_order": 34.568,
-   "share_in_time": 0.44
+   "steps": [
+    {
+     "price": 9.76,
+     "warehouses": [
+      "RJ"
+     ]
+    },
+    {
+     "price": 15.78,
+     "warehouses": [
+      "RJ",
+      "SP"
+     ]
+    },
+    {
+     "price": 16.59,
+     "warehouses": [
+      "RJ",
+      "SP",
+      "MG"
+     ]
+    }
+   ]
   },
   {
    "assumption": "规划时给处理能力留的余量",
    "key": "capacity_headroom",
    "value": 1.0,
    "unit": "倍",
-   "warehouses": [
-    "MG",
-    "RJ",
-    "SP"
-   ],
-   "count": 3,
-   "cost_per_order": 38.366,
-   "share_in_time": 0.4522
+   "steps": [
+    {
+     "price": 9.88,
+     "warehouses": [
+      "RJ"
+     ]
+    },
+    {
+     "price": 16.57,
+     "warehouses": [
+      "RJ",
+      "SP"
+     ]
+    },
+    {
+     "price": 16.91,
+     "warehouses": [
+      "RJ",
+      "SP",
+      "BA"
+     ]
+    }
+   ]
   },
   {
    "assumption": "规划时给处理能力留的余量",
    "key": "capacity_headroom",
    "value": 1.5,
    "unit": "倍",
-   "warehouses": [
-    "MG",
-    "RJ",
-    "SP"
-   ],
-   "count": 3,
-   "cost_per_order": 38.366,
-   "share_in_time": 0.4522
+   "steps": [
+    {
+     "price": 9.88,
+     "warehouses": [
+      "RJ"
+     ]
+    },
+    {
+     "price": 16.57,
+     "warehouses": [
+      "RJ",
+      "SP"
+     ]
+    },
+    {
+     "price": 16.91,
+     "warehouses": [
+      "RJ",
+      "SP",
+      "BA"
+     ]
+    }
+   ]
   },
   {
-   "assumption": "现货率（缺货的订单仍由卖家直发）",
+   "assumption": "计划的有货率（决定备多少货）",
    "key": "in_stock_rate",
    "value": 0.9,
    "unit": "比例",
-   "warehouses": [
-    "MG",
-    "RJ",
-    "SP"
-   ],
-   "count": 3,
-   "cost_per_order": 35.671,
-   "share_in_time": 0.44
+   "steps": [
+    {
+     "price": 9.79,
+     "warehouses": [
+      "RJ"
+     ]
+    },
+    {
+     "price": 16.14,
+     "warehouses": [
+      "RJ",
+      "SP"
+     ]
+    },
+    {
+     "price": 16.8,
+     "warehouses": [
+      "RJ",
+      "SP",
+      "BA"
+     ]
+    }
+   ]
   },
   {
-   "assumption": "现货率（缺货的订单仍由卖家直发）",
+   "assumption": "计划的有货率（决定备多少货）",
    "key": "in_stock_rate",
    "value": 0.99,
    "unit": "比例",
-   "warehouses": [
-    "MG",
-    "RJ",
-    "SP"
-   ],
-   "count": 3,
-   "cost_per_order": 44.275,
-   "share_in_time": 0.4621
+   "steps": [
+    {
+     "price": 10.81,
+     "warehouses": [
+      "RJ"
+     ]
+    },
+    {
+     "price": 18.34,
+     "warehouses": [
+      "RJ",
+      "BA"
+     ]
+    },
+    {
+     "price": 18.52,
+     "warehouses": [
+      "RJ",
+      "BA",
+      "SP"
+     ]
+    }
+   ]
   },
   {
    "assumption": "补货时间",
    "key": "replenish_weeks",
    "value": 1.0,
    "unit": "周",
-   "warehouses": [
-    "MG",
-    "RJ",
-    "SP"
-   ],
-   "count": 3,
-   "cost_per_order": 37.328,
-   "share_in_time": 0.4522
+   "steps": [
+    {
+     "price": 9.58,
+     "warehouses": [
+      "RJ"
+     ]
+    },
+    {
+     "price": 15.78,
+     "warehouses": [
+      "RJ",
+      "SP"
+     ]
+    },
+    {
+     "price": 16.46,
+     "warehouses": [
+      "RJ",
+      "SP",
+      "MG"
+     ]
+    }
+   ]
   },
   {
    "assumption": "补货时间",
    "key": "replenish_weeks",
    "value": 4.0,
    "unit": "周",
-   "warehouses": [
-    "MG",
-    "RJ",
-    "SP"
-   ],
-   "count": 3,
-   "cost_per_order": 39.92,
-   "share_in_time": 0.4522
+   "steps": [
+    {
+     "price": 10.33,
+     "warehouses": [
+      "RJ"
+     ]
+    },
+    {
+     "price": 17.57,
+     "warehouses": [
+      "RJ",
+      "BA"
+     ]
+    },
+    {
+     "price": 17.68,
+     "warehouses": [
+      "RJ",
+      "BA",
+      "SP"
+     ]
+    }
+   ]
   },
   {
    "assumption": "库存每年的持有成本占货值的比例",
    "key": "holding_rate_year",
    "value": 0.1,
    "unit": "比例/年",
-   "warehouses": [
-    "MG",
-    "RJ",
-    "SP"
-   ],
-   "count": 3,
-   "cost_per_order": 32.841,
-   "share_in_time": 0.4522
+   "steps": [
+    {
+     "price": 8.46,
+     "warehouses": [
+      "RJ"
+     ]
+    },
+    {
+     "price": 13.87,
+     "warehouses": [
+      "RJ",
+      "SP"
+     ]
+    },
+    {
+     "price": 14.57,
+     "warehouses": [
+      "RJ",
+      "SP",
+      "MG"
+     ]
+    }
+   ]
   },
   {
    "assumption": "库存每年的持有成本占货值的比例",
    "key": "holding_rate_year",
    "value": 0.4,
    "unit": "比例/年",
-   "warehouses": [
-    "MG",
-    "RJ",
-    "SP"
-   ],
-   "count": 3,
-   "cost_per_order": 43.892,
-   "share_in_time": 0.4522
+   "steps": [
+    {
+     "price": 11.3,
+     "warehouses": [
+      "RJ"
+     ]
+    },
+    {
+     "price": 19.15,
+     "warehouses": [
+      "RJ",
+      "BA"
+     ]
+    },
+    {
+     "price": 19.27,
+     "warehouses": [
+      "RJ",
+      "BA",
+      "SP"
+     ]
+    }
+   ]
+  },
+  {
+   "assumption": "真正有货的比例（备货不变，用决策日前 13 周的订单试放）",
+   "key": "trial",
+   "value": 0.7889,
+   "unit": "比例",
+   "steps": [
+    {
+     "price": 11.95,
+     "warehouses": [
+      "RJ"
+     ]
+    },
+    {
+     "price": 19.75,
+     "warehouses": [
+      "RJ",
+      "SP"
+     ]
+    },
+    {
+     "price": 20.29,
+     "warehouses": [
+      "RJ",
+      "SP",
+      "BA"
+     ]
+    }
+   ]
   }
  ],
- "wide_grid": {
-  "cases": 36,
-  "share_with_city": {
-   "BA": 0.2778,
-   "GO": 0.1389,
-   "MG": 1.0,
-   "PI": 0.0556,
-   "PR": 0.2778,
-   "RJ": 1.0,
-   "RS": 0.1667,
-   "SP": 1.0
+ "redrawn_weeks": {
+  "draws": 100,
+  "first_price": {
+   "low": 8.5,
+   "high": 11.76
   },
-  "share_dearer_than_today": 1.0,
-  "sample_volume_cases": 9,
-  "sample_volume_cases_dearer_than_today": 9,
-  "rows": [
-   {
-    "site_fee": 1000,
-    "shared_truck_tonne_km": 0.6,
-    "volume": 1,
-    "warehouses": [
-     "MG",
-     "RJ",
-     "SP"
-    ],
-    "count": 3,
-    "cost_per_order": 34.285,
-    "share_in_time": 0.4524,
-    "dearer_than_today": true
-   },
-   {
-    "site_fee": 1000,
-    "shared_truck_tonne_km": 0.6,
-    "volume": 3,
-    "warehouses": [
-     "MG",
-     "RJ",
-     "SP"
-    ],
-    "count": 3,
-    "cost_per_order": 26.494,
-    "share_in_time": 0.4524,
-    "dearer_than_today": true
-   },
-   {
-    "site_fee": 1000,
-    "shared_truck_tonne_km": 0.6,
-    "volume": 10,
-    "warehouses": [
-     "BA",
-     "MG",
-     "PR",
-     "RJ",
-     "SP"
-    ],
-    "count": 5,
-    "cost_per_order": 23.399,
-    "share_in_time": 0.4886,
-    "dearer_than_today": true
-   },
-   {
-    "site_fee": 1000,
-    "shared_truck_tonne_km": 0.6,
-    "volume": 30,
-    "warehouses": [
-     "BA",
-     "GO",
-     "MG",
-     "PI",
-     "PR",
-     "RJ",
-     "RS",
-     "SP"
-    ],
-    "count": 8,
-    "cost_per_order": 21.604,
-    "share_in_time": 0.5261,
-    "dearer_than_today": true
-   },
-   {
-    "site_fee": 1000,
-    "shared_truck_tonne_km": 3.3,
-    "volume": 1,
-    "warehouses": [
-     "MG",
-     "RJ",
-     "SP"
-    ],
-    "count": 3,
-    "cost_per_order": 36.212,
-    "share_in_time": 0.4522,
-    "dearer_than_today": true
-   },
-   {
-    "site_fee": 1000,
-    "shared_truck_tonne_km": 3.3,
-    "volume": 3,
-    "warehouses": [
-     "MG",
-     "RJ",
-     "SP"
-    ],
-    "count": 3,
-    "cost_per_order": 27.934,
-    "share_in_time": 0.4524,
-    "dearer_than_today": true
-   },
-   {
-    "site_fee": 1000,
-    "shared_truck_tonne_km": 3.3,
-    "volume": 10,
-    "warehouses": [
-     "MG",
-     "PR",
-     "RJ",
-     "SP"
-    ],
-    "count": 4,
-    "cost_per_order": 24.67,
-    "share_in_time": 0.4744,
-    "dearer_than_today": true
-   },
-   {
-    "site_fee": 1000,
-    "shared_truck_tonne_km": 3.3,
-    "volume": 30,
-    "warehouses": [
-     "BA",
-     "GO",
-     "MG",
-     "PR",
-     "RJ",
-     "RS",
-     "SP"
-    ],
-    "count": 7,
-    "cost_per_order": 22.642,
-    "share_in_time": 0.5224,
-    "dearer_than_today": true
-   },
-   {
-    "site_fee": 1000,
-    "shared_truck_tonne_km": 6.6,
-    "volume": 1,
-    "warehouses": [
-     "MG",
-     "RJ",
-     "SP"
-    ],
-    "count": 3,
-    "cost_per_order": 38.192,
-    "share_in_time": 0.451,
-    "dearer_than_today": true
-   },
-   {
-    "site_fee": 1000,
-    "shared_truck_tonne_km": 6.6,
-    "volume": 3,
-    "warehouses": [
-     "MG",
-     "RJ",
-     "SP"
-    ],
-    "count": 3,
-    "cost_per_order": 29.138,
-    "share_in_time": 0.4519,
-    "dearer_than_today": true
-   },
-   {
-    "site_fee": 1000,
-    "shared_truck_tonne_km": 6.6,
-    "volume": 10,
-    "warehouses": [
-     "MG",
-     "RJ",
-     "SP"
-    ],
-    "count": 3,
-    "cost_per_order": 25.355,
-    "share_in_time": 0.4522,
-    "dearer_than_today": true
-   },
-   {
-    "site_fee": 1000,
-    "shared_truck_tonne_km": 6.6,
-    "volume": 30,
-    "warehouses": [
-     "BA",
-     "GO",
-     "MG",
-     "PR",
-     "RJ",
-     "RS",
-     "SP"
-    ],
-    "count": 7,
-    "cost_per_order": 23.278,
-    "share_in_time": 0.5224,
-    "dearer_than_today": true
-   },
-   {
-    "site_fee": 6000,
-    "shared_truck_tonne_km": 0.6,
-    "volume": 1,
-    "warehouses": [
-     "MG",
-     "RJ",
-     "SP"
-    ],
-    "count": 3,
-    "cost_per_order": 36.44,
-    "share_in_time": 0.4524,
-    "dearer_than_today": true
-   },
-   {
-    "site_fee": 6000,
-    "shared_truck_tonne_km": 0.6,
-    "volume": 3,
-    "warehouses": [
-     "MG",
-     "RJ",
-     "SP"
-    ],
-    "count": 3,
-    "cost_per_order": 27.212,
-    "share_in_time": 0.4524,
-    "dearer_than_today": true
-   },
-   {
-    "site_fee": 6000,
-    "shared_truck_tonne_km": 0.6,
-    "volume": 10,
-    "warehouses": [
-     "BA",
-     "MG",
-     "PR",
-     "RJ",
-     "SP"
-    ],
-    "count": 5,
-    "cost_per_order": 23.758,
-    "share_in_time": 0.4886,
-    "dearer_than_today": true
-   },
-   {
-    "site_fee": 6000,
-    "shared_truck_tonne_km": 0.6,
-    "volume": 30,
-    "warehouses": [
-     "BA",
-     "GO",
-     "MG",
-     "PI",
-     "PR",
-     "RJ",
-     "RS",
-     "SP"
-    ],
-    "count": 8,
-    "cost_per_order": 21.795,
-    "share_in_time": 0.5261,
-    "dearer_than_today": true
-   },
-   {
-    "site_fee": 6000,
-    "shared_truck_tonne_km": 3.3,
-    "volume": 1,
-    "warehouses": [
-     "MG",
-     "RJ",
-     "SP"
-    ],
-    "count": 3,
-    "cost_per_order": 38.366,
-    "share_in_time": 0.4522,
-    "dearer_than_today": true
-   },
-   {
-    "site_fee": 6000,
-    "shared_truck_tonne_km": 3.3,
-    "volume": 3,
-    "warehouses": [
-     "MG",
-     "RJ",
-     "SP"
-    ],
-    "count": 3,
-    "cost_per_order": 28.652,
-    "share_in_time": 0.4524,
-    "dearer_than_today": true
-   },
-   {
-    "site_fee": 6000,
-    "shared_truck_tonne_km": 3.3,
-    "volume": 10,
-    "warehouses": [
-     "MG",
-     "RJ",
-     "SP"
-    ],
-    "count": 3,
-    "cost_per_order": 24.895,
-    "share_in_time": 0.4524,
-    "dearer_than_today": true
-   },
-   {
-    "site_fee": 6000,
-    "shared_truck_tonne_km": 3.3,
-    "volume": 30,
-    "warehouses": [
-     "BA",
-     "GO",
-     "MG",
-     "PR",
-     "RJ",
-     "RS",
-     "SP"
-    ],
-    "count": 7,
-    "cost_per_order": 22.809,
-    "share_in_time": 0.5224,
-    "dearer_than_today": true
-   },
-   {
-    "site_fee": 6000,
-    "shared_truck_tonne_km": 6.6,
-    "volume": 1,
-    "warehouses": [
-     "MG",
-     "RJ",
-     "SP"
-    ],
-    "count": 3,
-    "cost_per_order": 40.347,
-    "share_in_time": 0.451,
-    "dearer_than_today": true
-   },
-   {
-    "site_fee": 6000,
-    "shared_truck_tonne_km": 6.6,
-    "volume": 3,
-    "warehouses": [
-     "MG",
-     "RJ",
-     "SP"
-    ],
-    "count": 3,
-    "cost_per_order": 29.856,
-    "share_in_time": 0.4519,
-    "dearer_than_today": true
-   },
-   {
-    "site_fee": 6000,
-    "shared_truck_tonne_km": 6.6,
-    "volume": 10,
-    "warehouses": [
-     "MG",
-     "RJ",
-     "SP"
-    ],
-    "count": 3,
-    "cost_per_order": 25.571,
-    "share_in_time": 0.4522,
-    "dearer_than_today": true
-   },
-   {
-    "site_fee": 6000,
-    "shared_truck_tonne_km": 6.6,
-    "volume": 30,
-    "warehouses": [
-     "BA",
-     "MG",
-     "PR",
-     "RJ",
-     "RS",
-     "SP"
-    ],
-    "count": 6,
-    "cost_per_order": 23.439,
-    "share_in_time": 0.5107,
-    "dearer_than_today": true
-   },
-   {
-    "site_fee": 60000,
-    "shared_truck_tonne_km": 0.6,
-    "volume": 1,
-    "warehouses": [
-     "MG",
-     "RJ",
-     "SP"
-    ],
-    "count": 3,
-    "cost_per_order": 59.713,
-    "share_in_time": 0.4524,
-    "dearer_than_today": true
-   },
-   {
-    "site_fee": 60000,
-    "shared_truck_tonne_km": 0.6,
-    "volume": 3,
-    "warehouses": [
-     "MG",
-     "RJ",
-     "SP"
-    ],
-    "count": 3,
-    "cost_per_order": 34.97,
-    "share_in_time": 0.4524,
-    "dearer_than_today": true
-   },
-   {
-    "site_fee": 60000,
-    "shared_truck_tonne_km": 0.6,
-    "volume": 10,
-    "warehouses": [
-     "MG",
-     "RJ",
-     "SP"
-    ],
-    "count": 3,
-    "cost_per_order": 26.345,
-    "share_in_time": 0.4524,
-    "dearer_than_today": true
-   },
-   {
-    "site_fee": 60000,
-    "shared_truck_tonne_km": 0.6,
-    "volume": 30,
-    "warehouses": [
-     "BA",
-     "MG",
-     "PR",
-     "RJ",
-     "SP"
-    ],
-    "count": 5,
-    "cost_per_order": 23.498,
-    "share_in_time": 0.4886,
-    "dearer_than_today": true
-   },
-   {
-    "site_fee": 60000,
-    "shared_truck_tonne_km": 3.3,
-    "volume": 1,
-    "warehouses": [
-     "MG",
-     "RJ",
-     "SP"
-    ],
-    "count": 3,
-    "cost_per_order": 61.639,
-    "share_in_time": 0.4522,
-    "dearer_than_today": true
-   },
-   {
-    "site_fee": 60000,
-    "shared_truck_tonne_km": 3.3,
-    "volume": 3,
-    "warehouses": [
-     "MG",
-     "RJ",
-     "SP"
-    ],
-    "count": 3,
-    "cost_per_order": 36.41,
-    "share_in_time": 0.4524,
-    "dearer_than_today": true
-   },
-   {
-    "site_fee": 60000,
-    "shared_truck_tonne_km": 3.3,
-    "volume": 10,
-    "warehouses": [
-     "MG",
-     "RJ",
-     "SP"
-    ],
-    "count": 3,
-    "cost_per_order": 27.222,
-    "share_in_time": 0.4524,
-    "dearer_than_today": true
-   },
-   {
-    "site_fee": 60000,
-    "shared_truck_tonne_km": 3.3,
-    "volume": 30,
-    "warehouses": [
-     "BA",
-     "MG",
-     "RJ",
-     "SP"
-    ],
-    "count": 4,
-    "cost_per_order": 24.25,
-    "share_in_time": 0.4666,
-    "dearer_than_today": true
-   },
-   {
-    "site_fee": 60000,
-    "shared_truck_tonne_km": 6.6,
-    "volume": 1,
-    "warehouses": [
-     "MG",
-     "RJ",
-     "SP"
-    ],
-    "count": 3,
-    "cost_per_order": 63.62,
-    "share_in_time": 0.451,
-    "dearer_than_today": true
-   },
-   {
-    "site_fee": 60000,
-    "shared_truck_tonne_km": 6.6,
-    "volume": 3,
-    "warehouses": [
-     "MG",
-     "RJ",
-     "SP"
-    ],
-    "count": 3,
-    "cost_per_order": 37.614,
-    "share_in_time": 0.4519,
-    "dearer_than_today": true
-   },
-   {
-    "site_fee": 60000,
-    "shared_truck_tonne_km": 6.6,
-    "volume": 10,
-    "warehouses": [
-     "MG",
-     "RJ",
-     "SP"
-    ],
-    "count": 3,
-    "cost_per_order": 27.898,
-    "share_in_time": 0.4522,
-    "dearer_than_today": true
-   },
-   {
-    "site_fee": 60000,
-    "shared_truck_tonne_km": 6.6,
-    "volume": 30,
-    "warehouses": [
-     "MG",
-     "RJ",
-     "SP"
-    ],
-    "count": 3,
-    "cost_per_order": 24.516,
-    "share_in_time": 0.4524,
-    "dearer_than_today": true
-   }
-  ]
- },
- "small_case_check": {
-  "cases": 60,
-  "same_answer": 60,
-  "of_which_no_plan_possible": 12,
-  "largest_cost_gap": 0.0
- },
- "full_case_check": [
-  {
-   "count": 1,
-   "sets_tried": 27,
-   "gap": 0.0
+  "cities_1": {
+   "RJ": 100
   },
-  {
-   "count": 2,
-   "sets_tried": 351,
-   "gap": 0.0
+  "cities_2": {
+   "RJ+SP": 58,
+   "BA+RJ": 33,
+   "MG+RJ": 9
   },
-  {
-   "count": 3,
-   "sets_tried": 2925,
-   "gap": 0.0
-  },
-  {
-   "count": 4,
-   "sets_tried": 17550,
-   "gap": 0.0
-  }
- ],
- "rules_against_integer_programme": {
-  "cases_solved": 100,
-  "greedy_found_no_plan": 0,
-  "greedy_same_cities": 78,
-  "targets_as_multiples_of_today": [
-   1.41,
-   2.28
-  ],
-  "greedy": {
-   "same_cost": 42,
-   "average_gap": 0.00174,
-   "largest_gap": 0.01933
-  },
-  "local_search": {
-   "same_cost": 85,
-   "average_gap": 0.0001,
-   "largest_gap": 0.00383
+  "cities_3": {
+   "BA+RJ+SP": 67,
+   "MG+RJ+SP": 33
   }
  }
 }

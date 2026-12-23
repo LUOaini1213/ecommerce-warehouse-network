@@ -1,134 +1,116 @@
-"""Step 6: 300 paired futures: normal, demand +30%, a warehouse closed for four weeks, slow transport."""
-import time
-from concurrent.futures import ProcessPoolExecutor
+"""Step 6: the same 20 weeks with trouble. Step one alone against step one plus warehouses, every time.
 
-import duckdb
+  growth   30% more orders: random real orders are repeated within their week; the shelves are planned for 30% more
+  closed   the busiest warehouse ships nothing for four weeks; only these four weeks are measured
+  slow     transport takes as much longer as in February and March 2018, by distance; new stock is late as well
+"""
+import time
+
 import numpy as np
 
-from common import load_case
-from ecomnet import data, demand, network, replay, reroute, simulate
-from ecomnet.settings import QUICK, WORK, read_json, save_json
-from step3_demand import load_table
-from step5_replay import WEEKS, held_out_weeks, load_trucks
+from common import Shop, frozen_plans, load_case
+from ecomnet import data, replay, reroute
+from ecomnet.settings import QUICK, read_json, save_json
+from step5_replay import WEEKS, HeldOut
 
-FUTURES = 6 if QUICK else 300
-TODAY, QUICK_SELLERS = "今天", "今天 + 卖家下一个工作日交货"
-
-
-def build_networks(case, plans, slower):
-    """Per-order values of the held-out orders for today, quick sellers and every number of warehouses."""
-    a, test, base, shelves = case.assume, case.test, case.problem(), case.shelves()
-    scale = float(held_out_weeks(case).to_numpy().sum()) / len(test)
-    direct = dict(direct_cost=test.freight.to_numpy(), direct_km=test.km.to_numpy())
-    waiting = (test.pay_days + test.prep_days).to_numpy()
-    networks = [
-        simulate.Network(TODAY, direct_days=test.total_days.to_numpy(), direct_prep=waiting, **direct),
-        simulate.Network(QUICK_SELLERS, direct_days=reroute.quick_seller_days(test, a),
-                         direct_prep=test.pay_days.to_numpy() + reroute.quick_wait(test, a), **direct),
-    ]
-    for plan in plans:
-        frozen = network.frozen_plan(case.places, plan["serve_by_state"])
-        route = replay.routes(test, plan["serve_by_state"], case.capitals, case.freight, case.days, a)
-        load_trucks(case, route, a["in_stock_rate"], scale)
-        number = {w: i for i, w in enumerate(plan["warehouses"])}
-        sizes = network.warehouse_sizes(base, frozen)
-        late = [shelves.found(size, shelves.cheapest_levels(size), slower) for size in sizes]
-        networks.append(simulate.Network(
-            f"{plan['count']} 个仓", direct_days=test.total_days.to_numpy(), direct_prep=waiting, **direct,
-            warehouse=np.array([number[w] for w in route["warehouse"]]),
-            days=route["days"], km=route["km"],
-            cost=route["freight"] + route["linehaul"] + a["handling_per_order"],
-            prep=test.pay_days.to_numpy() + reroute.warehouse_wait(test, a),
-            capacity=np.array([plan["capacity_week"][w] for w in plan["warehouses"]]),
-            in_stock=np.full(len(sizes), a["in_stock_rate"]), in_stock_slow=np.array(late),
-            monthly_cost=network.building_month(base, frozen) + network.stock_month(base, frozen),
-        ))
-    return networks
+MORE, REPEATS = 0.3, 4 if QUICK else 50
+CLOSED_DAYS = 28
 
 
-STRESSES = [
-    simulate.Stress("平常"),
-    simulate.Stress("需求涨三成", demand=1.3),
-    simulate.Stress("最忙的仓停四周（只看停的四周）", closed="busiest", first_week=8, last_week=12),
-    simulate.Stress("长途运输变慢", slow=True),
-]
+def slowdown(case):
+    """How many times longer did transport really take, by distance band, and for goods that travel far?"""
+    table = data.query(case.world.con, "13_slowdown.sql")
+    far = table[table.km_from >= 300]
+    return table, float((far.times * far.slow_orders).sum() / far.slow_orders.sum())
 
 
-def prepare():
-    case = load_case()
-    con = duckdb.connect(str(WORK / "orders.duckdb"), read_only=True)
-    slow = data.query(con, "13_slowdown.sql")
-    con.close()
-    far = slow[slow.km_from >= 300]
-    slower = float((far.times * far.slow_orders).sum() / far.slow_orders.sum())   # also applied to new stock
-    networks = build_networks(case, read_json("network.json")["plans"], slower)
-    return case, slow, slower, networks
+def judge(held, step, route, rows, leaves, direct_days, building, stock):
+    """Step one against step one plus warehouses for the usable orders in `rows` (an order can count twice)."""
+    part, limit = held.test.iloc[rows], held.assume["service_days"]
+    result = replay.outcome(part, direct_days[rows], leaves, {k: v[rows] for k, v in route.items()}, held.assume)
+    extra = float((result.parcels + result.trucks + result.handling - part.freight.to_numpy()).mean()) + building + stock
+    return {"step_one_days": float(direct_days[rows].mean()), "step_one_in_time": float((direct_days[rows] <= limit).mean()),
+            "avg_days": float(result.days.mean()), "share_in_time": float((result.days <= limit).mean()), "extra_cost": extra}
 
 
-def run_part(futures):
-    """Play some of the futures (in a worker process): all networks, then closing each warehouse."""
-    case, slow, _, networks = prepare()
-    recommended = read_json("plan.json")["recommended"]
-    chosen = networks[1 + recommended["count"]]
-    closing = [simulate.Stress(city, closed=i, first_week=8, last_week=12) for i, city in enumerate(recommended["warehouses"])]
-    common = dict(pool_size=len(case.test), weekly_level=read_json("demand.json")["forecast_total_per_week"],
-                  swings=demand.weekly_swings(load_table()),
-                  slow_rule=lambda km: simulate.slow_factor(km, slow.km_from, slow.times),
-                  service_days=case.assume["service_days"], futures=futures, weeks=WEEKS)
-    return (simulate.simulate(networks, STRESSES, **common),
-            simulate.simulate([networks[0], chosen], closing, **common))
+def run(held, step, table, slower):
+    """All four cases for one plan of the ladder. Every number is an average; growth and closing also get a range."""
+    case, test, a, serve = held.case, held.test, held.assume, step["serve_by_state"]
+    row_of = np.full(len(held.ids), -1)                       # number in the full order list -> row of the usable orders
+    row_of[held.place] = np.arange(len(test))
+    route = replay.from_warehouses(test, serve, case.capitals, case.freight, case.days, a)
+    shop = Shop(case.world, a, serve, case.share, held.first, held.end)
+    building = shop.monthly_building(step["blocks"]) / held.monthly_orders
+    everyone = np.arange(len(test))
+
+    # normal weeks
+    found, _, value = shop.play(held.states, held.orders)
+    stock = shop.monthly_stock(value) / held.monthly_orders
+    out = {"平常": [judge(held, step, route, everyone, found[held.place], held.step_one, building, stock)]}
+
+    # growth: 30% more orders of the same kind
+    larger, out["需求涨三成"] = Shop(case.world, a, serve, case.share, held.first, held.end, times=1 + MORE), []
+    day = np.array([d for d, _ in held.orders])
+    for repeat in range(REPEATS):
+        rng = np.random.default_rng([20180402, repeat])
+        again = np.flatnonzero(rng.random(len(day)) < MORE)
+        when = np.r_[day, 7 * (day[again] // 7) + rng.uniform(0, 7, len(again))]
+        number = np.r_[np.arange(len(day)), again][np.argsort(when, kind="stable")]
+        found, _, value = larger.play(held.states[number], [(t, held.orders[i][1]) for t, i in zip(np.sort(when, kind="stable"), number)])
+        usable = row_of[number] >= 0
+        out["需求涨三成"].append(judge(held, step, route, row_of[number][usable], found[usable], held.step_one,
+                                      building / (1 + MORE), larger.monthly_stock(value) / held.monthly_orders / (1 + MORE)))
+
+    # the busiest warehouse closes: every possible four weeks in turn
+    busiest = max(shop.sizes, key=lambda w: step["planned_orders_week"][w])
+    out["最忙的仓停四周（只看这四周）"] = []
+    for first in range(0, 7 * WEEKS - CLOSED_DAYS + 1, 7):
+        found, _, value = shop.play(held.states, held.orders, (busiest, first, first + CLOSED_DAYS))
+        inside = (day[held.place] >= first) & (day[held.place] < first + CLOSED_DAYS)
+        out["最忙的仓停四周（只看这四周）"].append(judge(held, step, route, everyone[inside], found[held.place][inside], held.step_one,
+                                                      building, shop.monthly_stock(value) / held.monthly_orders))
+
+    # slow transport, for parcels and for new stock
+    longer = lambda km: replay.slow_factor(km, table.km_from, table.times)
+    wait = test.pay_days.to_numpy() + reroute.quick_wait(test, a)
+    before = test.pay_days.to_numpy() + reroute.warehouse_wait(test, a)
+    slow_route = {**route, "days": before + (route["days"] - before) * longer(np.nan_to_num(route["km"]))}
+    late = Shop(case.world, a, serve, case.share, held.first, held.end, slower=slower)
+    found, listed, value = late.play(held.states, held.orders)
+    out["长途运输变慢"] = [judge(held, step, slow_route, everyone, found[held.place], wait + test.transit_days.to_numpy() * longer(test.km), building, late.monthly_stock(value) / held.monthly_orders)]
+    return out, busiest, float(found[listed].mean())
+
+
+def shorten(cases):
+    """Averages over the repeats, and the range of the days saved where there is more than one."""
+    out = {}
+    for name, rows in cases.items():
+        saved = np.array([r["step_one_days"] - r["avg_days"] for r in rows])
+        mean = {k: float(np.mean([r[k] for r in rows])) for k in rows[0]}
+        out[name] = {"step_one": {"avg_days": round(mean["step_one_days"], 3), "share_in_time": round(mean["step_one_in_time"], 4)},
+                     "with_warehouses": {"avg_days": round(mean["avg_days"], 3), "share_in_time": round(mean["share_in_time"], 4)},
+                     "days_saved": round(float(saved.mean()), 4), "extra_cost": round(mean["extra_cost"], 4),
+                     **({"days_saved_lowest": round(float(saved.min()), 4), "days_saved_highest": round(float(saved.max()), 4)} if len(rows) > 1 else {})}
+    return out
 
 
 def main():
-    began = time.time()
-    halves = [range(0, FUTURES // 2), range(FUTURES // 2, FUTURES)]
-    if QUICK:
-        parts = [run_part(half) for half in halves]
-    else:
-        with ProcessPoolExecutor(max_workers=2) as pool:
-            parts = list(pool.map(run_part, halves))
-    outcome = np.concatenate([p[0] for p in parts])
-    closed = np.concatenate([p[1] for p in parts])
-
-    case, slow, slower, networks = prepare()
-    recommended = read_json("plan.json")["recommended"]
-    count = recommended["count"]
-    keys = ["avg_days", "share_in_time", "cost_per_order", "p90_days"]
-    table = {}
-    for s, stress in enumerate(STRESSES):
-        table[stress.name] = {}
-        for n, item in enumerate(networks):
-            row = {k: simulate.interval(outcome[:, s, n, i]) for i, k in enumerate(keys)}
-            if n:
-                row["against_today"] = {k: simulate.interval(outcome[:, s, n, i] - outcome[:, s, 0, i])
-                                        for i, k in enumerate(keys[:3])}
-            if item.warehouse is not None:
-                use = outcome[:, s, n, 4]
-                row["highest_capacity_use"] = simulate.interval(use)
-                row["futures_over_capacity"] = round(float((use > 1).mean()), 4)
-            table[stress.name][item.name] = row
-    closing = {}
-    for i, city in enumerate(recommended["warehouses"]):
-        closing[city] = {"avg_days": simulate.interval(closed[:, i, 1, 0]), "share_in_time": simulate.interval(closed[:, i, 1, 1]),
-                         "today_avg_days": simulate.interval(closed[:, i, 0, 0])}
-
+    began, case = time.time(), load_case()
+    held, (table, slower) = HeldOut(case), slowdown(case)
+    results, busiest, in_stock, plans = {}, {}, {}, frozen_plans()
+    for row in read_json("replay.json")["steps"]:
+        count = str(row["count"])
+        cases, busiest[count], in_stock[count] = run(held, plans[row["name"]], table, slower)
+        results[count] = shorten(cases)
     save_json("stress.json", {
-        "futures": FUTURES, "weeks": WEEKS, "weekly_level": read_json("demand.json")["forecast_total_per_week"],
-        "recommended": f"{count} 个仓",
-        "slowdown_by_distance": [{"km_from": int(r.km_from), "times": round(float(r.times), 3), "normal_orders": int(r.normal_orders),
-                                  "slow_orders": int(r.slow_orders)} for r in slow.itertuples()],
-        "replenishment_slower": round(slower, 3),
-        "in_stock_when_replenishment_is_slow": {w: round(float(v), 4) for w, v in
-                                                zip(recommended["warehouses"], networks[1 + count].in_stock_slow)},
-        "monthly_cost_of_buildings_and_stock": {item.name: round(float(item.monthly_cost), 2) for item in networks},
-        "results": table, "closing_each_warehouse": closing,
+        "repeats": REPEATS, "busiest": busiest,
+        "slower_by_distance": [{"km_from": int(r.km_from), "times": round(float(r.times), 3)} for r in table.itertuples()],
+        "new_stock_slower": round(slower, 3), "in_stock_when_new_stock_is_late": {k: round(v, 4) for k, v in in_stock.items()},
+        "results": results,
     })
-    for stress in table:
-        print(stress)
-        for name in (TODAY, QUICK_SELLERS, "1 个仓", f"{count} 个仓"):
-            r = table[stress][name]
-            print("  ", name, "days", r["avg_days"]["average"], "in time", r["share_in_time"]["average"], "cost",
-                  r["cost_per_order"]["average"], "over capacity", r.get("futures_over_capacity"))
+    for count, cases in results.items():
+        for name, r in cases.items():
+            print(count, name, r)
     print("seconds", round(time.time() - began, 1))
 
 

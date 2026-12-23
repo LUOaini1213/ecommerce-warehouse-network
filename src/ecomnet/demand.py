@@ -120,12 +120,3 @@ def backtest(table, starts, horizon=8, methods=METHODS):
                 "country_bias": float(guess.sum() / actual.sum() - 1),
             })
     return pd.DataFrame(out)
-
-
-def weekly_swings(table, window=8):
-    """Real week-to-week swings: national orders divided by the average of the 8 weeks before.
-
-    Weeks without eight weeks of orders before them are left out."""
-    national = table.sum(axis=1).to_numpy()
-    before = {t: national[t - window:t] for t in range(window, len(national))}
-    return np.array([national[t] / past.mean() for t, past in before.items() if (past > 0).all()])

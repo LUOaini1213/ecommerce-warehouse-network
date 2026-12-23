@@ -6,8 +6,7 @@ SELECT order_id,
        try_cast(order_purchase_timestamp AS TIMESTAMP)        AS bought_at,
        try_cast(order_approved_at AS TIMESTAMP)               AS paid_at,
        try_cast(order_delivered_carrier_date AS TIMESTAMP)    AS handed_at,
-       try_cast(order_delivered_customer_date AS TIMESTAMP)   AS delivered_at,
-       try_cast(order_estimated_delivery_date AS TIMESTAMP)   AS promised_at
+       try_cast(order_delivered_customer_date AS TIMESTAMP)   AS delivered_at
 FROM read_csv('{raw}/olist_orders_dataset.csv', header = true, all_varchar = true);
 
 CREATE OR REPLACE TABLE raw_items AS

@@ -24,24 +24,20 @@ def test_one_product_needs_four_whole_units():
     """One unit a week, one week of waiting. A customer finds a unit if at most three others came
     first: 98.1% with four units, but only 92.0% with three."""
     s = shelves([ONE_A_WEEK], [10.0])
-    assert s.cheapest_levels(1.0).tolist() == [4] == s.equal_levels(1.0).tolist()
+    assert s.cheapest_levels(1.0).tolist() == [4]
     assert s.found(1.0, np.array([4])) == pytest.approx(0.9810, abs=1e-4)
     assert s.found(1.0, np.array([3])) == pytest.approx(0.9197, abs=1e-4)
+    assert s.found(1.0, np.array([0])) == 0.0
     # units on the shelf, on average: 4 less the 0, 1, 2, 3 units that are being replaced
-    assert s.exact_value(1.0, np.array([4])) == pytest.approx(10 * (0.3679 + 0.7358 + 0.9197 + 0.9810), abs=0.01)
+    assert s.value(1.0, np.array([4])) == pytest.approx(10 * (0.3679 + 0.7358 + 0.9197 + 0.9810), abs=0.01)
+    assert s.value(1.0) == s.value(1.0, np.array([4]))                     # without levels: the cheapest ones
 
 
 def test_slow_products_need_a_unit_in_every_warehouse():
-    """200 products that sell one unit in 90 days: two warehouses need twice the stock of one. The
-    square-root rule, which allows fractions of a unit, would say 1.41 times."""
+    """200 products that sell one unit in 90 days: two warehouses need twice the stock of one."""
     s = shelves(np.ones(200), np.full(200, 50.0), rate=0.85, weeks=2.0)
     assert set(s.cheapest_levels(0.5)) <= {0, 1}
     assert 2 * s.value(0.5) / s.value(1.0) == pytest.approx(2.0, abs=0.03)
-
-
-def test_fast_products_follow_the_square_root_rule():
-    s = shelves([9000.0], [1.0], weeks=2.0)
-    assert 4 * s.value(0.25) / s.value(1.0) == pytest.approx(2.0, abs=0.05)
 
 
 @pytest.mark.parametrize("seed", range(5))
@@ -49,11 +45,11 @@ def test_no_other_stock_with_the_same_in_stock_rate_is_cheaper(seed):
     rng = np.random.default_rng(seed)
     s = shelves(rng.integers(1, 20, 3), rng.uniform(5, 300, 3), rate=float(rng.uniform(0.6, 0.95)), weeks=2.0)
     best = s.cheapest_levels(0.5)
-    reached, value = s.found(0.5, best), s.exact_value(0.5, best)
+    reached, value = s.found(0.5, best), s.value(0.5, best)
     assert reached >= s.rate and best.max() < 7
     for other in itertools.product(range(8), repeat=3):
         levels = np.array(other)
-        assert s.found(0.5, levels) < reached - 1e-12 or s.exact_value(0.5, levels) >= value - 1e-9
+        assert s.found(0.5, levels) < reached - 1e-12 or s.value(0.5, levels) >= value - 1e-9
 
 
 def test_money_goes_where_it_serves_most_orders():
@@ -62,34 +58,30 @@ def test_money_goes_where_it_serves_most_orders():
     assert cheap > dear
 
 
-def test_the_stricter_promise_costs_more():
-    rng = np.random.default_rng(2)
-    s = shelves(rng.integers(1, 30, 40), rng.uniform(5, 300, 40), weeks=2.0)
-    strict, cheapest = s.equal_levels(0.4), s.cheapest_levels(0.4)
-    for i, (units, price) in enumerate(zip(s.per_week * stock.SALES_WEEKS, s.price)):
-        alone = shelves([units], [price], weeks=2.0)
-        assert alone.found(0.4, strict[i: i + 1]) >= 0.95 > alone.found(0.4, strict[i: i + 1] - 1)
-    assert s.exact_value(0.4, strict) > s.exact_value(0.4, cheapest)
-    assert s.found(0.4, strict) > s.found(0.4, cheapest) >= 0.95
+class Curve(stock.Shelves):
+    """Shelves with a known value for every size."""
+    def __init__(self, value):
+        self.value = value
 
 
-def test_late_new_stock_lowers_the_in_stock_rate():
-    s = shelves([90, 9, 1], [10.0, 20.0, 30.0], weeks=2.0)
-    levels = s.cheapest_levels(0.5)
-    rates = [s.found(0.5, levels, slower) for slower in (1.0, 1.3, 1.7, 2.5)]
-    assert rates[0] >= 0.95 and rates == sorted(rates, reverse=True) and rates[-1] < 0.8
+def test_the_straight_line_finds_a_straight_line():
+    assert Curve(lambda size: 300 + 700 * size).straight_line() == pytest.approx((300, 700, 0), abs=1e-6)
 
 
-def test_the_curve_agrees_with_the_exact_value():
+def test_the_error_of_the_straight_line_by_hand():
+    """Values 100, 210 and 300 at sizes 0, 1 and 2. In shares of the values the best line misses the
+    middle by a little less than 5% and the ends by a little more than 2%."""
+    values = {0.0: 100.0, 1.0: 210.0, 2.0: 300.0}
+    fixed, growing, error = Curve(lambda size: values[float(size)]).straight_line(np.array([0.0, 1.0, 2.0]))
+    gaps = [(fixed + growing * size) / value - 1 for size, value in values.items()]
+    assert error == pytest.approx(max(abs(g) for g in gaps)) and 0.01 < error < 0.05
+    assert gaps[0] > 0 > gaps[1] and gaps[2] > 0
+
+
+def test_the_line_fits_the_real_shape_of_the_stock_curve():
     rng = np.random.default_rng(3)
-    s = shelves(rng.integers(1, 60, 400), rng.uniform(5, 300, 400), weeks=2.0)
-    for size in (0.02, 0.27, 0.61, 1.0, 7.7, 60.0):
-        assert s.value(size) == pytest.approx(s.exact_value(size, s.cheapest_levels(size)), rel=0.004)
-
-
-def test_very_fast_products_are_not_forgotten():
-    """At 40 times the volume the best seller sells 1,456 units while it waits: the chance to sell
-    none is too small for the computer, and the first units must still be stocked."""
-    s = shelves([1, 3, 234], [50.0, 80.0, 20.0], weeks=2.0)
-    levels = s.cheapest_levels(40.0)
-    assert levels[2] > 1456 and s.found(40.0, levels) >= 0.95
+    s = shelves(rng.integers(3, 60, 400), rng.uniform(5, 300, 400), weeks=2.0)
+    fixed, growing, error = s.straight_line()
+    assert fixed > 0 and growing > 0 and error < 0.2
+    for size in (0.05, 0.3, 1.0):
+        assert abs((fixed + growing * size) / s.value(size) - 1) <= error + 1e-9

@@ -16,9 +16,10 @@ GROUP BY i.order_id;
 CREATE OR REPLACE TABLE orders_all AS
 SELECT o.order_id,
        o.status,
-       o.bought_at, o.paid_at, o.handed_at, o.delivered_at, o.promised_at,
+       o.bought_at, o.paid_at, o.handed_at, o.delivered_at,
        c.state                                         AS to_state,
        s.state                                         AS from_state,
+       i.seller_id,
        zc.lat AS to_lat, zc.lng AS to_lng,
        zs.lat AS from_lat, zs.lng AS from_lng,
        i.items, i.price, i.freight, i.kg, i.litres,
@@ -46,14 +47,12 @@ LEFT JOIN zip_points zs ON zs.zip = s.zip;
 -- 少数订单的交货时间早于付款确认，这时备货时间记为 0。
 CREATE OR REPLACE TABLE orders AS
 SELECT order_id, bought_at, handed_at, delivered_at,
-       to_state, from_state, to_lat, to_lng, from_lat, from_lng,
+       to_state, from_state, seller_id, to_lat, to_lng, from_lat, from_lng,
        items, price, freight, kg, litres, km,
        date_diff('second', bought_at, least(paid_at, handed_at)) / 86400.0   AS pay_days,
        date_diff('second', least(paid_at, handed_at), handed_at) / 86400.0   AS prep_days,
        date_diff('second', handed_at, delivered_at) / 86400.0                AS transit_days,
-       date_diff('second', bought_at, delivered_at) / 86400.0                AS total_days,
-       CAST(delivered_at AS DATE) <= CAST(promised_at AS DATE)               AS on_time,
-       date_diff('day', CAST(bought_at AS DATE), CAST(promised_at AS DATE))  AS promised_days
+       date_diff('second', bought_at, delivered_at) / 86400.0                AS total_days
 FROM orders_all
 WHERE drop_reason IS NULL
 ORDER BY bought_at, order_id;

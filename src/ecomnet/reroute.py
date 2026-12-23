@@ -59,23 +59,10 @@ def warehouse_days(orders, transit, assume):
 
 
 def quick_wait(orders, assume):
-    """Every seller hands over by the next working day; those who are faster today stay as fast."""
+    """Step one: every seller hands over by the next working day; those who are faster today stay as fast."""
     return np.minimum(orders.prep_days.to_numpy(), wait_for_carrier(orders, 1.0, assume["pickup_days_per_week"]))
 
 
 def quick_seller_days(orders, assume):
-    """Today's network, but with `quick_wait`."""
+    """Today's network after step one."""
     return orders.pay_days.to_numpy() + quick_wait(orders, assume) + orders.transit_days.to_numpy()
-
-
-# ---------- transport from the sellers to the warehouse ----------
-
-def truck_price(tonnes_per_week, assume):
-    """Reais per tonne-km on one lane (seller state -> warehouse) that sends its goods once a week.
-
-    Two ways, and the cheaper one is used: share a truck with other shippers and pay per tonne-km,
-    or hire whole trucks and pay per km. A hired truck costs the same whatever it carries, so the
-    price per tonne falls with the load until the truck is full.
-    """
-    whole_truck = assume["truck_km"] / np.clip(tonnes_per_week, 1e-6, assume["truck_full_tonnes"])
-    return np.minimum(whole_truck, assume["shared_truck_tonne_km"])

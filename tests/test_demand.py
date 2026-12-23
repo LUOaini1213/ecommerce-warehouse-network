@@ -92,12 +92,3 @@ def test_boosted_trees_stay_near_a_flat_series():
     out = demand.boosted_trees(flat, 3)
     assert out == pytest.approx(np.tile([40.0, 10.0], (3, 1)), rel=0.1)
 
-
-def test_weekly_swings_by_hand():
-    data = table([[10]] * 8 + [[25]])
-    assert demand.weekly_swings(data).tolist() == [2.5]
-
-
-def test_swings_need_eight_weeks_with_orders():
-    data = table([[0]] * 3 + [[10]] * 8 + [[30]])
-    assert demand.weekly_swings(data).tolist() == [3.0]

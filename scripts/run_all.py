@@ -6,7 +6,7 @@ import time
 from pathlib import Path
 
 import _path  # noqa: F401
-from ecomnet.settings import RAW, save_json
+from ecomnet.settings import RAW
 
 STEPS = ["step1_data", "step2_formulas", "step3_demand", "step4_network", "step5_replay", "step6_stress",
          "step7_diagnose", "step8_web", "build_docs"]
@@ -36,9 +36,7 @@ def main():
         if code:
             print(printed)
             sys.exit(f"{step} failed")
-    seconds["total"] = round(sum(seconds.values()), 1)
-    save_json("run_time.json", {"seconds": seconds})
-    print("total", seconds["total"], "s")
+    print("total", round(sum(seconds.values()), 1), "s")
 
 
 if __name__ == "__main__":

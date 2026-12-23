@@ -15,6 +15,8 @@ import pandas as pd
 from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.linear_model import PoissonRegressor
 
+from .reroute import ship_from
+
 SHORT_KM = 10.0  # keeps the power curve finite when seller and buyer share a post code
 
 
@@ -49,21 +51,22 @@ class DaysFormula:
         return pd.Series(zone).map(self.zone_level).to_numpy() * self.shape(km, same)
 
 
-def fit_freight(orders):
-    """Ordinary least squares: every coefficient is in reais and can be read directly."""
+def fit_freight(orders, weight=None):
+    """Ordinary least squares: every coefficient is in reais and can be read directly.
+
+    `weight` says how often every order counts; it is used to redraw the learning weeks.
+    """
     thousand = orders.km.to_numpy() / 1000.0
     kg = orders.kg.to_numpy()
-    columns = [np.ones(len(orders)), thousand, kg, kg * thousand, orders["items"].to_numpy() - 1.0,
-               orders.same_state.to_numpy().astype(float)]
-    values, *_ = np.linalg.lstsq(np.column_stack(columns), orders.freight.to_numpy(), rcond=None)
+    columns = np.column_stack([np.ones(len(orders)), thousand, kg, kg * thousand, orders["items"].to_numpy() - 1.0,
+                               orders.same_state.to_numpy().astype(float)])
+    root = np.sqrt(np.ones(len(orders)) if weight is None else weight)
+    values, *_ = np.linalg.lstsq(columns * root[:, None], orders.freight.to_numpy() * root, rcond=None)
     return FreightFormula(*map(float, values))
 
 
 def fit_days(orders, weight=None):
-    """Regression on the average number of days (Poisson form, so predictions stay positive).
-
-    `weight` says how often every order counts; it is used to redraw the learning weeks.
-    """
+    """Regression on the average number of days (Poisson form, so predictions stay positive)."""
     zones = sorted(orders.zone.unique())
     columns = [np.log(orders.km.to_numpy() + SHORT_KM), orders.same_state.to_numpy().astype(float)]
     columns += [(orders.zone == z).to_numpy().astype(float) for z in zones]
@@ -119,14 +122,9 @@ def boosted_trees(learn, orders, column, seed=7):
 # ---------- errors ----------
 
 def errors(actual, guess):
-    """Average absolute error and average signed error, both also as a share of the real average."""
+    """Average absolute error and average signed error per parcel."""
     gap = np.asarray(guess) - np.asarray(actual)
-    return {
-        "average_error": round(float(np.abs(gap).mean()), 3),
-        "average_error_share": round(float(np.abs(gap).sum() / np.sum(actual)), 4),
-        "bias": round(float(gap.mean()), 3),
-        "bias_share": round(float(gap.sum() / np.sum(actual)), 4),
-    }
+    return {"average_error": round(float(np.abs(gap).mean()), 3), "bias": round(float(gap.mean()), 3)}
 
 
 def same_level(actual, guess):
@@ -153,7 +151,7 @@ def route_average_error(orders, actual, guess, at_least=30):
 
 # ---------- does the days formula hold for real local deliveries? ----------
 
-def local_check(orders, formula, near_km=300.0, far_km=700.0, at_least=20, draws=20000, seed=3, by="to_state"):
+def local_check(orders, formula, near_km=300.0, far_km=700.0, at_least=20, draws=20000, seed=3):
     """Move real far orders close to the customer on paper, compare with real near orders.
 
     For every state: take the orders that came from far away, give each one the distance of a
@@ -162,7 +160,7 @@ def local_check(orders, formula, near_km=300.0, far_km=700.0, at_least=20, draws
     """
     rng = np.random.default_rng(seed)
     out = []
-    for name, group in orders.groupby(by):
+    for name, group in orders.groupby("to_state"):
         near = group[(group.km < near_km) & group.same_state]
         far = group[(group.km > far_km) & ~group.same_state]
         if len(near) < at_least or len(far) < at_least:
@@ -173,13 +171,47 @@ def local_check(orders, formula, near_km=300.0, far_km=700.0, at_least=20, draws
                  / formula.shape(pick.km.to_numpy(), False))
         real = near.transit_days.to_numpy()
         out.append({
-            "place": name, "local_orders": len(near), "far_orders": len(far),
-            "median_km_local": float(near.km.median()),
+            "place": name, "local_orders": len(near),
             "real_avg_days": float(real.mean()), "formula_avg_days": float(moved.mean()),
-            "real_within_5": float((real <= 5).mean()), "formula_within_5": float((moved <= 5).mean()),
             "real_within_7": float((real <= 7).mean()), "formula_within_7": float((moved <= 7).mean()),
         })
     return pd.DataFrame(out)
+
+
+def weighted_summary(check):
+    weight = check.local_orders / check.local_orders.sum()
+    keys = [c for c in check.columns if c.startswith(("real_", "formula_"))]
+    return {"local_orders": int(check.local_orders.sum()), **{k: round(float((check[k] * weight).sum()), 3) for k in keys}}
+
+
+WEIGHT_CLASSES = (0.5, 1.5, 5.0, 10.0)     # kg
+
+
+def local_parcels(orders, place, freight, days, seller_km=60.0, buyer_km=150.0, per_class=5, at_least=20):
+    """Are the parcels of a warehouse in this city planned as local parcels really are?
+
+    planned  parcels for buyers near the city that today come from another state, sent from the
+             warehouse instead
+    real     parcels for the same kind of buyers from sellers near the city
+    Only parcels of similar weight are compared, and every weight class counts as often as in the plan.
+    Returns None if there are too few real parcels.
+    """
+    moved = ship_from(orders, place, freight, days)
+    buyer = (orders.to_state == place["state"]).to_numpy() & (moved["km"] <= buyer_km)
+    kind = 10 * np.searchsorted(WEIGHT_CLASSES, orders.kg.to_numpy()) + (orders["items"].to_numpy() > 1)
+    table = pd.DataFrame({"kind": kind, "from_here": moved["seller_km"] <= seller_km, "same": orders.same_state.to_numpy(),
+                          "real_days": orders.transit_days.to_numpy(), "real_freight": orders.freight.to_numpy(),
+                          "days": moved["transit"], "freight": moved["freight"]})[buyer]
+    real = table[table.from_here & table.same].groupby("kind").agg(
+        days=("real_days", "mean"), freight=("real_freight", "mean"), n=("days", "size"))
+    real = real[real.n >= per_class]
+    planned = table[~table.same & table.kind.isin(real.index)]
+    if len(planned) == 0 or real.n.sum() < at_least:
+        return None
+    alike = real.reindex(planned.kind)
+    return {"city": place["state"], "real_parcels": int(real.n.sum()), "planned_parcels": len(planned),
+            "real_days": round(float(alike.days.mean()), 2), "planned_days": round(float(planned.days.mean()), 2),
+            "real_freight": round(float(alike.freight.mean()), 2), "planned_freight": round(float(planned.freight.mean()), 2)}
 
 
 def origin_check(orders, formula, origin, usual, at_least=10):
@@ -199,9 +231,3 @@ def origin_check(orders, formula, origin, usual, at_least=10):
     return {"states": len(rows), "parcels": int(parcels.sum()),
             "real_ratio": round(float((weight * real_new).sum() / (weight * real_old).sum()), 3),
             "formula_ratio": round(float((weight * guess_new).sum() / (weight * guess_old).sum()), 3)}
-
-
-def weighted_summary(check):
-    weight = check.local_orders / check.local_orders.sum()
-    keys = [c for c in check.columns if c.startswith(("real_", "formula_"))]
-    return {"local_orders": int(check.local_orders.sum()), **{k: round(float((check[k] * weight).sum()), 3) for k in keys}}

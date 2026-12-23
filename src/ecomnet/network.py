@@ -1,64 +1,50 @@
-"""Which warehouses to open and which states each one serves.
+"""Which warehouses to open, and which states use them.
 
-Costs are per order and per month in reais. `Problem` holds everything the solvers need:
-for every state (row) and possible warehouse (column) the cost and speed of serving one order.
+The starting point is step one: every seller hands over by the next working day and ships directly.
+Each state either stays like that or uses one open warehouse. Compared with shipping directly, a
+warehouse costs something extra and saves some days. Both are averages over all orders of the country.
 
-Two costs depend on the whole plan, not on one state alone: how full the trucks to every warehouse
-are, and how much stock every warehouse keeps. They do not fit into a linear programme. The solver
-therefore works with one average truck price and without stock. Afterwards both are computed for the
-plan it found, and plans with 1, 2, 3 ... warehouses are compared on the full cost.
+The planner puts a price on speed: the reais that the business would pay to have every order arrive
+one day earlier. It looks for the plan with the lowest
+
+    extra cost per order  -  price of a day x days saved per order
+
+At a price of 0 nothing is opened. As the price rises, the first, second, third ... warehouse
+becomes worth its money. This series of plans is called the ladder.
+
+Parcels, trucks, handling and buildings fit into an integer programme as they are. The stock does
+not, because its cost is a curve. Inside the programme it is a straight line: a fixed part for every
+warehouse and a part that grows with its orders. Afterwards every plan is priced with the curve.
 """
-from dataclasses import dataclass, field
-from itertools import product
+from dataclasses import dataclass, field, replace
+from itertools import combinations
+from typing import Callable
 
 import highspy
 import numpy as np
 
-from . import stock
-from .reroute import truck_price, warehouse_days
+from .reroute import quick_seller_days, warehouse_days
 
 WEEKS_PER_MONTH = 52.0 / 12.0
+DIRECT = -1                    # this state uses no warehouse
 SMALL = 1e-9
 
 
 @dataclass
-class Lanes:
-    """Transport from the sellers to the warehouses, per order. Every lane sends its goods once a week."""
-    tonnes: np.ndarray        # customer state x seller state
-    tonne_km: np.ndarray      # customer state x seller state x warehouse
-    assume: dict
-
-    def per_week(self, serve, weekly_orders):
-        """Reais per week, with the trucks as full as this assignment fills them."""
-        serve, total = np.asarray(serve), 0.0
-        for w in np.unique(serve):
-            orders = np.where(serve == w, weekly_orders, 0.0)
-            total += float((orders @ self.tonne_km[:, :, w]) @ truck_price(orders @ self.tonnes, self.assume))
-        return total
-
-    def average_price(self, weekly_orders):
-        """Reais per tonne-km if one warehouse, in the state that sends most goods, served everybody."""
-        home = int((weekly_orders @ self.tonnes).argmax())
-        week = self.per_week(np.full(len(weekly_orders), home), weekly_orders)
-        return week / float(weekly_orders @ self.tonne_km[:, :, home].sum(axis=1))
-
-
-@dataclass
 class Problem:
-    states: list              # customer states (rows); the candidate warehouses use the same codes
-    places: list              # candidate warehouses (columns)
-    weekly_orders: np.ndarray # forecast orders per week and state
-    order_cost: np.ndarray    # state x warehouse: freight + handling + trucks at the average price
-    within: np.ndarray        # state x warehouse: share delivered within the promised days
-    site_fee: float           # per warehouse and month, whatever its size
-    block_rent: float         # per block of space and month
-    block_orders: float       # most orders one block can handle in a week
-    headroom: float           # planned orders are multiplied by this before renting space
-    lanes: Lanes = None       # None: order_cost already holds the final transport cost
-    shelves: stock.Shelves = None  # None: leave the stock out
-    holding_rate: float = 0.0 # yearly cost of stock as a share of its value
-    volume: float = 1.0       # times the orders of the sample
-    detail: dict = field(default_factory=dict)
+    states: list               # customer states (rows)
+    places: list               # possible warehouses (columns)
+    weekly_orders: np.ndarray  # forecast orders per week and state
+    through: np.ndarray        # per state: share of its orders that leave from its warehouse, if it uses one
+    days_saved: np.ndarray     # state x place, per order of the state
+    parts: dict                # parcels, trucks, handling: state x place, extra reais per order of the state
+    site_fee: float            # per warehouse and month, whatever its size
+    block_rent: float          # per block of space and month
+    block_orders: float        # most orders that one block can handle in a week
+    headroom: float            # planned orders are multiplied by this before renting space
+    stock_fixed: float = 0.0   # the straight line, reais per month: for every warehouse ...
+    stock_growing: float = 0.0 # ... and for one that serves the whole country
+    stock_curve: Callable = field(default=None, repr=False)     # size of a warehouse -> reais per month
 
     @property
     def share(self):
@@ -68,377 +54,236 @@ class Problem:
     def monthly_orders(self):
         return self.weekly_orders.sum() * WEEKS_PER_MONTH
 
+    def stock_month(self, size, exact=True):
+        if exact and self.stock_curve is not None:
+            return self.stock_curve(size)
+        return self.stock_fixed + self.stock_growing * size
 
-@dataclass
+
+@dataclass(frozen=True)
 class Plan:
-    open: list      # column numbers of the open warehouses
-    serve: list     # for every state, the column number of its warehouse
+    serve: tuple               # for every state the column of its warehouse, or DIRECT
+
+    @property
+    def open(self):
+        return sorted(set(self.serve) - {DIRECT})
 
 
-def average_tables(orders, moved, places, assume):
-    """Average the re-routed orders (see reroute.ship_from_all) per customer state and warehouse.
+def averages(orders, stocked, moved, places, assume, weight=None):
+    """What changes for an average order of every state (rows) if the state uses a warehouse (columns)?
 
-    Of the assumptions, only those about time matter here: when a parcel leaves the warehouse and
-    how many days count as in time.
+    orders   past orders; moved: the same orders sent from every warehouse (reroute.ship_from_all)
+    stocked  per order: a warehouse would stock all its goods
+    weight   per order: how often it counts (used to redraw the learning weeks)
+    Only stocked orders can leave from a warehouse, and only the planned share of them finds its goods
+    on the shelf. All other orders ship directly and change nothing.
     """
     code = {s: i for i, s in enumerate(places)}
     row = orders.to_state.map(code).to_numpy()
-    count = np.bincount(row, minlength=len(places)).astype(float)
+    weight = np.ones(len(orders)) if weight is None else weight
+    count = np.bincount(row, weights=weight, minlength=len(places))
     if (count == 0).any():
         raise ValueError("no past orders for: " + ", ".join(places[i] for i in np.flatnonzero(count == 0)))
+    per_state = lambda values: np.bincount(row, weights=weight * values, minlength=len(places)) / count
+    table = lambda values: np.column_stack([per_state(values[:, w]) for w in range(len(places))])
 
-    def per_state(values):
-        values = np.asarray(values, dtype=float)
-        if values.ndim == 1:
-            return np.bincount(row, weights=values, minlength=len(places)) / count
-        return np.column_stack([per_state(values[:, w]) for w in range(values.shape[1])])
-
-    def per_lane(values):
-        lane = row * len(places) + orders.from_state.map(code).to_numpy()
-        return np.bincount(lane, weights=values, minlength=len(places) ** 2).reshape(len(places), -1) / count[:, None]
-
-    in_time = lambda days: days <= assume["service_days"]
-    days = warehouse_days(orders, moved["transit"], assume)
+    leaves = assume["in_stock_rate"] * np.asarray(stocked, dtype=float)
+    direct = quick_seller_days(orders, assume)
+    house = warehouse_days(orders, moved["transit"], assume)
     tonnes = orders.kg.to_numpy() / 1000.0
     return {
-        "today": {"freight": per_state(orders.freight), "days": per_state(orders.total_days),
-                  "within": per_state(in_time(orders.total_days.to_numpy())), "km": per_state(orders.km)},
-        "freight": per_state(moved["freight"]), "days": per_state(days),
-        "within": per_state(in_time(days)), "km": per_state(moved["km"]),
-        "tonnes": per_lane(tonnes),
-        "tonne_km": np.stack([per_lane(tonnes * moved["seller_km"][:, w]) for w in range(len(places))], axis=2),
+        "through": per_state(leaves), "direct_days": per_state(direct),
+        "days_saved": table(leaves[:, None] * (direct[:, None] - house)),
+        "parcels": table(leaves[:, None] * (moved["freight"] - orders.freight.to_numpy()[:, None])),
+        "tonne_km": table((leaves * tonnes)[:, None] * moved["seller_km"]),
     }
 
 
-def build_problem(tables, places, weekly_orders, assume, shelves=None, volume=1.0):
-    """Combine the averages with the assumptions about money, stock and volume."""
-    keep, today = assume["in_stock_rate"], tables["today"]
-    weekly = np.asarray(weekly_orders, dtype=float) * volume
-    # orders that find the shelf empty are still sent by the seller, as today
-    mix = {k: keep * tables[k] + (1 - keep) * today[k][:, None] for k in ("freight", "days", "within", "km")}
-    lanes = Lanes(keep * tables["tonnes"], keep * tables["tonne_km"], assume)
-    linehaul = lanes.average_price(weekly) * lanes.tonne_km.sum(axis=1)
-    handling = keep * assume["handling_per_order"]
+def build_problem(tables, places, weekly_orders, assume, shelves):
+    """Combine the averages with the assumptions about money and stock."""
+    month = assume["holding_rate_year"] / 12.0
+    fixed, growing, _ = shelves.straight_line()
     return Problem(
-        states=list(places), places=list(places), weekly_orders=weekly,
-        order_cost=mix["freight"] + linehaul + handling, within=mix["within"],
+        states=list(places), places=list(places), weekly_orders=np.asarray(weekly_orders, dtype=float),
+        through=tables["through"], days_saved=tables["days_saved"],
+        parts={"parcels": tables["parcels"], "trucks": tables["tonne_km"] * assume["shared_truck_tonne_km"],
+               "handling": np.outer(tables["through"], np.ones(len(places))) * assume["handling_per_order"]},
         site_fee=assume["site_fee_month"], block_rent=assume["block_rent_month"],
         block_orders=assume["block_orders_week"], headroom=assume["capacity_headroom"],
-        lanes=lanes, shelves=shelves, holding_rate=assume["holding_rate_year"], volume=volume,
-        detail={"today": today, "freight": mix["freight"], "linehaul": linehaul, "handling": handling,
-                "days": mix["days"], "km": mix["km"]},
-    )
+        stock_fixed=fixed * month, stock_growing=growing * month, stock_curve=lambda size: shelves.value(size) * month)
 
 
-# ---------- numbers of one plan ----------
-
-def warehouse_load(problem, serve):
-    return np.bincount(serve, weights=problem.weekly_orders, minlength=len(problem.places))
-
+# ---------- numbers of one plan, always compared with step one and per order of the whole country ----------
 
 def average(problem, plan, table):
-    """Average of a state x warehouse table over all orders of a plan."""
-    return float((problem.share * table[np.arange(len(problem.states)), plan.serve]).sum())
+    """Average of a state x place table over all orders. States that ship directly count as 0."""
+    serve = np.array(plan.serve)
+    users = np.flatnonzero(serve != DIRECT)
+    return float((problem.share[users] * table[users, serve[users]]).sum())
 
 
-def service(problem, serve):
-    return average(problem, Plan([], serve), problem.within)
-
-
-def space_needed(problem, plan):
-    """Blocks of space per warehouse: at least one, more in proportion to the planned orders."""
-    wanted = warehouse_load(problem, plan.serve) * problem.headroom / problem.block_orders
-    space = np.zeros(len(problem.places))
-    space[plan.open] = np.maximum(1.0, wanted[plan.open])
-    return space
-
-
-def building_month(problem, plan):
-    return len(plan.open) * problem.site_fee + float(space_needed(problem, plan).sum()) * problem.block_rent
-
-
-def building_cost(problem, plan):
-    return building_month(problem, plan) / problem.monthly_orders
-
-
-def running_cost(problem, plan):
-    """Cost per order as the integer programme sees it: trucks at one average price, no stock."""
-    return average(problem, plan, problem.order_cost) + building_cost(problem, plan)
-
-
-def linehaul_cost(problem, plan):
-    """Trucks from the sellers to the warehouses per order, as full as this plan fills them."""
-    return problem.lanes.per_week(plan.serve, problem.weekly_orders) / float(problem.weekly_orders.sum())
+def days_saved(problem, plan):
+    return average(problem, plan, problem.days_saved)
 
 
 def warehouse_sizes(problem, plan):
-    """Size of every open warehouse; 1.0 is the national demand of the sample."""
-    load = warehouse_load(problem, plan.serve)
-    return problem.volume * load[plan.open] / load.sum()
+    """Share of the country's orders that come from the states of every open warehouse."""
+    share, serve = problem.share, np.array(plan.serve)
+    return {w: float(share[serve == w].sum()) for w in plan.open}
 
 
-def stock_month(problem, plan):
-    return sum(problem.shelves.value(size) for size in warehouse_sizes(problem, plan)) * problem.holding_rate / 12.0
+def blocks(problem, plan):
+    """Space per open warehouse: at least one block, more in proportion to its planned orders."""
+    load, serve = problem.weekly_orders * problem.through * problem.headroom / problem.block_orders, np.array(plan.serve)
+    return {w: max(1.0, float(load[serve == w].sum())) for w in plan.open}
 
 
-def stock_cost(problem, plan):
-    return stock_month(problem, plan) / problem.monthly_orders
+def building_month(problem, plan):
+    return sum(problem.site_fee + space * problem.block_rent for space in blocks(problem, plan).values())
 
 
-def total_cost(problem, plan):
-    """The full cost per order: the solver's cost with the trucks corrected and the stock added."""
-    cost = running_cost(problem, plan)
-    if problem.lanes is not None:
-        cost += linehaul_cost(problem, plan) - average(problem, plan, problem.detail["linehaul"])
-    if problem.shelves is not None:
-        cost += stock_cost(problem, plan)
-    return cost
+def cost_parts(problem, plan, exact=True):
+    """Where the extra cost comes from. `exact=False` uses the straight line for the stock, like the programme."""
+    stock = sum(problem.stock_month(size, exact) for size in warehouse_sizes(problem, plan).values())
+    return {**{name: average(problem, plan, table) for name, table in problem.parts.items()},
+            "building": building_month(problem, plan) / problem.monthly_orders, "stock": stock / problem.monthly_orders}
 
 
-def lowest_possible_cost(problem, plan):
-    """What the cost per order approaches if the volume grows without end: every truck and every
-    building is full, and the monthly fee and the stock are spread over so many orders that they vanish."""
-    trucks = average(problem, plan, problem.lanes.tonne_km.sum(axis=1)) * float(truck_price(np.inf, problem.lanes.assume))
-    rent = problem.headroom / problem.block_orders * problem.block_rent / WEEKS_PER_MONTH
-    return average(problem, plan, problem.detail["freight"]) + problem.detail["handling"] + trucks + rent
+def extra_cost(problem, plan, exact=True):
+    return sum(cost_parts(problem, plan, exact).values())
 
 
-def describe(problem, plan):
-    """Everything worth reporting about one plan, per order."""
-    load = warehouse_load(problem, plan.serve)
-    space = space_needed(problem, plan)
-    parts = {
-        "parcel_freight": average(problem, plan, problem.detail["freight"]),
-        "linehaul": linehaul_cost(problem, plan),
-        "handling": problem.detail["handling"],
-        "building": building_cost(problem, plan),
-        "stock": stock_cost(problem, plan),
-    }
-    return {
-        "count": len(plan.open),
-        "warehouses": [problem.places[w] for w in plan.open],
-        "serves": {problem.places[w]: [s for s, now in zip(problem.states, plan.serve) if now == w] for w in plan.open},
-        "order_share": {problem.places[w]: round(float(load[w] / load.sum()), 4) for w in plan.open},
-        "capacity_week": {problem.places[w]: round(float(space[w] * problem.block_orders), 1) for w in plan.open},
-        "capacity_use": {problem.places[w]: round(float(load[w] / (space[w] * problem.block_orders)), 4) for w in plan.open},
-        "cost_parts": {k: round(v, 3) for k, v in parts.items()},
-        "cost_per_order": round(sum(parts.values()), 3),
-        "avg_days": round(average(problem, plan, problem.detail["days"]), 3),
-        "share_in_time": round(service(problem, plan.serve), 4),
-        "avg_km": round(average(problem, plan, problem.detail["km"]), 1),
-    }
-
-
-def frozen_plan(places, serve_by_state):
-    """A plan read back from a results file."""
-    serve = [places.index(serve_by_state[s]) for s in places]
-    return Plan(open=sorted(set(serve)), serve=serve)
-
-
-def first_volume(gap, low=1.0, high=200.0):
-    """Smallest volume at which gap(volume) is no longer positive, or None if it always is.
-
-    Walk upwards in small steps until the gap closes, then halve the last step again and again.
-    """
-    below = None
-    for volume in np.geomspace(low, high, 80):
-        if gap(volume) <= 0:
-            break
-        below = volume
-    else:
-        return None
-    if below is None:
-        return low
-    above = volume
-    for _ in range(30):
-        middle = (below * above) ** 0.5
-        below, above = (middle, above) if gap(middle) > 0 else (below, middle)
-    return float(above)
-
-
-def volumes_at_which_more_pay(cost, counts, up_to=5):
-    """{n: smallest volume at which n or more warehouses are cheaper than fewer than n}.
-
-    `cost(count, volume)` is the cost per order of the cheapest plan with exactly that many
-    warehouses. "n or more", because a third warehouse can pay before a second one alone does.
-    """
-    lowest = lambda some, volume: min(cost(k, volume) for k in some)
-    out = {}
-    for n in range(2, up_to + 1):
-        more, fewer = [k for k in counts if k >= n], [k for k in counts if k < n]
-        if more and fewer:
-            out[str(n)] = first_volume(lambda v: lowest(more, v) - lowest(fewer, v))
-    return out
+def net_cost(problem, plan, price):
+    """What the integer programme makes as small as possible."""
+    return extra_cost(problem, plan, exact=False) - price * days_saved(problem, plan)
 
 
 # ---------- the integer programme ----------
 
-def solve(problem, count=None, target=None, fastest=False):
-    """Choose warehouses, rent space, and give every state exactly one warehouse (HiGHS solver).
+def value_per_order(problem, price):
+    """State x place: extra cost minus the worth of the days saved, per order of the state, without the fixed costs."""
+    return sum(problem.parts.values()) + problem.stock_growing / problem.monthly_orders - price * problem.days_saved
 
-    count    open exactly this many warehouses
-    target   smallest allowed share of orders delivered in time
-    fastest  maximise that share instead of minimising the cost
-    Returns a Plan, or None if no plan can meet the conditions.
-    """
-    share, orders = problem.share, problem.monthly_orders
-    S, W = range(len(problem.states)), range(len(problem.places))
+
+def solve(problem, price):
+    """The best plan if a day is worth `price` reais. Every state ships directly or uses one open warehouse."""
+    S, W, month = range(len(problem.states)), range(len(problem.places)), problem.monthly_orders
+    value = problem.share[:, None] * value_per_order(problem, price)
     h = highspy.Highs()
-    h.setOptionValue("output_flag", False)
-    h.setOptionValue("threads", 1)
-    h.setOptionValue("mip_rel_gap", 1e-6)
+    for option, setting in (("output_flag", False), ("threads", 1), ("mip_rel_gap", 0.0), ("mip_abs_gap", SMALL)):
+        h.setOptionValue(option, setting)
+    opened = [h.addBinary(obj=(problem.site_fee + problem.stock_fixed) / month) for _ in W]
+    space = [h.addVariable(lb=0, obj=problem.block_rent / month) for _ in W]
+    # a state never uses a warehouse that is worse for it than shipping directly, so these pairs are left out
+    uses = {(s, w): h.addBinary(obj=float(value[s, w])) for s in S for w in W if value[s, w] < 0}
 
-    price = 0.0 if fastest else 1.0
-    value = -problem.within if fastest else problem.order_cost
-    opened = [h.addBinary(obj=price * problem.site_fee / orders) for _ in W]
-    space = [h.addVariable(lb=0, obj=price * problem.block_rent / orders) for _ in W]
-    serves = [[h.addBinary(obj=float(share[s] * value[s, w])) for w in W] for s in S]
-
-    for s in S:
-        h.addConstr(sum(serves[s]) == 1)                        # every state has one warehouse
+    load = problem.weekly_orders * problem.through * problem.headroom
+    choices, loads = {}, {}
+    for (s, w), x in uses.items():
+        h.addConstr(x <= opened[w])                              # only open warehouses can be used
+        choices.setdefault(s, []).append(x)
+        loads.setdefault(w, []).append(float(load[s]) * x)
+    for xs in choices.values():
+        h.addConstr(h.qsum(xs) <= 1)                             # one warehouse, or none: ship directly
+    for w, xs in loads.items():
+        h.addConstr(h.qsum(xs) <= problem.block_orders * space[w])    # enough space for the planned orders
     for w in W:
-        for s in S:
-            h.addConstr(serves[s][w] <= opened[w])              # only open warehouses can serve
-        h.addConstr(sum(serves[s][w] for s in S) >= opened[w])  # an open warehouse serves someone
-        h.addConstr(space[w] >= opened[w])                      # at least one block of space
-        load = sum(float(problem.weekly_orders[s] * problem.headroom) * serves[s][w] for s in S)
-        h.addConstr(load <= problem.block_orders * space[w])    # enough space for the planned orders
-    if target is not None:                                      # speed
-        h.addConstr(sum(float(share[s] * problem.within[s, w]) * serves[s][w] for s in S for w in W) >= target)
-    if count is not None:
-        h.addConstr(sum(opened) == count)
-
+        h.addConstr(space[w] >= opened[w])                       # at least one block of space
     h.minimize()
     if h.getModelStatus() != highspy.HighsModelStatus.kOptimal:
-        return None
-    x = np.array(h.getSolution().col_value)
-    serve = x[2 * len(W):].reshape(len(S), len(W)).argmax(axis=1)
-    return Plan(open=[int(w) for w in W if x[w] > 0.5], serve=[int(w) for w in serve])
+        raise RuntimeError("the solver found no proven best plan")
+    chosen = np.array(h.getSolution().col_value)[2 * len(W):] > 0.5
+    serve = [DIRECT] * len(problem.states)
+    for (s, w), yes in zip(uses, chosen):
+        if yes:
+            serve[s] = w
+    return Plan(tuple(serve))
 
 
-def solve_or_fastest(problem, count, target):
-    """The cheapest plan with `count` warehouses that meets the target, and True. If so few warehouses
-    are never fast enough: the fastest plan, the cheapest one if several are equally fast, and False."""
-    plan = solve(problem, count, target)
-    if plan is not None:
-        return plan, True
-    speed = service(problem, solve(problem, count, fastest=True).serve)
-    return solve(problem, count, speed - 1e-6), False
+# ---------- the ladder ----------
 
+def turning_points(problem, highest):
+    """Every price from 0 to `highest` at which another plan becomes the best one, as (price, new plan).
 
-def tried_plans(problem, target=None, largest=8):
-    """The solver's plan with 1, 2, 3 ... warehouses and its full cost, as (cost, plan).
-
-    Stops once two more warehouses in a row have made things dearer.
+    Take the best plans at both ends. At one price they are equally good: solve again there. If nothing
+    better turns up, this price is a turning point. Otherwise look on both sides of the better plan.
     """
-    out, lowest, worse = [], np.inf, 0
-    for count in range(1, largest + 1):
-        plan = solve(problem, count, target)
-        if plan is None:
-            continue
-        cost = total_cost(problem, plan)
-        out.append((cost, plan))
-        lowest, worse = (cost, 0) if cost < lowest - SMALL else (lowest, worse + 1)
-        if worse == 2:
+    def between(low, high):
+        gain = days_saved(problem, high) - days_saved(problem, low)
+        if gain <= SMALL:
+            return
+        price = (extra_cost(problem, high, False) - extra_cost(problem, low, False)) / gain
+        best = solve(problem, price)
+        if net_cost(problem, best, price) >= net_cost(problem, low, price) - 1e-7:
+            yield price, high
+        else:
+            yield from between(low, best)
+            yield from between(best, high)
+    yield from between(Plan((DIRECT,) * len(problem.states)), solve(problem, highest))
+
+
+def ladder(problem, highest, largest):
+    """The first plan with one, two, three ... up to `largest` warehouses, as (price, plan)."""
+    steps = []
+    for price, plan in turning_points(problem, highest):
+        if len(plan.open) > (len(steps[-1][1].open) if steps else 0):
+            steps.append((price, plan))
+        if len(plan.open) >= largest:
             break
-    return out
+    return [(price, plan) for price, plan in steps if len(plan.open) <= largest]
 
 
-def best_plan(problem, target=None, largest=8):
-    """The plan with the lowest full cost, or None if the target is out of reach."""
-    tried = tried_plans(problem, target, largest)
-    return min(tried, key=lambda t: t[0])[1] if tried else None
+def only(problem, columns):
+    """The same problem with fewer possible warehouses."""
+    return replace(problem, places=[problem.places[w] for w in columns], days_saved=problem.days_saved[:, columns],
+                   parts={name: table[:, columns] for name, table in problem.parts.items()})
 
 
-# ---------- simple rules to compare with ----------
-
-def assign_states(problem, opened, target=None):
-    """Give each state its cheapest open warehouse; if that is too slow, buy speed where it is cheapest."""
-    opened = sorted(opened)
-    cost, within, share = problem.order_cost, problem.within, problem.share
-    serve = np.array([min(opened, key=lambda w: cost[s, w]) for s in range(len(problem.states))])
-    while target is not None and service(problem, serve) < target - SMALL:
-        moves = []
-        for s, now in enumerate(serve):
-            for w in opened:
-                faster = within[s, w] - within[s, now]
-                if share[s] * faster > SMALL:
-                    moves.append(((cost[s, w] - cost[s, now]) / faster, s, w))
-        if not moves:
-            return None
-        _, s, w = min(moves)
-        serve[s] = w
-    return Plan(open=sorted({int(w) for w in serve}), serve=[int(w) for w in serve])
-
-
-def move_state(plan, s, w):
-    """The same plan, but state number `s` is served by warehouse `w`."""
-    serve = list(plan.serve)
-    serve[s] = w
-    return Plan(open=sorted(set(serve)), serve=serve)
-
-
-def greedy(problem, target=None, largest=8):
-    """Add one warehouse at a time.
-
-    While the network is too slow, add the city that helps speed most (or the cheapest one that
-    reaches the target). After that, go on only as long as the total cost falls.
-    """
-    opened, plan = [], None
-    while len(opened) < largest:
-        ready, slow = [], []
-        for w in range(len(problem.places)):
-            if w in opened:
-                continue
-            candidate = assign_states(problem, opened + [w], target)
-            if candidate is not None:
-                ready.append((total_cost(problem, candidate), w, candidate))
-            else:
-                loose = assign_states(problem, opened + [w])
-                slow.append((-service(problem, loose.serve), w))
-        if plan is None and not ready:
-            opened.append(min(slow)[1])
-            continue
-        if not ready:
-            break
-        cost, w, candidate = min(ready, key=lambda r: r[:2])
-        if plan is not None and cost >= total_cost(problem, plan) - SMALL:
-            break
-        opened, plan = opened + [w], candidate
-    return plan
-
-
-def local_search(problem, start, target=None):
-    """Keep opening, closing or swapping one warehouse, or moving one state to another warehouse,
-    as long as the total cost falls."""
-    plan = start
+def best_by_price(cost, saved):
+    """For finished plans with known extra cost and days saved (number 0 is step one): from which price on
+    is each plan the best? Returns [(price, number), ...]. Plans that are never the best do not appear."""
+    now, out = 0, [(0.0, 0)]
     while True:
-        now = set(plan.open)
-        others = [w for w in range(len(problem.places)) if w not in now]
-        tries = [now | {w} for w in others] + [now - {v} for v in now if len(now) > 1]
-        tries += [(now - {v}) | {w} for v in now for w in others]
-        found = [p for p in (assign_states(problem, t, target) for t in tries) if p is not None]
-        moved = [move_state(plan, s, w) for s, here in enumerate(plan.serve) for w in now if w != here]
-        found += [p for p in moved if target is None or service(problem, p.serve) >= target - SMALL]
-        if not found:
-            return plan
-        better = min(found, key=lambda p: total_cost(problem, p))
-        if total_cost(problem, better) >= total_cost(problem, plan) - SMALL:
-            return plan
-        plan = better
+        faster = [((cost[i] - cost[now]) / (saved[i] - saved[now]), -saved[i], i) for i in range(len(cost)) if saved[i] > saved[now] + SMALL]
+        if not faster:
+            return out
+        price, _, now = min(faster)
+        out.append((float(price), now))
 
 
-def brute_force(problem, count=None, target=None):
-    """Try every possible assignment. Only for small cases, to check the solver."""
-    best, best_cost = None, np.inf
-    for serve in product(range(len(problem.places)), repeat=len(problem.states)):
-        used = sorted(set(serve))
-        if count is not None and len(used) != count:
-            continue
-        if target is not None and service(problem, np.array(serve)) < target - SMALL:
-            continue
-        plan = Plan(open=used, serve=list(serve))
-        cost = running_cost(problem, plan)
-        if cost < best_cost:
-            best, best_cost = plan, cost
-    return best
+# ---------- ways to check the programme ----------
+
+def assign(problem, price, opened):
+    """Every state takes what is best for it: one of the open warehouses, or shipping directly."""
+    opened = list(opened)
+    value = value_per_order(problem, price)[:, opened]
+    return Plan(tuple(opened[v.argmin()] if v.min() < 0 else DIRECT for v in value))
+
+
+def try_all_sets(problem, price, largest):
+    """Lowest net cost over every set of 0 to `largest` cities, and the number of sets.
+
+    Only right if one block of space is enough for any set, so this is checked first.
+    """
+    if (problem.weekly_orders * problem.through).sum() * problem.headroom > problem.block_orders:
+        raise ValueError("one block of space is not enough for all orders")
+    value = problem.share[:, None] * value_per_order(problem, price)
+    each = (problem.site_fee + problem.block_rent + problem.stock_fixed) / problem.monthly_orders
+    lowest, tried = 0.0, 1
+    for count in range(1, largest + 1):
+        sets = np.array(list(combinations(range(len(problem.places)), count)))
+        total = sum(np.minimum(row[sets].min(axis=1), 0.0) for row in value)
+        lowest, tried = min(lowest, float(total.min()) + count * each), tried + len(sets)
+    return lowest, tried
+
+
+def greedy(problem, price):
+    """A simple rule to compare with: add the warehouse that helps most, one at a time, until none helps."""
+    best = Plan((DIRECT,) * len(problem.states))
+    while True:
+        others = [w for w in range(len(problem.places)) if w not in best.open]
+        tries = [assign(problem, price, best.open + [w]) for w in others]
+        better = min(tries, key=lambda plan: net_cost(problem, plan, price), default=best)
+        if net_cost(problem, better, price) >= net_cost(problem, best, price) - SMALL:
+            return best
+        best = better
