@@ -62,10 +62,19 @@ def main():
     fast_result = replay.blend(test, fast, 0.0, None, a)
     networks = {"今天（真实）": today, "今天 + 卖家 1 天内交货": replay.summary(test, fast_result, fast, 0.0, None)}
 
-    by_count = {}
+    def per_state(result):
+        g = result.groupby(test.to_state.to_numpy())[["days", "in_time", "parcel_freight"]].mean().round(3)
+        return {state: list(map(float, row)) for state, row in zip(g.index, g.to_numpy())}
+
+    by_count, by_count_popular = {}, {}
+    by_state = {"columns": ["days", "in_time", "parcel_freight"], "0": per_state(today_result)}
     for plan in plans:
-        by_count[str(plan["count"])], _ = run(plan)
-        by_count[str(plan["count"])]["warehouses"] = plan["warehouses"]
+        count = str(plan["count"])
+        by_count[count], result = run(plan)
+        by_count[count]["warehouses"] = plan["warehouses"]
+        by_state[count] = per_state(result)
+        few, _ = run(plan, popular, products=popular_products)
+        by_count_popular[count] = {k: few[k] for k in ("avg_days", "share_in_time", "cost_per_order")}
     plan_numbers, plan_result = run(recommended)
     networks["圣保罗单仓"] = by_count["1"]
     networks["推荐方案（全部商品入仓）"] = plan_numbers
@@ -113,7 +122,7 @@ def main():
         "paired_with_today": {"推荐方案（全部商品入仓）": paired(plan_result), "推荐方案（只有畅销品入仓）": paired(popular_result),
                               "推荐方案（只有畅销品入仓）+ 其余 1 天内交货": paired(both_result), "今天 + 卖家 1 天内交货": paired(fast_result)},
         "plan_against_fast_sellers": paired(plan_result, fast_result),
-        "by_count": by_count,
+        "by_count": by_count, "by_count_popular_only": by_count_popular, "by_state": by_state,
         "by_region": split("region"),
         "by_month": split(test.bought_at.dt.strftime("%Y-%m")),
         "popular_coverage": {str(k): round(float(v.mean()), 4) for k, v in coverage.items()},
