@@ -1,5 +1,6 @@
 """What would this order have cost and taken if it had left from another place?"""
 import numpy as np
+import pandas as pd
 
 
 def distance_km(lat1, lng1, lat2, lng2):
@@ -34,18 +35,47 @@ def ship_from_all(orders, capitals, freight, days):
     return {key: np.column_stack([m[key] for m in moved]).astype(np.float32) for key in moved[0]}
 
 
-def linehaul_cost(orders, seller_km, assume):
-    """Bulk transport from the seller to the warehouse, per order."""
-    kg = orders.kg.to_numpy()
-    return (kg if seller_km.ndim == 1 else kg[:, None]) / 1000.0 * seller_km * assume["linehaul_per_tonne_km"]
+# ---------- time between payment and hand-over ----------
+
+def wait_for_carrier(orders, ready_days, pickup_days):
+    """Days from the payment to the hand-over: `ready_days` to prepare the parcel, then the next pick-up.
+
+    The carrier comes on the first `pickup_days` days of the week (5 = Monday to Friday). A parcel
+    that is ready later in the week leaves on Monday at the same time of day.
+    """
+    ready = orders.bought_at + pd.to_timedelta(orders.pay_days + ready_days, unit="D")
+    day = ready.dt.day_of_week.to_numpy()                       # Monday is 0
+    return ready_days + np.where(day >= pickup_days, 7 - day, 0)
+
+
+def warehouse_wait(orders, assume):
+    return wait_for_carrier(orders, assume["warehouse_dispatch_days"], assume["pickup_days_per_week"])
 
 
 def warehouse_days(orders, transit, assume):
     """Waiting for payment + leaving the warehouse + transport."""
-    pay = orders.pay_days.to_numpy()
-    return (pay if transit.ndim == 1 else pay[:, None]) + assume["warehouse_dispatch_days"] + transit
+    before = orders.pay_days.to_numpy() + warehouse_wait(orders, assume)
+    return (before if transit.ndim == 1 else before[:, None]) + transit
 
 
-def fast_seller_days(orders, limit=1.0):
-    """Today's network, but every seller hands over within `limit` days."""
-    return (orders.pay_days + np.minimum(orders.prep_days, limit) + orders.transit_days).to_numpy()
+def quick_wait(orders, assume):
+    """Every seller hands over by the next working day; those who are faster today stay as fast."""
+    return np.minimum(orders.prep_days.to_numpy(), wait_for_carrier(orders, 1.0, assume["pickup_days_per_week"]))
+
+
+def quick_seller_days(orders, assume):
+    """Today's network, but with `quick_wait`."""
+    return orders.pay_days.to_numpy() + quick_wait(orders, assume) + orders.transit_days.to_numpy()
+
+
+# ---------- transport from the sellers to the warehouse ----------
+
+def truck_price(tonnes_per_week, assume):
+    """Reais per tonne-km on one lane (seller state -> warehouse) that sends its goods once a week.
+
+    Two ways, and the cheaper one is used: share a truck with other shippers and pay per tonne-km,
+    or hire whole trucks and pay per km. A hired truck costs the same whatever it carries, so the
+    price per tonne falls with the load until the truck is full.
+    """
+    whole_truck = assume["truck_km"] / np.clip(tonnes_per_week, 1e-6, assume["truck_full_tonnes"])
+    return np.minimum(whole_truck, assume["shared_truck_tonne_km"])

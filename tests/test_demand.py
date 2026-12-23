@@ -89,3 +89,8 @@ def test_boosted_trees_stay_near_a_flat_series():
 def test_weekly_swings_by_hand():
     data = table([[10]] * 8 + [[25]])
     assert demand.weekly_swings(data).tolist() == [2.5]
+
+
+def test_swings_need_eight_weeks_with_orders():
+    data = table([[0]] * 3 + [[10]] * 8 + [[30]])
+    assert demand.weekly_swings(data).tolist() == [3.0]

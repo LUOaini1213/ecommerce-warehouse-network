@@ -1,4 +1,6 @@
 """Step 7: test the slow-route rule on hidden problems, then run it on the real months."""
+from dataclasses import asdict
+
 import duckdb
 import numpy as np
 import pandas as pd
@@ -32,7 +34,8 @@ def month_name(number):
     return f"{2017 + number // 12}-{number % 12 + 1:02d}"
 
 
-def hidden_problem_test(routes):
+def hidden_problem_test(routes, sizes):
+    """Shuffle the parcels over the months, hide problems of a known size, and see what the rules find."""
     kinds = (diagnose.SELLER, diagnose.PEAK, diagnose.FARTHER, diagnose.TRANSPORT)
     rows = {"rule": [], "naive_rule": []}
     by_cause = {k: {"planted": 0, "found": 0, "right": 0} for k in kinds}
@@ -40,7 +43,7 @@ def hidden_problem_test(routes):
         rng = np.random.default_rng([77, r])
         clean = diagnose.shuffle_periods(routes, rng)
         first = diagnose.check_routes(clean)
-        changed, truth = diagnose.plant(clean, list(zip(first.route, first.period)), rng)
+        changed, truth = diagnose.plant(clean, list(zip(first.route, first.period)), rng, sizes=sizes)
         table = diagnose.check_routes(changed)
         checked = set(zip(table.route, table.period))
         flagged = table[table.flagged]
@@ -59,7 +62,7 @@ def hidden_problem_test(routes):
                 "false_flags_per_100_clean": round(float(100 * t.false_flags / t.clean), 2)}
     found = sum(v["found"] for v in by_cause.values())
     return {
-        "rounds": ROUNDS, "rule": rates(rows["rule"]), "naive_rule": rates(rows["naive_rule"]),
+        "rounds": ROUNDS, "sizes": asdict(sizes), "rule": rates(rows["rule"]), "naive_rule": rates(rows["naive_rule"]),
         "right_cause_share_of_found": round(sum(v["right"] for v in by_cause.values()) / found, 4),
         "by_cause": {k: {"planted": v["planted"], "found_share": round(v["found"] / v["planted"], 4),
                          "right_cause_share_of_found": round(v["right"] / max(v["found"], 1), 4)} for k, v in by_cause.items()},
@@ -68,15 +71,18 @@ def hidden_problem_test(routes):
 
 def weekly_check(by_week):
     """The same rule week by week. A real event to compare with: the national truck stoppage that
-    began on 21 May 2018 (sources in docs/术语表.md)."""
+    began on 21 May 2018 (sources in docs/术语表.md). The ten weeks from 12 February to 22 April were
+    slow in the whole country, so the rule raises many flags there."""
     table = diagnose.check_routes(by_week)
     table["week"] = [str((FIRST_MONDAY + pd.Timedelta(weeks=int(p))).date()) for p in table.period]
     weeks = table.groupby("week").agg(checked=("flagged", "size"), flagged=("flagged", "sum")).reset_index()
-    before = weeks[(weeks.week >= "2018-04-23") & (weeks.week < "2018-05-28")]
-    after = weeks[(weeks.week >= "2018-05-28") & (weeks.week < "2018-06-11")]
+    def between(first, end):
+        part = weeks[(weeks.week >= first) & (weeks.week < end)]
+        return {"checked": int(part.checked.sum()), "flagged": int(part.flagged.sum())}
     return {"by_week": weeks.to_dict("records"),
-            "five_weeks_before": {"checked": int(before.checked.sum()), "flagged": int(before.flagged.sum())},
-            "weeks_of_28_may_and_4_june": {"checked": int(after.checked.sum()), "flagged": int(after.flagged.sum())}}
+            "ten_slow_weeks_from_12_february": between("2018-02-12", "2018-04-23"),
+            "five_weeks_before": between("2018-04-23", "2018-05-28"),
+            "weeks_of_28_may_and_4_june": between("2018-05-28", "2018-06-11")}
 
 
 NAMES = {s["state"]: s["state_zh"] for s in load_states()}
@@ -94,14 +100,15 @@ def sentence(r):
 
 def main():
     routes, by_week = load()
-    hidden = hidden_problem_test(routes)
+    hidden, mild = (hidden_problem_test(routes, sizes) for sizes in (diagnose.CLEAR, diagnose.MILD))
     weekly = weekly_check(by_week)
     real = diagnose.check_routes(routes)
     real["month_name"] = real.period.map(month_name)
     per_month = real.groupby("month_name").agg(checked=("flagged", "size"), flagged=("flagged", "sum")).reset_index()
     flagged = real[real.flagged].sort_values(["orders", "route"], ascending=[False, True])
     save_json("diagnosis.json", {
-        "routes": len(routes), "route_months_checked": len(real), "hidden_problem_test": hidden,
+        "routes": len(routes), "route_months_checked": len(real),
+        "hidden_problem_test": hidden, "hidden_problem_test_smaller_problems": mild,
         "real_flagged": len(flagged), "real_by_month": per_month.to_dict("records"),
         "weekly_2018": weekly,
         "real_causes": {str(k): int(v) for k, v in flagged.cause.value_counts().items()},
@@ -110,7 +117,8 @@ def main():
                            "volume_ratio": round(r.volume_ratio, 2), "cause": r.cause, "text": sentence(r)}
                           for r in flagged.head(25).itertuples()],
     })
-    print({k: v for k, v in hidden.items() if k != "by_cause"})
+    for test in (hidden, mild):
+        print({k: v for k, v in test.items() if k != "by_cause"})
     print(pd.DataFrame(hidden["by_cause"]).T.to_string())
     print(per_month.to_string(index=False))
     print(flagged.cause.value_counts().to_dict())

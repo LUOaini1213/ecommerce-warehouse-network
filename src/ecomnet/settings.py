@@ -1,12 +1,18 @@
 """Paths, assumptions and the table of the 27 states."""
 import csv
 import json
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-RAW = ROOT / "data" / "raw"
-WORK = ROOT / "data" / "work"
-RESULTS = ROOT / "results"
+# Data, results and web data live under HOME. The end-to-end test rebuilds an invented project in
+# another folder (ECOMNET_HOME) and tries fewer cases (ECOMNET_QUICK=1).
+HOME = Path(os.environ.get("ECOMNET_HOME", ROOT))
+QUICK = os.environ.get("ECOMNET_QUICK") == "1"
+RAW = HOME / "data" / "raw"
+WORK = HOME / "data" / "work"
+RESULTS = HOME / "results"
+WEB = HOME / "web"
 SQL = ROOT / "sql"
 CONFIG = ROOT / "config"
 

@@ -33,6 +33,7 @@
         <div>
           <div class="tiles" id="tiles"></div>
           <p class="aside" id="popular"></p>
+          <p class="aside" id="step-one"></p>
         </div>
         <div class="card">
           <h3 id="serve-title">每个仓服务哪些州</h3>
@@ -43,6 +44,15 @@
           <table id="regions"></table>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-firm">
+    <h2 id="h-firm">选址有多确定？</h2>
+    <p class="lead">圣保罗在试过的每一种情形里都要开。另外两个城市取决于两件事：目标定多高，货交得多快。下面两张表用决策日以前的订单算，每单费用（雷亚尔）只能在表内比较。</p>
+    <div class="split even">
+      <div class="card"><h3>目标变了，要开哪些仓</h3><div class="scroll"><table id="targets"></table></div></div>
+      <div class="card"><h3>交货快慢变了，要开哪些仓</h3><div class="scroll"><table id="hand-over"></table></div></div>
     </div>
   </section>
 
@@ -71,7 +81,7 @@
     </div>
     <div class="split even">
       <figure class="card">
-        <figcaption>每单费用（雷亚尔）<small>仓越多，运输越便宜；开仓费、场地和备用库存越贵</small></figcaption>
+        <figcaption>每单费用（雷亚尔）<small>仓越多，快递越便宜；开仓费、场地和备货越贵</small></figcaption>
         <div class="legend" id="cost-legend"></div>
         <div id="cost"></div>
         <details><summary>看表格</summary><div class="scroll"><table id="cost-table"></table></div></details>
@@ -87,9 +97,9 @@
   <section aria-labelledby="h-notes">
     <h2 id="h-notes">哪些是真的，哪些是假设</h2>
     <dl class="notes">
-      <dt>真实</dt><dd>订单、运费、下单到签收的时间、买卖双方所在地区、商品重量。"今天"的数字全部是真实值。运费是向买家收取的金额，不一定等于付给承运商的成本。</dd>
+      <dt>真实</dt><dd>订单、运费、下单到签收的时间、买卖双方所在地区、商品重量。"今天"的数字都是检验期的真实值，只有"三种麻烦"那一节的"今天"是模拟的。运费是向买家收取的金额，不一定等于付给承运商的成本。</dd>
       <dt>估算</dt><dd>从仓库发货时的运费和天数：真实值乘以公式给出的比例。公式只用 2018 年 4 月 2 日以前的订单，并用真实的本地订单检查过。</dd>
-      <dt>假设</dt><dd>开仓费、场地租金、仓内处理费、干线运价、1 天出库、95% 的订单有现货、全部商品提前入仓。全部入仓是最好的情况，三个大数字下面写了只有畅销品入仓时的结果。</dd>
+      <dt>假设</dt><dd>开仓费、场地租金、仓内处理费、入仓运输的费用；付款后 1 天备好、承运商周一到周五取货；95% 的订单有现货；全部商品提前入仓。全部入仓是最好的情况，三个大数字下面写了只有畅销品入仓时的结果。</dd>
       <dt>模拟</dt><dd>三种麻烦情形，每种 <span id="futures"></span> 个随机未来，两种网络用同一批订单。</dd>
     </dl>
     <p class="credit">数据：Olist 公开发布的巴西电商数据集。官方代码仓库附 MIT 许可，Kaggle 页面标注 CC BY-NC-SA 4.0；本页只用于学习，不作商业用途。</p>

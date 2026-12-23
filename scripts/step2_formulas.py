@@ -95,13 +95,15 @@ def main():
         }
     naive_power = float(np.polyfit(np.log(learn.km + formulas.SHORT_KM), np.log(learn.transit_days), 1)[0])
     naive = formulas.DaysFormula(naive_power, 1.0)
-    naive_table = formulas.local_check(test, naive)
-    checks["held_out_with_distance_only_power"] = formulas.weighted_summary(naive_table[naive_table.place != "SP"])
+    for name, frame in (("learning", learn), ("held_out", test)):
+        table = formulas.local_check(frame, naive)
+        checks[f"{name}_with_distance_only_power"] = formulas.weighted_summary(table[table.place != "SP"])
     checks["distance_only_power"] = round(naive_power, 3)
 
-    # real parcels that left from Rio, against parcels from Sao Paulo to the same states
-    checks["rio_as_origin"] = {"learning": formulas.origin_check(learn, days, "RJ", "SP"),
-                               "held_out": formulas.origin_check(test, days, "RJ", "SP")}
+    # real parcels that left from Rio or from Minas Gerais, against parcels from Sao Paulo to the same states
+    for name, origin in (("rio_as_origin", "RJ"), ("minas_gerais_as_origin", "MG")):
+        checks[name] = {"learning": formulas.origin_check(learn, days, origin, "SP"),
+                        "held_out": formulas.origin_check(test, days, origin, "SP")}
 
     # the Northeast has few local orders, so it is reported separately
     northeast = {}
@@ -129,6 +131,7 @@ def main():
     print("days:", days)
     print("local check, held-out months:", checks["held_out"]["outside_sao_paulo"])
     print("Rio as origin:", checks["rio_as_origin"])
+    print("Minas Gerais as origin:", checks["minas_gerais_as_origin"])
 
 
 if __name__ == "__main__":

@@ -1,12 +1,13 @@
 """Load everything the later steps share: orders, formulas, places, forecast."""
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from functools import lru_cache
 
 import duckdb
 import numpy as np
 import pandas as pd
 
 import _path  # noqa: F401
-from ecomnet import data, formulas, network, reroute
+from ecomnet import data, formulas, network, reroute, stock
 from ecomnet.settings import WORK, base_values, load_config, load_states, read_json
 
 
@@ -24,13 +25,32 @@ class Case:
     days: formulas.DaysFormula
     weekly: np.ndarray      # forecast orders per week and state
     moved: dict             # learning orders re-routed to every candidate warehouse
+    kept: dict = field(default_factory=dict)    # tables and stock curves that several problems share
 
-    def problem(self, volume=1.0, **changes):
+    def tables(self, assume):
+        """Averages per state and warehouse; they only depend on the assumptions about time."""
+        key = tuple(assume[k] for k in ("warehouse_dispatch_days", "pickup_days_per_week", "service_days"))
+        if key not in self.kept:
+            self.kept[key] = network.average_tables(self.learn, self.moved, self.places, assume)
+        return self.kept[key]
+
+    def shelves(self, assume=None, popular_only=False):
+        """The stock curve for all products, or only for those that sell well."""
+        assume = assume or self.assume
+        key = ("shelves", assume["in_stock_rate"], assume["replenish_weeks"], popular_only)
+        if key not in self.kept:
+            few = self.products[self.products.units >= assume["popular_min_units"]] if popular_only else self.products
+            self.kept[key] = stock.Shelves(few.units, few.price, assume["in_stock_rate"], assume["replenish_weeks"])
+        return self.kept[key]
+
+    def problem(self, volume=1.0, with_stock=True, **changes):
         """The planning problem with some assumptions changed."""
-        return network.build_problem(self.learn, self.moved, self.places, self.weekly,
-                                     {**self.assume, **changes}, self.products, volume)
+        assume = {**self.assume, **changes}
+        return network.build_problem(self.tables(assume), self.places, self.weekly, assume,
+                                     self.shelves(assume) if with_stock else None, volume)
 
 
+@lru_cache(maxsize=1)                      # a worker process loads the data only once
 def load_case():
     config, states = load_config(), load_states()
     con = duckdb.connect(str(WORK / "orders.duckdb"), read_only=True)

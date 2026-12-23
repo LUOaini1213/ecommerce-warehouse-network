@@ -126,8 +126,11 @@ def main():
         elif broken == "邮编查不到坐标":
             zip_code = "88888"
         elif broken == "登记的州和邮编所在的州不一致":
-            for r in rows:
-                r[3] = "s_wrong"
+            if number % 2:                                                # the buyer's post code is in another state ...
+                zip_code = by_state["BA" if state != "BA" else "SP"][0]
+            else:                                                         # ... or the seller's
+                for r in rows:
+                    r[3] = "s_wrong"
         elif broken == "商品缺重量或尺寸":
             for r in rows:
                 r[2] = "p_nosize"

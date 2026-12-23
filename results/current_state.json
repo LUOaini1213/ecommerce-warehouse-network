@@ -1473,6 +1473,43 @@
    "avg_transit_days": 17.7594
   }
  ],
+ "by_weekday": [
+  {
+   "weekday": 1,
+   "handed_share": 0.2024,
+   "paid_share": 0.1334
+  },
+  {
+   "weekday": 2,
+   "handed_share": 0.2237,
+   "paid_share": 0.1917
+  },
+  {
+   "weekday": 3,
+   "handed_share": 0.2027,
+   "paid_share": 0.1604
+  },
+  {
+   "weekday": 4,
+   "handed_share": 0.176,
+   "paid_share": 0.1538
+  },
+  {
+   "weekday": 5,
+   "handed_share": 0.1763,
+   "paid_share": 0.1474
+  },
+  {
+   "weekday": 6,
+   "handed_share": 0.0184,
+   "paid_share": 0.1225
+  },
+  {
+   "weekday": 7,
+   "handed_share": 0.0004,
+   "paid_share": 0.0909
+  }
+ ],
  "by_handover_week": [
   {
    "week": "2018-04-02",

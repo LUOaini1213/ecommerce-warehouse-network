@@ -1,4 +1,4 @@
-"""Re-routing and replay: real values stay real, luck is kept, and shares are weighted correctly."""
+"""Re-routing and replay: real values stay real, luck is kept, weekends count, and shares are weighted correctly."""
 import numpy as np
 import pandas as pd
 import pytest
@@ -47,24 +47,49 @@ def test_all_places_equal_one_at_a_time(orders, learned, capitals):
             assert np.allclose(everything[key][:, w], single[key], rtol=1e-5)
 
 
-def test_linehaul_by_hand(orders, assume):
-    part = orders.head(3)
-    cost = reroute.linehaul_cost(part, np.array([1000.0, 0.0, 500.0]), {**assume, "linehaul_per_tonne_km": 0.5})
-    assert cost == pytest.approx(part.kg.to_numpy() / 1000 * np.array([1000, 0, 500]) * 0.5)
+WEEK = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 
 
-def test_warehouse_days_replace_only_the_preparation(orders, assume):
-    a = {**assume, "warehouse_dispatch_days": 1.5}
-    total = reroute.warehouse_days(orders, orders.transit_days.to_numpy(), a)
-    assert np.allclose(total, orders.pay_days + 1.5 + orders.transit_days)
+def paid_every_day_at_three():
+    """One order bought every day of a week at 14:00 and paid an hour later. 7 May 2018 is a Monday."""
+    bought = pd.to_datetime([f"2018-05-{7 + d:02d} 14:00" for d in range(7)])
+    return pd.DataFrame({"bought_at": bought, "pay_days": 1 / 24, "prep_days": 2.5, "transit_days": 4.0}, index=WEEK)
 
 
-def test_fast_sellers_never_get_slower(orders):
-    fast = reroute.fast_seller_days(orders)
-    assert (fast <= orders.total_days + 1e-9).all()
-    quick = orders.prep_days <= 1
-    assert np.allclose(fast[quick], orders.total_days[quick])
-    assert np.allclose(fast[~quick], orders.total_days[~quick] - orders.prep_days[~quick] + 1)
+@pytest.mark.parametrize("ready, pickup, expected", [
+    (1.0, 5, [1, 1, 1, 1, 3, 2, 1]),       # paid on Friday: ready on Saturday, handed over on Monday
+    (1.0, 6, [1, 1, 1, 1, 1, 2, 1]),       # the carrier also comes on Saturday
+    (1.0, 7, [1, 1, 1, 1, 1, 1, 1]),
+    (0.5, 5, [0.5, 0.5, 0.5, 0.5, 2.5, 1.5, 0.5]),   # paid on Friday at 15:00: ready on Saturday at 3:00
+])
+def test_parcels_wait_for_the_next_working_day(ready, pickup, expected):
+    orders = paid_every_day_at_three()
+    assert reroute.wait_for_carrier(orders, ready, pickup).tolist() == expected
+    handed = orders.bought_at + pd.to_timedelta(orders.pay_days + expected, unit="D")
+    assert (handed.dt.day_of_week < pickup).all()
+
+
+def test_warehouse_days_are_payment_wait_and_transport(assume):
+    orders = paid_every_day_at_three()
+    a = {**assume, "warehouse_dispatch_days": 1.0, "pickup_days_per_week": 5}
+    road = np.full(7, 2.0)
+    expected = 1 / 24 + np.array([1, 1, 1, 1, 3, 2, 1]) + 2.0
+    assert reroute.warehouse_days(orders, road, a) == pytest.approx(expected)
+    assert reroute.warehouse_days(orders, np.column_stack([road, road + 1]), a)[:, 1] == pytest.approx(expected + 1)
+
+
+def test_quick_sellers_hand_over_by_the_next_working_day(assume):
+    """Today every seller needs 2.5 days. Only the order paid on Friday stays as it is."""
+    orders = paid_every_day_at_three()
+    assert reroute.quick_wait(orders, {**assume, "pickup_days_per_week": 5}).tolist() == [1, 1, 1, 1, 2.5, 2, 1]
+
+
+def test_quick_sellers_never_get_slower(orders, assume):
+    quick = reroute.quick_seller_days(orders, assume)
+    assert (quick <= orders.total_days + 1e-9).all() and quick.mean() < orders.total_days.mean()
+    already = orders.prep_days.to_numpy() <= reroute.quick_wait(orders, assume)
+    assert np.allclose(quick[already], orders.total_days[already])
+    assert np.allclose(quick - orders.pay_days - orders.transit_days, reroute.quick_wait(orders, assume))
 
 
 def test_routes_use_the_warehouse_of_each_state(orders, learned, capitals, assume):
@@ -75,8 +100,27 @@ def test_routes_use_the_warehouse_of_each_state(orders, learned, capitals, assum
     place = next(c for c in capitals if c["state"] == "BA")
     mask = (out["warehouse"] == "BA")
     alone = reroute.ship_from(orders[mask], place, freight, days)
-    assert np.allclose(out["freight"][mask], alone["freight"])
-    assert np.allclose(out["days"][mask], orders.pay_days[mask] + assume["warehouse_dispatch_days"] + alone["transit"])
+    for key in ("freight", "km", "seller_km"):
+        assert np.allclose(out[key][mask], alone[key])
+    assert np.allclose(out["days"][mask], orders.pay_days[mask] + reroute.warehouse_wait(orders, assume)[mask] + alone["transit"])
+    assert (out["lane"] == (orders.from_state + ">" + orders.to_state.map(serve)).to_numpy()).all()
+
+
+def test_trucks_of_the_replay_by_hand(assume):
+    """Two lanes in one week: 1,500 orders of 2 kg from A, 100 orders of 1 kg from B, all to warehouse W.
+    The distance that counts is the one from the seller, not the one to the customer."""
+    a = {**assume, "truck_km": 3.0, "truck_full_tonnes": 5.0, "shared_truck_tonne_km": 3.0}
+    orders = pd.DataFrame({"from_state": ["A"] * 1500 + ["B"] * 100, "kg": [2.0] * 1500 + [1.0] * 100})
+    route = {"lane": (orders.from_state + ">W").to_numpy(), "seller_km": np.repeat([200.0, 700.0], [1500, 100]), "km": np.full(1600, 5.0)}
+    loads = replay.lane_loads(orders, route, 1.0, weeks=1)
+    assert loads.tonnes.to_dict() == pytest.approx({"A>W": 3.0, "B>W": 0.1})
+    assert loads.tonne_km.to_dict() == pytest.approx({"A>W": 600.0, "B>W": 70.0})
+    cost = replay.linehaul(orders, route, loads, a)
+    assert cost[0] == pytest.approx(2 / 1000 * 200 * 3.0 / 3.0)       # its own truck with three tonnes
+    assert cost[-1] == pytest.approx(1 / 1000 * 700 * 3.0)            # shares a truck
+    # half of the orders through the warehouse, over two weeks, plus a quarter that cannot be replayed
+    fewer = replay.lane_loads(orders, route, 0.5, weeks=2, scale=1.25)
+    assert fewer.tonnes["A>W"] == pytest.approx(3.0 * 0.5 / 2 * 1.25)
 
 
 def test_without_warehouses_the_replay_is_the_real_past(orders, assume):
@@ -124,7 +168,7 @@ def test_summary_parts_add_up(orders, assume):
     route = {"days": real - 1, "freight": orders.freight.to_numpy() * 0.9, "linehaul": np.ones(len(orders)), "km": orders.km.to_numpy()}
     result = replay.blend(orders, real, 0.95, route, assume)
     s = replay.summary(orders, result, real, 0.95, route, 1000.0, 500.0, 250.0)
-    assert s["cost_parts"]["building"] == 4.0 and s["cost_parts"]["safety_stock"] == 2.0
+    assert s["cost_parts"]["building"] == 4.0 and s["cost_parts"]["stock"] == 2.0
     assert sum(s["cost_parts"].values()) == pytest.approx(s["cost_per_order"], abs=0.003)
     assert s["avg_days"] == pytest.approx(real.mean() - 0.95, abs=0.001)
 

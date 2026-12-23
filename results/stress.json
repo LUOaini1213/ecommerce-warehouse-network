@@ -2,7 +2,7 @@
  "futures": 300,
  "weeks": 20,
  "weekly_level": 1606.2,
- "recommended": "2 个仓",
+ "recommended": "3 个仓",
  "slowdown_by_distance": [
   {
    "km_from": 0,
@@ -37,8 +37,9 @@
  ],
  "replenishment_slower": 1.701,
  "in_stock_when_replenishment_is_slow": {
-  "RJ": 0.7955,
-  "SP": 0.753
+  "MG": 0.9139,
+  "RJ": 0.9301,
+  "SP": 0.8791
  },
  "results": {
   "平常": {
@@ -64,16 +65,16 @@
      "high": 18.7555
     }
    },
-   "今天 + 卖家 1 天内交货": {
+   "今天 + 卖家下一个工作日交货": {
     "avg_days": {
-     "average": 8.4653,
-     "low": 8.3963,
-     "high": 8.5392
+     "average": 8.7545,
+     "low": 8.6862,
+     "high": 8.8304
     },
     "share_in_time": {
-     "average": 0.4888,
-     "low": 0.4838,
-     "high": 0.4942
+     "average": 0.4689,
+     "low": 0.4637,
+     "high": 0.4741
     },
     "cost_per_order": {
      "average": 24.0714,
@@ -81,20 +82,20 @@
      "high": 24.2999
     },
     "p90_days": {
-     "average": 15.7647,
-     "low": 15.5015,
-     "high": 15.975
+     "average": 16.0457,
+     "low": 15.8902,
+     "high": 16.1937
     },
     "against_today": {
      "avg_days": {
-      "average": -1.5302,
-      "low": -1.5654,
-      "high": -1.494
+      "average": -1.241,
+      "low": -1.2748,
+      "high": -1.2065
      },
      "share_in_time": {
-      "average": 0.1067,
-      "low": 0.1033,
-      "high": 0.1098
+      "average": 0.0867,
+      "low": 0.0838,
+      "high": 0.0896
      },
      "cost_per_order": {
       "average": 0.0,
@@ -105,40 +106,40 @@
    },
    "1 个仓": {
     "avg_days": {
-     "average": 8.3137,
-     "low": 8.215,
-     "high": 8.4499
+     "average": 8.6843,
+     "low": 8.5958,
+     "high": 8.7902
     },
     "share_in_time": {
-     "average": 0.52,
-     "low": 0.5087,
-     "high": 0.5277
+     "average": 0.4909,
+     "low": 0.4817,
+     "high": 0.4982
     },
     "cost_per_order": {
-     "average": 30.5968,
-     "low": 29.7422,
-     "high": 31.3678
+     "average": 32.6591,
+     "low": 31.5915,
+     "high": 33.594
     },
     "p90_days": {
-     "average": 15.9218,
-     "low": 15.6777,
-     "high": 16.1843
+     "average": 16.27,
+     "low": 16.0818,
+     "high": 16.5111
     },
     "against_today": {
      "avg_days": {
-      "average": -1.6818,
-      "low": -1.7482,
-      "high": -1.566
+      "average": -1.3113,
+      "low": -1.3716,
+      "high": -1.2168
      },
      "share_in_time": {
-      "average": 0.1378,
-      "low": 0.1269,
-      "high": 0.1445
+      "average": 0.1087,
+      "low": 0.0995,
+      "high": 0.1146
      },
      "cost_per_order": {
-      "average": 6.5254,
-      "low": 5.7173,
-      "high": 7.2855
+      "average": 8.5877,
+      "low": 7.6008,
+      "high": 9.5329
      }
     },
     "highest_capacity_use": {
@@ -150,316 +151,316 @@
    },
    "2 个仓": {
     "avg_days": {
-     "average": 7.6824,
-     "low": 7.6034,
-     "high": 7.7538
+     "average": 8.059,
+     "low": 7.9832,
+     "high": 8.1291
     },
     "share_in_time": {
-     "average": 0.5791,
-     "low": 0.573,
-     "high": 0.5852
+     "average": 0.5502,
+     "low": 0.5439,
+     "high": 0.5558
     },
     "cost_per_order": {
-     "average": 32.9215,
-     "low": 31.7118,
-     "high": 34.1639
+     "average": 37.0099,
+     "low": 35.4466,
+     "high": 38.6156
     },
     "p90_days": {
-     "average": 14.7831,
-     "low": 14.5873,
-     "high": 14.9731
+     "average": 15.1404,
+     "low": 14.9264,
+     "high": 15.371
     },
     "against_today": {
      "avg_days": {
-      "average": -2.3131,
-      "low": -2.3611,
-      "high": -2.256
+      "average": -1.9365,
+      "low": -1.983,
+      "high": -1.8828
      },
      "share_in_time": {
-      "average": 0.1969,
-      "low": 0.1911,
-      "high": 0.2021
+      "average": 0.1681,
+      "low": 0.1621,
+      "high": 0.1739
      },
      "cost_per_order": {
-      "average": 8.8501,
-      "low": 7.5857,
-      "high": 10.0933
+      "average": 12.9384,
+      "low": 11.3395,
+      "high": 14.5329
      }
     },
     "highest_capacity_use": {
-     "average": 0.7885,
-     "low": 0.5462,
-     "high": 1.3126
+     "average": 0.7941,
+     "low": 0.5497,
+     "high": 1.3221
     },
     "futures_over_capacity": 0.22
    },
    "3 个仓": {
     "avg_days": {
-     "average": 7.3176,
-     "low": 7.2463,
-     "high": 7.3819
+     "average": 7.7034,
+     "low": 7.6322,
+     "high": 7.7676
     },
     "share_in_time": {
-     "average": 0.613,
-     "low": 0.6078,
-     "high": 0.619
+     "average": 0.584,
+     "low": 0.5786,
+     "high": 0.5897
     },
     "cost_per_order": {
-     "average": 34.8809,
-     "low": 33.2655,
-     "high": 36.5869
+     "average": 40.7778,
+     "low": 38.5949,
+     "high": 43.055
     },
     "p90_days": {
-     "average": 14.1461,
-     "low": 13.992,
-     "high": 14.384
+     "average": 14.5309,
+     "low": 14.3814,
+     "high": 14.7582
     },
     "against_today": {
      "avg_days": {
-      "average": -2.6779,
-      "low": -2.7239,
-      "high": -2.6213
+      "average": -2.2921,
+      "low": -2.3396,
+      "high": -2.2379
      },
      "share_in_time": {
-      "average": 0.2308,
-      "low": 0.2251,
-      "high": 0.2365
+      "average": 0.2018,
+      "low": 0.1963,
+      "high": 0.208
      },
      "cost_per_order": {
-      "average": 10.8095,
-      "low": 9.1241,
-      "high": 12.4704
+      "average": 16.7064,
+      "low": 14.4552,
+      "high": 18.9409
      }
     },
     "highest_capacity_use": {
-     "average": 0.7245,
-     "low": 0.5037,
-     "high": 1.2116
+     "average": 0.7481,
+     "low": 0.519,
+     "high": 1.2465
     },
     "futures_over_capacity": 0.22
    },
    "4 个仓": {
     "avg_days": {
-     "average": 6.9569,
-     "low": 6.8941,
-     "high": 7.0185
+     "average": 7.4608,
+     "low": 7.3974,
+     "high": 7.5276
     },
     "share_in_time": {
-     "average": 0.6334,
-     "low": 0.6281,
-     "high": 0.6396
+     "average": 0.6112,
+     "low": 0.6066,
+     "high": 0.6162
     },
     "cost_per_order": {
-     "average": 36.9402,
-     "low": 34.9004,
-     "high": 39.026
+     "average": 45.0551,
+     "low": 42.24,
+     "high": 47.9778
     },
     "p90_days": {
-     "average": 13.1203,
-     "low": 12.9567,
-     "high": 13.3129
+     "average": 14.0808,
+     "low": 13.8998,
+     "high": 14.3232
     },
     "against_today": {
      "avg_days": {
-      "average": -3.0386,
-      "low": -3.0897,
-      "high": -2.9767
+      "average": -2.5347,
+      "low": -2.5814,
+      "high": -2.4823
      },
      "share_in_time": {
-      "average": 0.2513,
-      "low": 0.2455,
-      "high": 0.2569
+      "average": 0.229,
+      "low": 0.2242,
+      "high": 0.2345
      },
      "cost_per_order": {
-      "average": 12.8687,
-      "low": 10.7566,
-      "high": 14.9381
+      "average": 20.9836,
+      "low": 18.0993,
+      "high": 23.8649
      }
     },
     "highest_capacity_use": {
-     "average": 0.7245,
-     "low": 0.5037,
-     "high": 1.2116
+     "average": 0.5887,
+     "low": 0.4075,
+     "high": 0.9828
     },
-    "futures_over_capacity": 0.22
+    "futures_over_capacity": 0.0033
    },
    "5 个仓": {
     "avg_days": {
-     "average": 6.7116,
-     "low": 6.6574,
-     "high": 6.772
+     "average": 7.1076,
+     "low": 7.0534,
+     "high": 7.1683
     },
     "share_in_time": {
-     "average": 0.6623,
-     "low": 0.6572,
-     "high": 0.6676
+     "average": 0.6294,
+     "low": 0.6244,
+     "high": 0.6344
     },
     "cost_per_order": {
-     "average": 39.4376,
-     "low": 36.9572,
-     "high": 41.9688
+     "average": 49.2589,
+     "low": 45.7866,
+     "high": 52.8325
     },
     "p90_days": {
-     "average": 12.5647,
-     "low": 12.3906,
-     "high": 12.7705
+     "average": 13.0499,
+     "low": 12.9196,
+     "high": 13.2342
     },
     "against_today": {
      "avg_days": {
-      "average": -3.2839,
-      "low": -3.3323,
-      "high": -3.2299
+      "average": -2.8879,
+      "low": -2.9385,
+      "high": -2.8345
      },
      "share_in_time": {
-      "average": 0.2801,
-      "low": 0.2749,
-      "high": 0.2855
+      "average": 0.2472,
+      "low": 0.2421,
+      "high": 0.2524
      },
      "cost_per_order": {
-      "average": 15.3662,
-      "low": 12.8213,
-      "high": 17.8647
+      "average": 25.1875,
+      "low": 21.6434,
+      "high": 28.6983
      }
     },
     "highest_capacity_use": {
-     "average": 0.5535,
-     "low": 0.3815,
-     "high": 0.9225
+     "average": 0.5887,
+     "low": 0.4075,
+     "high": 0.9828
     },
-    "futures_over_capacity": 0.0
+    "futures_over_capacity": 0.0033
    },
    "6 个仓": {
     "avg_days": {
-     "average": 6.5123,
-     "low": 6.4588,
-     "high": 6.572
+     "average": 6.9364,
+     "low": 6.8826,
+     "high": 6.9941
     },
     "share_in_time": {
-     "average": 0.6862,
-     "low": 0.6813,
-     "high": 0.6913
+     "average": 0.6459,
+     "low": 0.6413,
+     "high": 0.6509
     },
     "cost_per_order": {
-     "average": 41.7656,
-     "low": 38.9189,
-     "high": 44.6602
+     "average": 53.5568,
+     "low": 49.4734,
+     "high": 57.7648
     },
     "p90_days": {
-     "average": 12.1078,
-     "low": 11.9639,
-     "high": 12.2976
+     "average": 12.5927,
+     "low": 12.4404,
+     "high": 12.7891
     },
     "against_today": {
      "avg_days": {
-      "average": -3.4832,
-      "low": -3.5345,
-      "high": -3.4287
+      "average": -3.0591,
+      "low": -3.1103,
+      "high": -3.0072
      },
      "share_in_time": {
-      "average": 0.304,
-      "low": 0.2992,
-      "high": 0.3102
+      "average": 0.2637,
+      "low": 0.2583,
+      "high": 0.269
      },
      "cost_per_order": {
-      "average": 17.6941,
-      "low": 14.7672,
-      "high": 20.5744
+      "average": 29.4853,
+      "low": 25.3115,
+      "high": 33.6494
      }
     },
     "highest_capacity_use": {
-     "average": 0.5535,
-     "low": 0.3815,
-     "high": 0.9225
+     "average": 0.5514,
+     "low": 0.3805,
+     "high": 0.9203
     },
     "futures_over_capacity": 0.0
    },
    "7 个仓": {
     "avg_days": {
-     "average": 6.3473,
-     "low": 6.2948,
-     "high": 6.4053
+     "average": 6.7371,
+     "low": 6.6859,
+     "high": 6.7935
     },
     "share_in_time": {
-     "average": 0.7022,
-     "low": 0.6972,
-     "high": 0.7071
+     "average": 0.6682,
+     "low": 0.6639,
+     "high": 0.6733
     },
     "cost_per_order": {
-     "average": 44.1436,
-     "low": 40.9376,
-     "high": 47.4045
+     "average": 57.8051,
+     "low": 53.1031,
+     "high": 62.6269
     },
     "p90_days": {
-     "average": 11.7615,
-     "low": 11.6115,
-     "high": 11.9377
+     "average": 12.1102,
+     "low": 11.9568,
+     "high": 12.2881
     },
     "against_today": {
      "avg_days": {
-      "average": -3.6482,
-      "low": -3.6983,
-      "high": -3.5968
+      "average": -3.2584,
+      "low": -3.3087,
+      "high": -3.2035
      },
      "share_in_time": {
-      "average": 0.32,
-      "low": 0.3148,
-      "high": 0.3257
+      "average": 0.2861,
+      "low": 0.281,
+      "high": 0.2917
      },
      "cost_per_order": {
-      "average": 20.0721,
-      "low": 16.7688,
-      "high": 23.3378
+      "average": 33.7336,
+      "low": 28.9286,
+      "high": 38.5257
      }
     },
     "highest_capacity_use": {
-     "average": 0.5431,
-     "low": 0.3752,
-     "high": 0.9055
+     "average": 0.5514,
+     "low": 0.3805,
+     "high": 0.9203
     },
     "futures_over_capacity": 0.0
    },
    "8 个仓": {
     "avg_days": {
-     "average": 6.2444,
-     "low": 6.1943,
-     "high": 6.2996
+     "average": 6.6645,
+     "low": 6.614,
+     "high": 6.7158
     },
     "share_in_time": {
-     "average": 0.7081,
-     "low": 0.7035,
-     "high": 0.713
+     "average": 0.6778,
+     "low": 0.6735,
+     "high": 0.6826
     },
     "cost_per_order": {
-     "average": 46.5162,
-     "low": 42.9494,
-     "high": 50.1264
+     "average": 62.0986,
+     "low": 56.7723,
+     "high": 67.5306
     },
     "p90_days": {
-     "average": 11.3245,
-     "low": 11.1733,
-     "high": 11.486
+     "average": 11.9806,
+     "low": 11.8331,
+     "high": 12.1457
     },
     "against_today": {
      "avg_days": {
-      "average": -3.7511,
-      "low": -3.8047,
-      "high": -3.6983
+      "average": -3.331,
+      "low": -3.3807,
+      "high": -3.2786
      },
      "share_in_time": {
-      "average": 0.3259,
-      "low": 0.3209,
-      "high": 0.332
+      "average": 0.2956,
+      "low": 0.2904,
+      "high": 0.3014
      },
      "cost_per_order": {
-      "average": 22.4448,
-      "low": 18.7773,
-      "high": 26.0824
+      "average": 38.0272,
+      "low": 32.5974,
+      "high": 43.4328
      }
     },
     "highest_capacity_use": {
-     "average": 0.5431,
-     "low": 0.3752,
-     "high": 0.9055
+     "average": 0.5514,
+     "low": 0.3805,
+     "high": 0.9203
     },
     "futures_over_capacity": 0.0
    }
@@ -487,16 +488,16 @@
      "high": 18.726
     }
    },
-   "今天 + 卖家 1 天内交货": {
+   "今天 + 卖家下一个工作日交货": {
     "avg_days": {
-     "average": 8.4649,
-     "low": 8.3994,
-     "high": 8.5318
+     "average": 8.7538,
+     "low": 8.6883,
+     "high": 8.819
     },
     "share_in_time": {
-     "average": 0.4889,
-     "low": 0.4838,
-     "high": 0.4933
+     "average": 0.4689,
+     "low": 0.464,
+     "high": 0.4734
     },
     "cost_per_order": {
      "average": 24.0687,
@@ -504,20 +505,20 @@
      "high": 24.288
     },
     "p90_days": {
-     "average": 15.7648,
-     "low": 15.5102,
-     "high": 15.961
+     "average": 16.0452,
+     "low": 15.9215,
+     "high": 16.1811
     },
     "against_today": {
      "avg_days": {
-      "average": -1.5306,
-      "low": -1.5608,
-      "high": -1.5013
+      "average": -1.2416,
+      "low": -1.2702,
+      "high": -1.2142
      },
      "share_in_time": {
-      "average": 0.1067,
-      "low": 0.1038,
-      "high": 0.1097
+      "average": 0.0868,
+      "low": 0.0842,
+      "high": 0.0893
      },
      "cost_per_order": {
       "average": 0.0,
@@ -528,40 +529,40 @@
    },
    "1 个仓": {
     "avg_days": {
-     "average": 8.3966,
-     "low": 8.264,
-     "high": 8.5867
+     "average": 8.7483,
+     "low": 8.6343,
+     "high": 8.9049
     },
     "share_in_time": {
-     "average": 0.5132,
-     "low": 0.4977,
-     "high": 0.5246
+     "average": 0.4856,
+     "low": 0.4726,
+     "high": 0.4957
     },
     "cost_per_order": {
-     "average": 29.2878,
-     "low": 28.5599,
-     "high": 29.9348
+     "average": 31.0718,
+     "low": 30.1373,
+     "high": 31.8809
     },
     "p90_days": {
-     "average": 16.0564,
-     "low": 15.7674,
-     "high": 16.3421
+     "average": 16.3778,
+     "low": 16.1426,
+     "high": 16.6994
     },
     "against_today": {
      "avg_days": {
-      "average": -1.5989,
-      "low": -1.7202,
-      "high": -1.4219
+      "average": -1.2471,
+      "low": -1.3444,
+      "high": -1.1056
      },
      "share_in_time": {
-      "average": 0.1311,
-      "low": 0.1155,
-      "high": 0.1411
+      "average": 0.1034,
+      "low": 0.0912,
+      "high": 0.1116
      },
      "cost_per_order": {
-      "average": 5.2191,
-      "low": 4.5459,
-      "high": 5.8306
+      "average": 7.0031,
+      "low": 6.1211,
+      "high": 7.7891
      }
     },
     "highest_capacity_use": {
@@ -573,316 +574,316 @@
    },
    "2 个仓": {
     "avg_days": {
-     "average": 7.6885,
-     "low": 7.6175,
-     "high": 7.7723
+     "average": 8.0634,
+     "low": 7.9952,
+     "high": 8.1392
     },
     "share_in_time": {
-     "average": 0.5786,
-     "low": 0.5705,
-     "high": 0.5842
+     "average": 0.5498,
+     "low": 0.5422,
+     "high": 0.5551
     },
     "cost_per_order": {
-     "average": 30.861,
-     "low": 29.8942,
-     "high": 31.8259
+     "average": 34.3851,
+     "low": 33.139,
+     "high": 35.6571
     },
     "p90_days": {
-     "average": 14.7921,
-     "low": 14.6004,
-     "high": 14.9702
+     "average": 15.1491,
+     "low": 14.9376,
+     "high": 15.3491
     },
     "against_today": {
      "avg_days": {
-      "average": -2.307,
-      "low": -2.3607,
-      "high": -2.2247
+      "average": -1.932,
+      "low": -1.983,
+      "high": -1.8663
      },
      "share_in_time": {
-      "average": 0.1964,
-      "low": 0.1889,
-      "high": 0.2016
+      "average": 0.1677,
+      "low": 0.1608,
+      "high": 0.1724
      },
      "cost_per_order": {
-      "average": 6.7923,
-      "low": 5.8273,
-      "high": 7.7142
+      "average": 10.3164,
+      "low": 9.0755,
+      "high": 11.5156
      }
     },
     "highest_capacity_use": {
-     "average": 1.026,
-     "low": 0.7119,
-     "high": 1.7024
+     "average": 1.0331,
+     "low": 0.7176,
+     "high": 1.7122
     },
     "futures_over_capacity": 0.2233
    },
    "3 个仓": {
     "avg_days": {
-     "average": 7.3239,
-     "low": 7.2596,
-     "high": 7.3975
+     "average": 7.7078,
+     "low": 7.6458,
+     "high": 7.776
     },
     "share_in_time": {
-     "average": 0.6124,
-     "low": 0.6054,
-     "high": 0.6177
+     "average": 0.5836,
+     "low": 0.5768,
+     "high": 0.5886
     },
     "cost_per_order": {
-     "average": 32.1225,
-     "low": 30.8552,
-     "high": 33.4255
+     "average": 37.0758,
+     "low": 35.3673,
+     "high": 38.8474
     },
     "p90_days": {
-     "average": 14.1556,
-     "low": 13.998,
-     "high": 14.3688
+     "average": 14.5365,
+     "low": 14.3962,
+     "high": 14.7257
     },
     "against_today": {
      "avg_days": {
-      "average": -2.6716,
-      "low": -2.7237,
-      "high": -2.6016
+      "average": -2.2877,
+      "low": -2.338,
+      "high": -2.2266
      },
      "share_in_time": {
-      "average": 0.2303,
-      "low": 0.2232,
-      "high": 0.2355
+      "average": 0.2014,
+      "low": 0.1946,
+      "high": 0.2068
      },
      "cost_per_order": {
-      "average": 8.0538,
-      "low": 6.7736,
-      "high": 9.2924
+      "average": 13.0071,
+      "low": 11.2676,
+      "high": 14.6907
      }
     },
     "highest_capacity_use": {
-     "average": 0.9424,
-     "low": 0.6537,
-     "high": 1.5658
+     "average": 0.9734,
+     "low": 0.6735,
+     "high": 1.6113
     },
     "futures_over_capacity": 0.22
    },
    "4 个仓": {
     "avg_days": {
-     "average": 6.9627,
-     "low": 6.906,
-     "high": 7.0347
+     "average": 7.4653,
+     "low": 7.4081,
+     "high": 7.522
     },
     "share_in_time": {
-     "average": 0.6329,
-     "low": 0.6256,
-     "high": 0.6383
+     "average": 0.6107,
+     "low": 0.6056,
+     "high": 0.6151
     },
     "cost_per_order": {
-     "average": 33.5128,
-     "low": 31.949,
-     "high": 35.1671
+     "average": 40.2682,
+     "low": 38.0941,
+     "high": 42.5541
     },
     "p90_days": {
-     "average": 13.1289,
-     "low": 12.97,
-     "high": 13.314
+     "average": 14.0858,
+     "low": 13.9286,
+     "high": 14.2931
     },
     "against_today": {
      "avg_days": {
-      "average": -3.0327,
-      "low": -3.0875,
-      "high": -2.9632
+      "average": -2.5301,
+      "low": -2.5746,
+      "high": -2.4822
      },
      "share_in_time": {
-      "average": 0.2508,
-      "low": 0.2437,
-      "high": 0.2559
+      "average": 0.2285,
+      "low": 0.2232,
+      "high": 0.2332
      },
      "cost_per_order": {
-      "average": 9.4441,
-      "low": 7.8361,
-      "high": 11.0025
+      "average": 16.1995,
+      "low": 13.9958,
+      "high": 18.367
      }
     },
     "highest_capacity_use": {
-     "average": 0.9424,
-     "low": 0.6537,
-     "high": 1.5658
+     "average": 0.7665,
+     "low": 0.532,
+     "high": 1.2708
     },
     "futures_over_capacity": 0.22
    },
    "5 个仓": {
     "avg_days": {
-     "average": 6.7153,
-     "low": 6.667,
-     "high": 6.7651
+     "average": 7.1117,
+     "low": 7.0626,
+     "high": 7.1645
     },
     "share_in_time": {
-     "average": 0.6618,
-     "low": 0.6569,
-     "high": 0.6667
+     "average": 0.6289,
+     "low": 0.6236,
+     "high": 0.6333
     },
     "cost_per_order": {
-     "average": 35.2937,
-     "low": 33.4118,
-     "high": 37.283
+     "average": 43.4117,
+     "low": 40.7695,
+     "high": 46.2049
     },
     "p90_days": {
-     "average": 12.5695,
-     "low": 12.4259,
-     "high": 12.7526
+     "average": 13.0554,
+     "low": 12.9467,
+     "high": 13.1943
     },
     "against_today": {
      "avg_days": {
-      "average": -3.2802,
-      "low": -3.327,
-      "high": -3.2327
+      "average": -2.8838,
+      "low": -2.931,
+      "high": -2.8339
      },
      "share_in_time": {
-      "average": 0.2797,
-      "low": 0.2748,
-      "high": 0.2846
+      "average": 0.2467,
+      "low": 0.2417,
+      "high": 0.2511
      },
      "cost_per_order": {
-      "average": 11.225,
-      "low": 9.299,
-      "high": 13.1055
+      "average": 19.343,
+      "low": 16.6338,
+      "high": 21.9903
      }
     },
     "highest_capacity_use": {
-     "average": 0.7206,
-     "low": 0.5007,
-     "high": 1.1988
+     "average": 0.7665,
+     "low": 0.532,
+     "high": 1.2708
     },
     "futures_over_capacity": 0.22
    },
    "6 个仓": {
     "avg_days": {
-     "average": 6.5162,
-     "low": 6.468,
-     "high": 6.5665
+     "average": 6.9392,
+     "low": 6.8924,
+     "high": 6.9867
     },
     "share_in_time": {
-     "average": 0.6858,
-     "low": 0.6811,
-     "high": 0.6904
+     "average": 0.6455,
+     "low": 0.6408,
+     "high": 0.6501
     },
     "cost_per_order": {
-     "average": 36.9964,
-     "low": 34.8469,
-     "high": 39.2727
+     "average": 46.6577,
+     "low": 43.5565,
+     "high": 49.9338
     },
     "p90_days": {
-     "average": 12.1125,
-     "low": 11.9767,
-     "high": 12.2875
+     "average": 12.5976,
+     "low": 12.4565,
+     "high": 12.7567
     },
     "against_today": {
      "avg_days": {
-      "average": -3.4793,
-      "low": -3.529,
-      "high": -3.4286
+      "average": -3.0563,
+      "low": -3.103,
+      "high": -3.0075
      },
      "share_in_time": {
-      "average": 0.3036,
-      "low": 0.2988,
-      "high": 0.3086
+      "average": 0.2633,
+      "low": 0.2582,
+      "high": 0.268
      },
      "cost_per_order": {
-      "average": 12.9277,
-      "low": 10.7088,
-      "high": 15.1086
+      "average": 22.589,
+      "low": 19.4091,
+      "high": 25.7414
      }
     },
     "highest_capacity_use": {
-     "average": 0.7206,
-     "low": 0.5007,
-     "high": 1.1988
+     "average": 0.7179,
+     "low": 0.4987,
+     "high": 1.193
     },
     "futures_over_capacity": 0.22
    },
    "7 个仓": {
     "avg_days": {
-     "average": 6.3509,
-     "low": 6.3048,
-     "high": 6.3974
+     "average": 6.7401,
+     "low": 6.6943,
+     "high": 6.7862
     },
     "share_in_time": {
-     "average": 0.7018,
-     "low": 0.6975,
-     "high": 0.7061
+     "average": 0.6679,
+     "low": 0.6633,
+     "high": 0.6722
     },
     "cost_per_order": {
-     "average": 38.7387,
-     "low": 36.3136,
-     "high": 41.2951
+     "average": 49.8658,
+     "low": 46.2957,
+     "high": 53.6114
     },
     "p90_days": {
-     "average": 11.7677,
-     "low": 11.6299,
-     "high": 11.9226
+     "average": 12.1158,
+     "low": 11.9664,
+     "high": 12.2645
     },
     "against_today": {
      "avg_days": {
-      "average": -3.6446,
-      "low": -3.6932,
-      "high": -3.5953
+      "average": -3.2554,
+      "low": -3.3037,
+      "high": -3.2063
      },
      "share_in_time": {
-      "average": 0.3196,
-      "low": 0.3149,
-      "high": 0.3246
+      "average": 0.2857,
+      "low": 0.2812,
+      "high": 0.2906
      },
      "cost_per_order": {
-      "average": 14.67,
-      "low": 12.1628,
-      "high": 17.1539
+      "average": 25.7971,
+      "low": 22.1335,
+      "high": 29.4357
      }
     },
     "highest_capacity_use": {
-     "average": 0.7072,
-     "low": 0.4902,
-     "high": 1.1768
+     "average": 0.7179,
+     "low": 0.4987,
+     "high": 1.193
     },
     "futures_over_capacity": 0.22
    },
    "8 个仓": {
     "avg_days": {
-     "average": 6.2479,
-     "low": 6.2033,
-     "high": 6.293
+     "average": 6.6676,
+     "low": 6.6213,
+     "high": 6.7135
     },
     "share_in_time": {
-     "average": 0.7078,
-     "low": 0.7031,
-     "high": 0.7122
+     "average": 0.6774,
+     "low": 0.6727,
+     "high": 0.6817
     },
     "cost_per_order": {
-     "average": 40.5097,
-     "low": 37.8024,
-     "high": 43.3333
+     "average": 53.1319,
+     "low": 49.0882,
+     "high": 57.3428
     },
     "p90_days": {
-     "average": 11.3301,
-     "low": 11.2006,
-     "high": 11.4625
+     "average": 11.9874,
+     "low": 11.8554,
+     "high": 12.125
     },
     "against_today": {
      "avg_days": {
-      "average": -3.7476,
-      "low": -3.7983,
-      "high": -3.6993
+      "average": -3.3279,
+      "low": -3.374,
+      "high": -3.2786
      },
      "share_in_time": {
-      "average": 0.3256,
-      "low": 0.3207,
-      "high": 0.3307
+      "average": 0.2953,
+      "low": 0.2905,
+      "high": 0.3005
      },
      "cost_per_order": {
-      "average": 16.441,
-      "low": 13.6591,
-      "high": 19.2078
+      "average": 29.0632,
+      "low": 24.9233,
+      "high": 33.1766
      }
     },
     "highest_capacity_use": {
-     "average": 0.7072,
-     "low": 0.4902,
-     "high": 1.1768
+     "average": 0.7179,
+     "low": 0.4987,
+     "high": 1.193
     },
     "futures_over_capacity": 0.22
    }
@@ -910,16 +911,16 @@
      "high": 18.9594
     }
    },
-   "今天 + 卖家 1 天内交货": {
+   "今天 + 卖家下一个工作日交货": {
     "avg_days": {
-     "average": 8.4587,
-     "low": 8.2935,
-     "high": 8.6203
+     "average": 8.7482,
+     "low": 8.5791,
+     "high": 8.9064
     },
     "share_in_time": {
-     "average": 0.4887,
-     "low": 0.4768,
-     "high": 0.5001
+     "average": 0.4687,
+     "low": 0.4572,
+     "high": 0.4807
     },
     "cost_per_order": {
      "average": 24.0923,
@@ -927,20 +928,20 @@
      "high": 24.7607
     },
     "p90_days": {
-     "average": 15.7202,
-     "low": 15.2615,
-     "high": 16.1534
+     "average": 16.0067,
+     "low": 15.4856,
+     "high": 16.3826
     },
     "against_today": {
      "avg_days": {
-      "average": -1.5299,
-      "low": -1.5937,
-      "high": -1.4522
+      "average": -1.2405,
+      "low": -1.3021,
+      "high": -1.1679
      },
      "share_in_time": {
-      "average": 0.1067,
-      "low": 0.0989,
-      "high": 0.1151
+      "average": 0.0867,
+      "low": 0.0805,
+      "high": 0.0934
      },
      "cost_per_order": {
       "average": 0.0,
@@ -961,9 +962,9 @@
      "high": 0.3937
     },
     "cost_per_order": {
-     "average": 29.5152,
-     "low": 28.5718,
-     "high": 30.6434
+     "average": 30.4846,
+     "low": 29.4922,
+     "high": 31.6849
     },
     "p90_days": {
      "average": 18.4187,
@@ -982,9 +983,9 @@
       "high": 0.0
      },
      "cost_per_order": {
-      "average": 5.4229,
-      "low": 4.662,
-      "high": 6.1802
+      "average": 6.3923,
+      "low": 5.4953,
+      "high": 7.2849
      }
     },
     "highest_capacity_use": {
@@ -996,316 +997,316 @@
    },
    "2 个仓": {
     "avg_days": {
-     "average": 8.9834,
-     "low": 8.8098,
-     "high": 9.1613
+     "average": 9.1145,
+     "low": 8.9473,
+     "high": 9.2931
     },
     "share_in_time": {
-     "average": 0.4583,
-     "low": 0.4466,
-     "high": 0.4702
+     "average": 0.448,
+     "low": 0.4357,
+     "high": 0.4593
     },
     "cost_per_order": {
-     "average": 32.5848,
-     "low": 31.343,
-     "high": 34.049
+     "average": 35.9128,
+     "low": 34.3738,
+     "high": 37.7139
     },
     "p90_days": {
-     "average": 16.5751,
-     "low": 16.0549,
-     "high": 17.1029
+     "average": 16.7231,
+     "low": 16.1754,
+     "high": 17.1942
     },
     "against_today": {
      "avg_days": {
-      "average": -1.0052,
-      "low": -1.0867,
-      "high": -0.9299
+      "average": -0.8742,
+      "low": -0.9531,
+      "high": -0.7998
      },
      "share_in_time": {
-      "average": 0.0763,
-      "low": 0.0698,
-      "high": 0.0825
+      "average": 0.0659,
+      "low": 0.0593,
+      "high": 0.0721
      },
      "cost_per_order": {
-      "average": 8.4925,
-      "low": 7.2142,
-      "high": 9.7314
+      "average": 11.8205,
+      "low": 10.2833,
+      "high": 13.4163
      }
     },
     "highest_capacity_use": {
-     "average": 0.7516,
-     "low": 0.5412,
-     "high": 1.3063
+     "average": 0.7566,
+     "low": 0.5455,
+     "high": 1.3155
     },
     "futures_over_capacity": 0.1733
    },
    "3 个仓": {
     "avg_days": {
-     "average": 8.5665,
-     "low": 8.4051,
-     "high": 8.7497
+     "average": 8.736,
+     "low": 8.5776,
+     "high": 8.9103
     },
     "share_in_time": {
-     "average": 0.4932,
-     "low": 0.4813,
-     "high": 0.5057
+     "average": 0.4813,
+     "low": 0.4689,
+     "high": 0.4932
     },
     "cost_per_order": {
-     "average": 34.6874,
-     "low": 33.0623,
-     "high": 36.5433
+     "average": 39.8331,
+     "low": 37.7184,
+     "high": 42.2222
     },
     "p90_days": {
-     "average": 15.9088,
-     "low": 15.3507,
-     "high": 16.4069
+     "average": 16.1166,
+     "low": 15.6529,
+     "high": 16.7242
     },
     "against_today": {
      "avg_days": {
-      "average": -1.4221,
-      "low": -1.5134,
-      "high": -1.3373
+      "average": -1.2526,
+      "low": -1.3406,
+      "high": -1.178
      },
      "share_in_time": {
-      "average": 0.1112,
-      "low": 0.1038,
-      "high": 0.1184
+      "average": 0.0993,
+      "low": 0.091,
+      "high": 0.1065
      },
      "cost_per_order": {
-      "average": 10.5952,
-      "low": 8.8779,
-      "high": 12.2663
+      "average": 15.7408,
+      "low": 13.5013,
+      "high": 18.0017
      }
     },
     "highest_capacity_use": {
-     "average": 0.6891,
-     "low": 0.497,
-     "high": 1.2025
+     "average": 0.7115,
+     "low": 0.5132,
+     "high": 1.2426
     },
     "futures_over_capacity": 0.1733
    },
    "4 个仓": {
     "avg_days": {
-     "average": 8.206,
-     "low": 8.0706,
-     "high": 8.3703
+     "average": 8.4194,
+     "low": 8.2679,
+     "high": 8.586
     },
     "share_in_time": {
-     "average": 0.5137,
-     "low": 0.5013,
-     "high": 0.5262
+     "average": 0.5079,
+     "low": 0.4959,
+     "high": 0.5203
     },
     "cost_per_order": {
-     "average": 36.7488,
-     "low": 34.6953,
-     "high": 38.9761
+     "average": 44.6176,
+     "low": 41.844,
+     "high": 47.5933
     },
     "p90_days": {
-     "average": 15.0069,
-     "low": 14.5179,
-     "high": 15.4283
+     "average": 15.4158,
+     "low": 14.9624,
+     "high": 15.97
     },
     "against_today": {
      "avg_days": {
-      "average": -1.7826,
-      "low": -1.8817,
-      "high": -1.6985
+      "average": -1.5692,
+      "low": -1.6659,
+      "high": -1.4823
      },
      "share_in_time": {
-      "average": 0.1317,
-      "low": 0.1243,
-      "high": 0.1399
+      "average": 0.1259,
+      "low": 0.1178,
+      "high": 0.1349
      },
      "cost_per_order": {
-      "average": 12.6565,
-      "low": 10.4707,
-      "high": 14.7256
+      "average": 20.5253,
+      "low": 17.6378,
+      "high": 23.4756
      }
     },
     "highest_capacity_use": {
-     "average": 0.6889,
-     "low": 0.497,
-     "high": 1.2025
+     "average": 0.5618,
+     "low": 0.4037,
+     "high": 0.9811
     },
-    "futures_over_capacity": 0.1733
+    "futures_over_capacity": 0.0033
    },
    "5 个仓": {
     "avg_days": {
-     "average": 7.8243,
-     "low": 7.6992,
-     "high": 7.9758
+     "average": 8.0662,
+     "low": 7.9389,
+     "high": 8.2161
     },
     "share_in_time": {
-     "average": 0.5462,
-     "low": 0.5345,
-     "high": 0.5577
+     "average": 0.5261,
+     "low": 0.5139,
+     "high": 0.5375
     },
     "cost_per_order": {
-     "average": 39.6242,
-     "low": 37.1387,
-     "high": 42.2045
+     "average": 48.8209,
+     "low": 45.4626,
+     "high": 52.4658
     },
     "p90_days": {
-     "average": 14.2051,
-     "low": 13.8711,
-     "high": 14.6348
+     "average": 14.5346,
+     "low": 14.131,
+     "high": 14.9825
     },
     "against_today": {
      "avg_days": {
-      "average": -2.1644,
-      "low": -2.2779,
-      "high": -2.0676
+      "average": -1.9224,
+      "low": -2.0289,
+      "high": -1.8264
      },
      "share_in_time": {
-      "average": 0.1641,
-      "low": 0.1559,
-      "high": 0.1738
+      "average": 0.1441,
+      "low": 0.1353,
+      "high": 0.154
      },
      "cost_per_order": {
-      "average": 15.5319,
-      "low": 12.8943,
-      "high": 18.0727
+      "average": 24.7286,
+      "low": 21.1811,
+      "high": 28.3354
      }
     },
     "highest_capacity_use": {
-     "average": 0.5267,
-     "low": 0.3802,
-     "high": 0.9205
+     "average": 0.5603,
+     "low": 0.4032,
+     "high": 0.9811
     },
-    "futures_over_capacity": 0.0
+    "futures_over_capacity": 0.0033
    },
    "6 个仓": {
     "avg_days": {
-     "average": 7.6244,
-     "low": 7.5032,
-     "high": 7.764
+     "average": 7.8761,
+     "low": 7.7397,
+     "high": 8.0278
     },
     "share_in_time": {
-     "average": 0.5703,
-     "low": 0.5591,
-     "high": 0.582
+     "average": 0.5425,
+     "low": 0.5304,
+     "high": 0.555
     },
     "cost_per_order": {
-     "average": 41.9501,
-     "low": 39.0976,
-     "high": 44.8997
+     "average": 53.22,
+     "low": 49.1937,
+     "high": 57.473
     },
     "p90_days": {
-     "average": 13.9317,
-     "low": 13.5357,
-     "high": 14.3323
+     "average": 14.1412,
+     "low": 13.7461,
+     "high": 14.526
     },
     "against_today": {
      "avg_days": {
-      "average": -2.3643,
-      "low": -2.4798,
-      "high": -2.2619
+      "average": -2.1126,
+      "low": -2.2138,
+      "high": -2.0116
      },
      "share_in_time": {
-      "average": 0.1883,
-      "low": 0.1791,
-      "high": 0.1978
+      "average": 0.1605,
+      "low": 0.1523,
+      "high": 0.1707
      },
      "cost_per_order": {
-      "average": 17.8578,
-      "low": 14.8419,
-      "high": 20.7511
+      "average": 29.1277,
+      "low": 24.9334,
+      "high": 33.3458
      }
     },
     "highest_capacity_use": {
-     "average": 0.5267,
-     "low": 0.3802,
-     "high": 0.9205
+     "average": 0.5248,
+     "low": 0.378,
+     "high": 0.9158
     },
     "futures_over_capacity": 0.0
    },
    "7 个仓": {
     "avg_days": {
-     "average": 7.4487,
-     "low": 7.3284,
-     "high": 7.5919
+     "average": 7.6762,
+     "low": 7.5519,
+     "high": 7.8223
     },
     "share_in_time": {
-     "average": 0.5865,
-     "low": 0.5748,
-     "high": 0.5978
+     "average": 0.5651,
+     "low": 0.553,
+     "high": 0.5763
     },
     "cost_per_order": {
-     "average": 44.3486,
-     "low": 41.1169,
-     "high": 47.6899
+     "average": 57.4662,
+     "low": 52.793,
+     "high": 62.3225
     },
     "p90_days": {
-     "average": 13.5739,
-     "low": 13.1852,
-     "high": 14.0373
+     "average": 13.8068,
+     "low": 13.3525,
+     "high": 14.2128
     },
     "against_today": {
      "avg_days": {
-      "average": -2.5399,
-      "low": -2.6603,
-      "high": -2.4361
+      "average": -2.3125,
+      "low": -2.4267,
+      "high": -2.2053
      },
      "share_in_time": {
-      "average": 0.2045,
-      "low": 0.1957,
-      "high": 0.2147
+      "average": 0.1831,
+      "low": 0.1736,
+      "high": 0.1928
      },
      "cost_per_order": {
-      "average": 20.2564,
-      "low": 16.8768,
-      "high": 23.5167
+      "average": 33.3739,
+      "low": 28.5666,
+      "high": 38.1857
      }
     },
     "highest_capacity_use": {
-     "average": 0.5168,
-     "low": 0.3722,
-     "high": 0.901
+     "average": 0.5248,
+     "low": 0.378,
+     "high": 0.9158
     },
     "futures_over_capacity": 0.0
    },
    "8 个仓": {
     "avg_days": {
-     "average": 7.3473,
-     "low": 7.2248,
-     "high": 7.4743
+     "average": 7.604,
+     "low": 7.4774,
+     "high": 7.7516
     },
     "share_in_time": {
-     "average": 0.5923,
-     "low": 0.581,
-     "high": 0.6033
+     "average": 0.5746,
+     "low": 0.5626,
+     "high": 0.5855
     },
     "cost_per_order": {
-     "average": 46.723,
-     "low": 43.1586,
-     "high": 50.3996
+     "average": 61.7604,
+     "low": 56.4534,
+     "high": 67.2369
     },
     "p90_days": {
-     "average": 13.1822,
-     "low": 12.8658,
-     "high": 13.6069
+     "average": 13.6865,
+     "low": 13.2497,
+     "high": 14.1353
     },
     "against_today": {
      "avg_days": {
-      "average": -2.6414,
-      "low": -2.7596,
-      "high": -2.5338
+      "average": -2.3847,
+      "low": -2.5003,
+      "high": -2.2753
      },
      "share_in_time": {
-      "average": 0.2103,
-      "low": 0.2014,
-      "high": 0.2207
+      "average": 0.1926,
+      "low": 0.1826,
+      "high": 0.2023
      },
      "cost_per_order": {
-      "average": 22.6307,
-      "low": 18.922,
-      "high": 26.2707
+      "average": 37.6681,
+      "low": 32.2265,
+      "high": 43.0812
      }
     },
     "highest_capacity_use": {
-     "average": 0.5168,
-     "low": 0.3722,
-     "high": 0.901
+     "average": 0.5248,
+     "low": 0.378,
+     "high": 0.9158
     },
     "futures_over_capacity": 0.0
    }
@@ -1333,16 +1334,16 @@
      "high": 27.2585
     }
    },
-   "今天 + 卖家 1 天内交货": {
+   "今天 + 卖家下一个工作日交货": {
     "avg_days": {
-     "average": 12.9168,
-     "low": 12.8067,
-     "high": 13.0377
+     "average": 13.2059,
+     "low": 13.095,
+     "high": 13.3244
     },
     "share_in_time": {
-     "average": 0.2902,
-     "low": 0.2854,
-     "high": 0.295
+     "average": 0.2736,
+     "low": 0.2688,
+     "high": 0.2781
     },
     "cost_per_order": {
      "average": 24.0714,
@@ -1350,20 +1351,20 @@
      "high": 24.2999
     },
     "p90_days": {
-     "average": 24.8862,
-     "low": 24.594,
-     "high": 25.1631
+     "average": 25.1171,
+     "low": 24.8292,
+     "high": 25.4635
     },
     "against_today": {
      "avg_days": {
-      "average": -1.5302,
-      "low": -1.5654,
-      "high": -1.494
+      "average": -1.241,
+      "low": -1.2748,
+      "high": -1.2065
      },
      "share_in_time": {
-      "average": 0.0643,
-      "low": 0.0617,
-      "high": 0.067
+      "average": 0.0477,
+      "low": 0.0454,
+      "high": 0.0499
      },
      "cost_per_order": {
       "average": 0.0,
@@ -1374,377 +1375,394 @@
    },
    "1 个仓": {
     "avg_days": {
-     "average": 12.8295,
-     "low": 12.7021,
-     "high": 12.964
+     "average": 12.8692,
+     "low": 12.7426,
+     "high": 13.0105
     },
     "share_in_time": {
-     "average": 0.3333,
-     "low": 0.3274,
-     "high": 0.3396
+     "average": 0.3342,
+     "low": 0.3269,
+     "high": 0.341
     },
     "cost_per_order": {
-     "average": 30.3305,
-     "low": 29.523,
-     "high": 31.1035
+     "average": 32.4259,
+     "low": 31.4078,
+     "high": 33.3512
     },
     "p90_days": {
-     "average": 25.3036,
-     "low": 24.9699,
-     "high": 25.6378
+     "average": 25.2609,
+     "low": 24.9258,
+     "high": 25.6447
     },
     "against_today": {
      "avg_days": {
-      "average": -1.6175,
-      "low": -1.6827,
-      "high": -1.5267
+      "average": -1.5777,
+      "low": -1.6523,
+      "high": -1.4756
      },
      "share_in_time": {
-      "average": 0.1074,
-      "low": 0.1011,
-      "high": 0.1123
+      "average": 0.1083,
+      "low": 0.1003,
+      "high": 0.1139
      },
      "cost_per_order": {
-      "average": 6.259,
-      "low": 5.4824,
-      "high": 7.0282
+      "average": 8.3545,
+      "low": 7.4092,
+      "high": 9.2978
      }
     },
     "highest_capacity_use": {
-     "average": 0.8906,
-     "low": 0.6175,
-     "high": 1.4858
+     "average": 1.0543,
+     "low": 0.7337,
+     "high": 1.752
     },
-    "futures_over_capacity": 0.22
+    "futures_over_capacity": 0.26
    },
    "2 个仓": {
     "avg_days": {
-     "average": 11.6418,
-     "low": 11.5359,
-     "high": 11.7558
+     "average": 11.5777,
+     "low": 11.4675,
+     "high": 11.6926
     },
     "share_in_time": {
-     "average": 0.3998,
-     "low": 0.3944,
-     "high": 0.4049
+     "average": 0.405,
+     "low": 0.3996,
+     "high": 0.4104
     },
     "cost_per_order": {
-     "average": 32.9188,
-     "low": 31.72,
-     "high": 34.1668
+     "average": 36.902,
+     "low": 35.3559,
+     "high": 38.5107
     },
     "p90_days": {
-     "average": 23.4221,
-     "low": 23.0871,
-     "high": 23.7372
+     "average": 23.1112,
+     "low": 22.8257,
+     "high": 23.4511
     },
     "against_today": {
      "avg_days": {
-      "average": -2.8052,
-      "low": -2.8689,
-      "high": -2.7425
+      "average": -2.8693,
+      "low": -2.9376,
+      "high": -2.7971
      },
      "share_in_time": {
-      "average": 0.1739,
-      "low": 0.17,
-      "high": 0.1782
+      "average": 0.1791,
+      "low": 0.1737,
+      "high": 0.1841
      },
      "cost_per_order": {
-      "average": 8.8474,
-      "low": 7.6082,
-      "high": 10.093
+      "average": 12.8306,
+      "low": 11.2559,
+      "high": 14.4339
      }
     },
     "highest_capacity_use": {
-     "average": 0.626,
-     "low": 0.4332,
-     "high": 1.0415
+     "average": 0.7327,
+     "low": 0.5082,
+     "high": 1.221
     },
-    "futures_over_capacity": 0.18
+    "futures_over_capacity": 0.22
    },
    "3 个仓": {
     "avg_days": {
-     "average": 11.0341,
-     "low": 10.9294,
-     "high": 11.1359
+     "average": 10.9354,
+     "low": 10.83,
+     "high": 11.0367
     },
     "share_in_time": {
-     "average": 0.4395,
-     "low": 0.4339,
-     "high": 0.4447
+     "average": 0.4464,
+     "low": 0.4409,
+     "high": 0.452
     },
     "cost_per_order": {
-     "average": 35.014,
-     "low": 33.4161,
-     "high": 36.7331
+     "average": 40.7109,
+     "low": 38.5473,
+     "high": 42.9865
     },
     "p90_days": {
-     "average": 22.5279,
-     "low": 22.2932,
-     "high": 22.8272
+     "average": 22.1683,
+     "low": 21.8586,
+     "high": 22.4549
     },
     "against_today": {
      "avg_days": {
-      "average": -3.4128,
-      "low": -3.4817,
-      "high": -3.3422
+      "average": -3.5116,
+      "low": -3.5837,
+      "high": -3.4311
      },
      "share_in_time": {
-      "average": 0.2136,
-      "low": 0.2089,
-      "high": 0.2188
+      "average": 0.2205,
+      "low": 0.2159,
+      "high": 0.2261
      },
      "cost_per_order": {
-      "average": 10.9426,
-      "low": 9.2764,
-      "high": 12.6063
+      "average": 16.6395,
+      "low": 14.4037,
+      "high": 18.8862
      }
     },
     "highest_capacity_use": {
-     "average": 0.5806,
-     "low": 0.402,
-     "high": 0.9691
+     "average": 0.6926,
+     "low": 0.4807,
+     "high": 1.1556
     },
-    "futures_over_capacity": 0.0
+    "futures_over_capacity": 0.22
    },
    "4 个仓": {
     "avg_days": {
-     "average": 10.6255,
-     "low": 10.5299,
-     "high": 10.7248
+     "average": 10.4917,
+     "low": 10.3873,
+     "high": 10.5927
     },
     "share_in_time": {
-     "average": 0.4516,
-     "low": 0.4463,
-     "high": 0.457
+     "average": 0.4685,
+     "low": 0.4634,
+     "high": 0.474
     },
     "cost_per_order": {
-     "average": 37.1463,
-     "low": 35.1224,
-     "high": 39.232
+     "average": 45.0292,
+     "low": 42.2214,
+     "high": 47.9401
     },
     "p90_days": {
-     "average": 21.5784,
-     "low": 21.3342,
-     "high": 21.8554
+     "average": 21.4157,
+     "low": 21.1074,
+     "high": 21.7019
     },
     "against_today": {
      "avg_days": {
-      "average": -3.8214,
-      "low": -3.9013,
-      "high": -3.7495
+      "average": -3.9552,
+      "low": -4.0259,
+      "high": -3.8752
      },
      "share_in_time": {
-      "average": 0.2257,
-      "low": 0.2213,
-      "high": 0.2306
+      "average": 0.2426,
+      "low": 0.238,
+      "high": 0.2476
      },
      "cost_per_order": {
-      "average": 13.0749,
-      "low": 10.9857,
-      "high": 15.1605
+      "average": 20.9577,
+      "low": 18.0761,
+      "high": 23.8501
      }
     },
     "highest_capacity_use": {
-     "average": 0.5806,
-     "low": 0.402,
-     "high": 0.9691
+     "average": 0.5539,
+     "low": 0.383,
+     "high": 0.924
     },
     "futures_over_capacity": 0.0
    },
    "5 个仓": {
     "avg_days": {
-     "average": 10.2026,
-     "low": 10.1058,
-     "high": 10.3
+     "average": 10.0667,
+     "low": 9.9715,
+     "high": 10.1635
     },
     "share_in_time": {
-     "average": 0.4731,
-     "low": 0.4675,
-     "high": 0.4785
+     "average": 0.4805,
+     "low": 0.4751,
+     "high": 0.4862
     },
     "cost_per_order": {
-     "average": 39.7435,
-     "low": 37.2834,
-     "high": 42.2898
+     "average": 49.243,
+     "low": 45.7804,
+     "high": 52.8211
     },
     "p90_days": {
-     "average": 20.8459,
-     "low": 20.5806,
-     "high": 21.12
+     "average": 20.2885,
+     "low": 20.0226,
+     "high": 20.5693
     },
     "against_today": {
      "avg_days": {
-      "average": -4.2443,
-      "low": -4.3227,
-      "high": -4.1661
+      "average": -4.3803,
+      "low": -4.4602,
+      "high": -4.2925
      },
      "share_in_time": {
-      "average": 0.2472,
-      "low": 0.243,
-      "high": 0.2524
+      "average": 0.2546,
+      "low": 0.2497,
+      "high": 0.2597
      },
      "cost_per_order": {
-      "average": 15.672,
-      "low": 13.136,
-      "high": 18.1883
+      "average": 25.1715,
+      "low": 21.6339,
+      "high": 28.6914
      }
     },
     "highest_capacity_use": {
-     "average": 0.4568,
-     "low": 0.3192,
-     "high": 0.7631
+     "average": 0.5539,
+     "low": 0.383,
+     "high": 0.924
     },
     "futures_over_capacity": 0.0
    },
    "6 个仓": {
     "avg_days": {
-     "average": 9.8082,
-     "low": 9.7169,
-     "high": 9.9071
+     "average": 9.7448,
+     "low": 9.6556,
+     "high": 9.8416
     },
     "share_in_time": {
-     "average": 0.4942,
-     "low": 0.4884,
-     "high": 0.4995
+     "average": 0.4913,
+     "low": 0.4858,
+     "high": 0.4969
     },
     "cost_per_order": {
-     "average": 42.1032,
-     "low": 39.2695,
-     "high": 45.0209
+     "average": 53.5514,
+     "low": 49.4732,
+     "high": 57.7609
     },
     "p90_days": {
-     "average": 20.0441,
-     "low": 19.7884,
-     "high": 20.2891
+     "average": 19.439,
+     "low": 19.1934,
+     "high": 19.7678
     },
     "against_today": {
      "avg_days": {
-      "average": -4.6387,
-      "low": -4.7246,
-      "high": -4.5609
+      "average": -4.7022,
+      "low": -4.7787,
+      "high": -4.6172
      },
      "share_in_time": {
-      "average": 0.2683,
-      "low": 0.2641,
-      "high": 0.2731
+      "average": 0.2654,
+      "low": 0.2608,
+      "high": 0.2703
      },
      "cost_per_order": {
-      "average": 18.0317,
-      "low": 15.1129,
-      "high": 20.927
+      "average": 29.4799,
+      "low": 25.3097,
+      "high": 33.6518
      }
     },
     "highest_capacity_use": {
-     "average": 0.4568,
-     "low": 0.3192,
-     "high": 0.7631
+     "average": 0.5207,
+     "low": 0.3597,
+     "high": 0.867
     },
     "futures_over_capacity": 0.0
    },
    "7 个仓": {
     "avg_days": {
-     "average": 9.5021,
-     "low": 9.4134,
-     "high": 9.5992
+     "average": 9.3223,
+     "low": 9.2366,
+     "high": 9.4105
     },
     "share_in_time": {
-     "average": 0.5123,
-     "low": 0.5067,
-     "high": 0.5172
+     "average": 0.5125,
+     "low": 0.5073,
+     "high": 0.5179
     },
     "cost_per_order": {
-     "average": 44.5108,
-     "low": 41.3098,
-     "high": 47.7926
+     "average": 57.8041,
+     "low": 53.1044,
+     "high": 62.6253
     },
     "p90_days": {
-     "average": 19.4021,
-     "low": 19.1184,
-     "high": 19.7326
+     "average": 18.465,
+     "low": 18.1845,
+     "high": 18.7704
     },
     "against_today": {
      "avg_days": {
-      "average": -4.9448,
-      "low": -5.035,
-      "high": -4.8659
+      "average": -5.1246,
+      "low": -5.2055,
+      "high": -5.0361
      },
      "share_in_time": {
-      "average": 0.2864,
-      "low": 0.2816,
-      "high": 0.2915
+      "average": 0.2866,
+      "low": 0.2818,
+      "high": 0.2916
      },
      "cost_per_order": {
-      "average": 20.4393,
-      "low": 17.1458,
-      "high": 23.7173
+      "average": 33.7326,
+      "low": 28.9296,
+      "high": 38.5294
      }
     },
     "highest_capacity_use": {
-     "average": 0.449,
-     "low": 0.3132,
-     "high": 0.7501
+     "average": 0.5207,
+     "low": 0.3597,
+     "high": 0.867
     },
     "futures_over_capacity": 0.0
    },
    "8 个仓": {
     "avg_days": {
-     "average": 9.3951,
-     "low": 9.3066,
-     "high": 9.4892
+     "average": 9.176,
+     "low": 9.0909,
+     "high": 9.2583
     },
     "share_in_time": {
-     "average": 0.5074,
-     "low": 0.5018,
-     "high": 0.5129
+     "average": 0.5236,
+     "low": 0.5188,
+     "high": 0.5289
     },
     "cost_per_order": {
-     "average": 46.8915,
-     "low": 43.334,
-     "high": 50.5225
+     "average": 62.0991,
+     "low": 56.7746,
+     "high": 67.5312
     },
     "p90_days": {
-     "average": 18.9066,
-     "low": 18.6751,
-     "high": 19.1855
+     "average": 18.2124,
+     "low": 17.9617,
+     "high": 18.5244
     },
     "against_today": {
      "avg_days": {
-      "average": -5.0518,
-      "low": -5.1363,
-      "high": -4.9741
+      "average": -5.2709,
+      "low": -5.352,
+      "high": -5.1838
      },
      "share_in_time": {
-      "average": 0.2815,
-      "low": 0.2769,
-      "high": 0.2861
+      "average": 0.2977,
+      "low": 0.2928,
+      "high": 0.3028
      },
      "cost_per_order": {
-      "average": 22.82,
-      "low": 19.1639,
-      "high": 26.47
+      "average": 38.0276,
+      "low": 32.5998,
+      "high": 43.4384
      }
     },
     "highest_capacity_use": {
-     "average": 0.449,
-     "low": 0.3132,
-     "high": 0.7501
+     "average": 0.5207,
+     "low": 0.3597,
+     "high": 0.867
     },
     "futures_over_capacity": 0.0
    }
   }
  },
  "closing_each_warehouse": {
-  "RJ": {
+  "MG": {
    "avg_days": {
-    "average": 8.6832,
-    "low": 8.4931,
-    "high": 8.8667
+    "average": 8.3278,
+    "low": 8.1621,
+    "high": 8.4989
    },
    "share_in_time": {
-    "average": 0.5027,
-    "low": 0.4886,
-    "high": 0.5157
+    "average": 0.5394,
+    "low": 0.5257,
+    "high": 0.5512
+   },
+   "today_avg_days": {
+    "average": 9.9887,
+    "low": 9.8075,
+    "high": 10.1799
+   }
+  },
+  "RJ": {
+   "avg_days": {
+    "average": 8.3261,
+    "low": 8.1567,
+    "high": 8.4927
+   },
+   "share_in_time": {
+    "average": 0.5286,
+    "low": 0.5154,
+    "high": 0.5392
    },
    "today_avg_days": {
     "average": 9.9887,
@@ -1754,14 +1772,14 @@
   },
   "SP": {
    "avg_days": {
-    "average": 8.9834,
-    "low": 8.8098,
-    "high": 9.1613
+    "average": 8.736,
+    "low": 8.5776,
+    "high": 8.9103
    },
    "share_in_time": {
-    "average": 0.4583,
-    "low": 0.4466,
-    "high": 0.4702
+    "average": 0.4813,
+    "low": 0.4689,
+    "high": 0.4932
    },
    "today_avg_days": {
     "average": 9.9887,

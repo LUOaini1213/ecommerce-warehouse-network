@@ -26,6 +26,15 @@ def test_days_formula_predicts_the_average_not_too_low(orders, learned):
     assert guess.mean() == pytest.approx(orders.transit_days.mean(), rel=1e-6)
 
 
+def test_weights_count_orders_several_times(orders):
+    """Used to redraw the learning weeks: weight 2 must be the same as having the order twice."""
+    twice = orders.prep_days > 2
+    weighted = formulas.fit_days(orders, weight=np.where(twice, 2.0, 1.0))
+    doubled = formulas.fit_days(pd.concat([orders, orders[twice]], ignore_index=True))
+    assert (weighted.power, weighted.same_state) == pytest.approx((doubled.power, doubled.same_state), rel=1e-5)
+    assert weighted.power != pytest.approx(formulas.fit_days(orders).power, rel=1e-5)
+
+
 def test_freight_by_hand():
     f = formulas.FreightFormula(start=10, per_1000km=5, per_kg=2, per_kg_1000km=1, per_extra_item=7, same_state=-3)
     assert f.predict(2000, False, 3, 1) == pytest.approx(10 + 10 + 6 + 6)
@@ -54,7 +63,7 @@ def test_route_median_and_its_fallbacks():
 
 def test_errors_by_hand():
     e = formulas.errors([10, 20], [12, 15])
-    assert e == {"average_error": 3.5, "average_error_share": round(7 / 30, 4), "bias": -1.5}
+    assert e == {"average_error": 3.5, "average_error_share": round(7 / 30, 4), "bias": -1.5, "bias_share": -0.1}
 
 
 def test_same_level_keeps_the_ratios():

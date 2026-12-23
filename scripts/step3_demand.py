@@ -5,7 +5,7 @@ import pandas as pd
 
 import _path  # noqa: F401
 from ecomnet import data, demand
-from ecomnet.settings import WORK, load_config, load_states, save_json
+from ecomnet.settings import QUICK, WORK, load_config, load_states, save_json
 
 FIRST_WEEK, LAST_WEEK = "2017-01-02", "2018-08-13"   # full weeks only; later weeks are incomplete
 HORIZON = 8
@@ -22,7 +22,7 @@ def main():
     table = load_table()
     decision_day = pd.Timestamp(load_config()["periods"]["decision_day"])
     last_start = table.index[len(table) - HORIZON]
-    starts = [d for d in pd.date_range("2017-09-04", last_start, freq="28D")]
+    starts = list(pd.date_range("2017-09-04", last_start, freq="28D"))[:: 5 if QUICK else 1]
     result = demand.backtest(table, starts, HORIZON)
     result["known_on_decision_day"] = pd.to_datetime(result.start) + pd.Timedelta(weeks=HORIZON) <= decision_day
 
@@ -52,7 +52,7 @@ def main():
     save_json("demand.json", {
         "weeks": len(table), "horizon_weeks": HORIZON,
         "starts": sorted(result.start.unique().tolist()),
-        "known_on_decision_day": known, "after_decision_day": later, "all_starts_in_2018": in_2018,
+        "result_known_on_decision_day": known, "result_known_only_later": later, "all_starts_in_2018": in_2018,
         "chosen_method": chosen,
         "choice_rule": "只看决策日以前已有结果的起点；误差相差不到 1 个百分点时选更简单的方法。",
         "smoothing_weight_on_decision_day": demand.best_alpha(past.to_numpy()),

@@ -9,23 +9,40 @@ shelf, and the warehouse must not be over capacity in that week. Everything else
 import numpy as np
 import pandas as pd
 
-from .reroute import linehaul_cost, ship_from, warehouse_days
+from .reroute import ship_from, truck_price, warehouse_days
 
 
 def routes(orders, serve_by_state, capitals, freight, days, assume):
-    """Freight, days, line-haul and distance of the warehouse route, order by order."""
-    out = {k: np.empty(len(orders)) for k in ("freight", "days", "linehaul", "km")}
+    """Freight, days and distances of the warehouse route, order by order."""
+    out = {k: np.empty(len(orders)) for k in ("freight", "days", "km", "seller_km")}
     out["warehouse"] = orders.to_state.map(serve_by_state).to_numpy()
+    out["lane"] = (orders.from_state + ">" + out["warehouse"]).to_numpy()
     place = {c["state"]: c for c in capitals}
     for w in sorted(set(out["warehouse"])):
         mask = out["warehouse"] == w
         part = orders[mask]
         moved = ship_from(part, place[w], freight, days)
-        out["freight"][mask] = moved["freight"]
-        out["km"][mask] = moved["km"]
-        out["linehaul"][mask] = linehaul_cost(part, moved["seller_km"], assume)
+        for key in ("freight", "km", "seller_km"):
+            out[key][mask] = moved[key]
         out["days"][mask] = warehouse_days(part, moved["transit"], assume)
     return out
+
+
+def lane_loads(orders, route, via, weeks, scale=1.0):
+    """Tonnes and tonne-km per week on every lane (seller state > warehouse).
+
+    via    share of every order that goes through the warehouse
+    scale  all orders / orders that can be replayed, because the trucks carry the others too
+    """
+    tonnes = via * orders.kg.to_numpy() / 1000.0 * scale / weeks
+    table = pd.DataFrame({"lane": route["lane"], "tonnes": tonnes, "tonne_km": tonnes * route["seller_km"]})
+    return table.groupby("lane").sum()
+
+
+def linehaul(orders, route, loads, assume):
+    """Transport from the seller to the warehouse per order, at the price that the weekly load of its lane gives."""
+    price = pd.Series(truck_price(loads.tonnes.to_numpy(), assume), index=loads.index)
+    return orders.kg.to_numpy() / 1000.0 * route["seller_km"] * price.reindex(route["lane"]).to_numpy()
 
 
 def served_share(weekly_orders, serve_by_state, capacity_week, reaching):
@@ -81,7 +98,7 @@ def summary(orders, result, direct_days, via, route, monthly_building=0.0, month
                                 np.concatenate([weight, 1 - weight]), 0.9)
     parts = {k: float(result[k].mean()) for k in ("parcel_freight", "linehaul", "handling")}
     parts["building"] = monthly_building / monthly_orders
-    parts["safety_stock"] = monthly_stock / monthly_orders
+    parts["stock"] = monthly_stock / monthly_orders
     return {
         "avg_days": round(float(result.days.mean()), 3), "p90_days": round(p90, 2),
         "share_in_time": round(float(result.in_time.mean()), 4),

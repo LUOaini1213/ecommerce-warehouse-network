@@ -1,14 +1,14 @@
 {
  "seconds": {
-  "step1_data": 4.9,
-  "step2_formulas": 6.8,
-  "step3_demand": 10.3,
-  "step4_network": 53.7,
-  "step5_replay": 4.2,
-  "step6_stress": 16.9,
-  "step7_diagnose": 4.8,
-  "step8_web": 6.2,
+  "step1_data": 4.7,
+  "step2_formulas": 9.6,
+  "step3_demand": 15.7,
+  "step4_network": 102.1,
+  "step5_replay": 13.5,
+  "step6_stress": 31.9,
+  "step7_diagnose": 10.6,
+  "step8_web": 6.9,
   "build_docs": 0.2,
-  "total": 108.0
+  "total": 195.2
  }
 }

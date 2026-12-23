@@ -6,38 +6,42 @@ import duckdb
 import numpy as np
 
 from common import load_case
-from ecomnet import data, demand, replay, reroute, simulate, stock
-from ecomnet.settings import WORK, read_json, save_json
+from ecomnet import data, demand, network, replay, reroute, simulate
+from ecomnet.settings import QUICK, WORK, read_json, save_json
 from step3_demand import load_table
-from step5_replay import warehouse_costs
+from step5_replay import WEEKS, held_out_weeks
 
-FUTURES, WEEKS = 300, 20
+FUTURES = 6 if QUICK else 300
+TODAY, QUICK_SELLERS = "今天", "今天 + 卖家下一个工作日交货"
 
 
 def build_networks(case, plans, slower):
-    """Per-order values of the held-out orders for today, fast sellers and every number of warehouses."""
-    a, test = case.assume, case.test
+    """Per-order values of the held-out orders for today, quick sellers and every number of warehouses."""
+    a, test, base, shelves = case.assume, case.test, case.problem(), case.shelves()
+    scale = float(held_out_weeks(case).to_numpy().sum()) / len(test)
     direct = dict(direct_cost=test.freight.to_numpy(), direct_km=test.km.to_numpy())
     waiting = (test.pay_days + test.prep_days).to_numpy()
-    fast_wait = (test.pay_days + np.minimum(test.prep_days, 1.0)).to_numpy()
     networks = [
-        simulate.Network("今天", direct_days=test.total_days.to_numpy(), direct_prep=waiting, **direct),
-        simulate.Network("今天 + 卖家 1 天内交货", direct_days=reroute.fast_seller_days(test), direct_prep=fast_wait, **direct),
+        simulate.Network(TODAY, direct_days=test.total_days.to_numpy(), direct_prep=waiting, **direct),
+        simulate.Network(QUICK_SELLERS, direct_days=reroute.quick_seller_days(test, a),
+                         direct_prep=test.pay_days.to_numpy() + reroute.quick_wait(test, a), **direct),
     ]
     for plan in plans:
+        frozen = network.frozen_plan(case.places, plan["serve_by_state"])
         route = replay.routes(test, plan["serve_by_state"], case.capitals, case.freight, case.days, a)
+        loads = replay.lane_loads(test, route, a["in_stock_rate"], WEEKS, scale)
         number = {w: i for i, w in enumerate(plan["warehouses"])}
-        shares = [plan["order_share"][w] for w in plan["warehouses"]]
-        late = [stock.in_stock_when_late(case.products.units, g, a, slower) for g in shares]
+        sizes = network.warehouse_sizes(base, frozen)
+        late = [shelves.found(size, shelves.cheapest_levels(size), slower) for size in sizes]
         networks.append(simulate.Network(
             f"{plan['count']} 个仓", direct_days=test.total_days.to_numpy(), direct_prep=waiting, **direct,
             warehouse=np.array([number[w] for w in route["warehouse"]]),
             days=route["days"], km=route["km"],
-            cost=route["freight"] + route["linehaul"] + a["handling_per_order"],
-            prep=(test.pay_days + a["warehouse_dispatch_days"]).to_numpy(),
+            cost=route["freight"] + replay.linehaul(test, route, loads, a) + a["handling_per_order"],
+            prep=test.pay_days.to_numpy() + reroute.warehouse_wait(test, a),
             capacity=np.array([plan["capacity_week"][w] for w in plan["warehouses"]]),
-            in_stock=np.full(len(shares), a["in_stock_rate"]), in_stock_slow=np.array(late),
-            monthly_cost=sum(warehouse_costs(case, plan, case.products, 1.0)),
+            in_stock=np.full(len(sizes), a["in_stock_rate"]), in_stock_slow=np.array(late),
+            monthly_cost=network.building_month(base, frozen) + network.stock_month(base, frozen),
         ))
     return networks
 
@@ -77,9 +81,12 @@ def run_part(futures):
 
 def main():
     began = time.time()
-    half = FUTURES // 2
-    with ProcessPoolExecutor(max_workers=2) as pool:
-        parts = list(pool.map(run_part, [range(0, half), range(half, FUTURES)]))
+    halves = [range(0, FUTURES // 2), range(FUTURES // 2, FUTURES)]
+    if QUICK:
+        parts = [run_part(half) for half in halves]
+    else:
+        with ProcessPoolExecutor(max_workers=2) as pool:
+            parts = list(pool.map(run_part, halves))
     outcome = np.concatenate([p[0] for p in parts])
     closed = np.concatenate([p[1] for p in parts])
 
@@ -117,7 +124,7 @@ def main():
     })
     for stress in table:
         print(stress)
-        for name in ("今天", "今天 + 卖家 1 天内交货", "1 个仓", f"{count} 个仓", "4 个仓"):
+        for name in (TODAY, QUICK_SELLERS, "1 个仓", f"{count} 个仓"):
             r = table[stress][name]
             print("  ", name, "days", r["avg_days"]["average"], "in time", r["share_in_time"]["average"], "cost",
                   r["cost_per_order"]["average"], "over capacity", r.get("futures_over_capacity"))

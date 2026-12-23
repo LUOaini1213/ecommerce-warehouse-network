@@ -1,7 +1,9 @@
 """Slow-route rule: finds planted problems, stays quiet otherwise, never looks ahead."""
 import numpy as np
+import pandas as pd
 import pytest
 
+import step7_diagnose
 from ecomnet import diagnose
 
 PERIODS = 9
@@ -100,6 +102,37 @@ def test_planting_reports_the_truth(routes):
     assert set(truth) == {("A→3", 5), ("A→4", 6)}
     assert not np.array_equal(changed["A→3"][5][: 10], routes["A→3"][5][: 10])
     assert np.array_equal(changed["A→5"][5], routes["A→5"][5])
+
+
+def test_planted_problems_have_the_stated_size(routes):
+    """Every value lies between the two ends that the documents quote, and the small problems are smaller."""
+    seen = {}
+    for name, sizes in (("clear", diagnose.CLEAR), ("mild", diagnose.MILD)):
+        candidates = [(route, period) for route in routes for period in range(3, PERIODS)]
+        changed, truth = diagnose.plant(routes, candidates, np.random.default_rng(3), share=1.0, sizes=sizes)
+        gaps = {kind: [] for kind in (diagnose.SELLER, diagnose.TRANSPORT, diagnose.PEAK, diagnose.FARTHER)}
+        for (route, period), kind in truth.items():
+            before, after = routes[route][period], changed[route][period]
+            gaps[kind].append({diagnose.SELLER: after[0, diagnose.PREP] - before[0, diagnose.PREP],
+                               diagnose.TRANSPORT: after[0, diagnose.TRANSIT] / before[0, diagnose.TRANSIT],
+                               diagnose.PEAK: len(after) / len(before),
+                               diagnose.FARTHER: after[0, diagnose.KM] / before[0, diagnose.KM]}[kind])
+        for kind, (low, high) in ((diagnose.SELLER, sizes.seller_days), (diagnose.TRANSPORT, sizes.slower),
+                                  (diagnose.PEAK, sizes.peak), (diagnose.FARTHER, sizes.farther)):
+            assert low - 0.01 <= min(gaps[kind]) and max(gaps[kind]) <= high, (name, kind)
+        seen[name] = np.mean(gaps[diagnose.TRANSPORT])
+    assert seen["mild"] < seen["clear"]
+
+
+def test_weekly_windows_around_the_truck_stoppage(monkeypatch):
+    """The documents quote three windows: ten slow weeks from 12 February, five weeks from 23 April, two from 28 May."""
+    weeks = pd.date_range("2018-01-01", "2018-07-30", freq="W-MON")
+    table = pd.DataFrame({"period": range(len(weeks)), "flagged": [d in (pd.Timestamp("2018-02-05"), pd.Timestamp("2018-02-12"), pd.Timestamp("2018-04-16"), pd.Timestamp("2018-06-04"), pd.Timestamp("2018-06-11")) for d in weeks]})
+    monkeypatch.setattr(diagnose, "check_routes", lambda by_week: table)
+    out = step7_diagnose.weekly_check(None)
+    assert out["ten_slow_weeks_from_12_february"] == {"checked": 10, "flagged": 2}
+    assert out["five_weeks_before"] == {"checked": 5, "flagged": 0}
+    assert out["weeks_of_28_may_and_4_june"] == {"checked": 2, "flagged": 1}
 
 
 def test_score_by_hand():

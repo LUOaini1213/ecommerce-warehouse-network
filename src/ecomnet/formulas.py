@@ -59,13 +59,16 @@ def fit_freight(orders):
     return FreightFormula(*map(float, values))
 
 
-def fit_days(orders):
-    """Regression on the average number of days (Poisson form, so predictions stay positive)."""
+def fit_days(orders, weight=None):
+    """Regression on the average number of days (Poisson form, so predictions stay positive).
+
+    `weight` says how often every order counts; it is used to redraw the learning weeks.
+    """
     zones = sorted(orders.zone.unique())
     columns = [np.log(orders.km.to_numpy() + SHORT_KM), orders.same_state.to_numpy().astype(float)]
     columns += [(orders.zone == z).to_numpy().astype(float) for z in zones]
     model = PoissonRegressor(alpha=0.0, fit_intercept=False, solver="newton-cholesky", max_iter=200, tol=1e-9)
-    model.fit(np.column_stack(columns), orders.transit_days.to_numpy())
+    model.fit(np.column_stack(columns), orders.transit_days.to_numpy(), sample_weight=weight)
     power, same, *levels = model.coef_
     return DaysFormula(float(power), float(np.exp(same)), {z: float(np.exp(v)) for z, v in zip(zones, levels)})
 
@@ -116,12 +119,13 @@ def boosted_trees(learn, orders, column, seed=7):
 # ---------- errors ----------
 
 def errors(actual, guess):
-    """Average absolute error, the same as a share of the total, and the average signed error."""
+    """Average absolute error and average signed error, both also as a share of the real average."""
     gap = np.asarray(guess) - np.asarray(actual)
     return {
         "average_error": round(float(np.abs(gap).mean()), 3),
         "average_error_share": round(float(np.abs(gap).sum() / np.sum(actual)), 4),
         "bias": round(float(gap.mean()), 3),
+        "bias_share": round(float(gap.sum() / np.sum(actual)), 4),
     }
 
 

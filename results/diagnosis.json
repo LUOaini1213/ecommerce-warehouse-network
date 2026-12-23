@@ -3,6 +3,24 @@
  "route_months_checked": 393,
  "hidden_problem_test": {
   "rounds": 20,
+  "sizes": {
+   "seller_days": [
+    2,
+    5
+   ],
+   "slower": [
+    1.4,
+    2.0
+   ],
+   "farther": [
+    1.3,
+    2.0
+   ],
+   "peak": [
+    1.8,
+    2.6
+   ]
+  },
   "rule": {
    "planted": 1215,
    "found_share": 0.9663,
@@ -36,6 +54,62 @@
     "planted": 311,
     "found_share": 0.9453,
     "right_cause_share_of_found": 0.8707
+   }
+  }
+ },
+ "hidden_problem_test_smaller_problems": {
+  "rounds": 20,
+  "sizes": {
+   "seller_days": [
+    1,
+    2
+   ],
+   "slower": [
+    1.2,
+    1.4
+   ],
+   "farther": [
+    1.1,
+    1.3
+   ],
+   "peak": [
+    1.3,
+    1.8
+   ]
+  },
+  "rule": {
+   "planted": 1207,
+   "found_share": 0.5982,
+   "flags_that_were_right": 0.8969,
+   "false_flags_per_100_clean": 1.23
+  },
+  "naive_rule": {
+   "planted": 1207,
+   "found_share": 0.4051,
+   "flags_that_were_right": 0.7774,
+   "false_flags_per_100_clean": 2.07
+  },
+  "right_cause_share_of_found": 0.8255,
+  "by_cause": {
+   "卖家交货晚": {
+    "planted": 288,
+    "found_share": 0.6806,
+    "right_cause_share_of_found": 0.9949
+   },
+   "单量高峰": {
+    "planted": 293,
+    "found_share": 0.6655,
+    "right_cause_share_of_found": 0.7231
+   },
+   "发货距离变远": {
+    "planted": 298,
+    "found_share": 0.5168,
+    "right_cause_share_of_found": 0.7468
+   },
+   "运输途中变慢": {
+    "planted": 328,
+    "found_share": 0.5396,
+    "right_cause_share_of_found": 0.8192
    }
   }
  },
@@ -280,6 +354,10 @@
     "flagged": 0
    }
   ],
+  "ten_slow_weeks_from_12_february": {
+   "checked": 92,
+   "flagged": 30
+  },
   "five_weeks_before": {
    "checked": 50,
    "flagged": 0

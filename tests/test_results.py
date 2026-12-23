@@ -6,10 +6,16 @@ import subprocess
 import pytest
 
 import build_docs
+import consistency
+import run_all
 from conftest import ROOT
-from ecomnet.settings import read_json
 
 TEMPLATES = sorted((ROOT / "docs" / "templates").glob("*.md"))
+
+
+@pytest.fixture(scope="module")
+def run():
+    return consistency.Run(ROOT)
 
 
 @pytest.fixture(scope="module")
@@ -23,6 +29,23 @@ def tracked():
     return [ROOT / n for n in names]
 
 
+@pytest.mark.parametrize("check", consistency.CHECKS, ids=lambda c: c.__name__)
+def test_committed_results(run, check):
+    check(run)
+
+
+def test_replay_and_simulation_agree(run):
+    consistency.replay_and_simulation_agree(run, days=0.05, reais=0.2)
+
+
+def test_data_quality_log_covers_all_orders(run):
+    log = run.data_quality
+    assert sum(r["orders"] for r in log["reasons"]) == log["all_orders"]
+    assert log["learning_orders"] + log["test_orders"] < log["usable_orders"]
+
+
+# ---------- documents ----------
+
 def test_documents_match_the_results():
     """Nobody edited a number by hand and nobody forgot to rebuild the documents."""
     for path, text in build_docs.render_all().items():
@@ -30,7 +53,7 @@ def test_documents_match_the_results():
 
 
 # numbers that may stand in a template: definitions, licences and facts with a source next to them
-ALLOWED = {"3.11", "4.0", "0.1", "2.0", "95%", "18.22", "0.90", "0.93", "40%", "8%", "10%", "90%"}
+ALLOWED = {"3.11", "4.0", "90%", "95%", "18.22", "1.28", "1.05", "40%", "8%", "10%"}
 
 
 @pytest.mark.parametrize("template", TEMPLATES, ids=lambda p: p.name)
@@ -41,61 +64,58 @@ def test_result_numbers_are_never_typed_by_hand(template):
     assert typed <= ALLOWED
 
 
-def test_every_fact_has_a_source():
+def test_every_fact_has_a_source_and_is_used():
     facts = build_docs.collect()
     assert set(facts.values) == set(facts.sources) and all(facts.sources.values())
+    used = {name for t in TEMPLATES for name in re.findall(r"\{\{(\w+)\}\}", t.read_text(encoding="utf-8"))}
+    assert set(facts.values) == used
 
 
-def test_plan_is_the_same_everywhere():
-    plan = read_json("plan.json")
-    network = read_json("network.json")
-    count = plan["recommended"]["count"]
-    same = next(p for p in network["plans"] if p["count"] == count)
-    assert plan["recommended"]["warehouses"] == same["warehouses"] == read_json("replay.json")["by_count"][str(count)]["warehouses"]
-    assert plan["recommended"]["serve_by_state"] == same["serve_by_state"] == plan["by_count"][str(count)]
-    assert same["meets_target"] and same["share_in_time"] >= network["target_share_in_time"]
-    cheaper = [p for p in network["plans"] if p["meets_target"] and p["cost_per_order"] < same["cost_per_order"]]
-    assert not cheaper
+def test_sensitivity_table_starts_with_its_own_base(run):
+    """Costs in this table must be read against its first row, which is the plan on the learning orders."""
+    rows = build_docs.collect().values["sensitivity_table"].split("\n")
+    assert "基准值" in rows[2] and f"{run.plan['recommended']['cost_per_order']:.1f}" in rows[2]
+    assert len(rows) == 2 + len(run.network["one_at_a_time"])
 
 
-def test_costs_add_up():
-    replay = read_json("replay.json")
-    for part in [*replay["by_count"].values(), *replay["networks"].values(), *read_json("network.json")["plans"]]:
-        assert sum(part["cost_parts"].values()) == pytest.approx(part["cost_per_order"], abs=0.005)
+def test_demand_table_shows_the_number_of_start_weeks(run):
+    rows = build_docs.collect().values["demand_table"].split("\n")[2:]
+    for row, known, later in zip(rows, run.demand["result_known_on_decision_day"], run.demand["result_known_only_later"]):
+        cells = [c.strip() for c in row.strip("|").split("|")]
+        assert (cells[0], cells[2], cells[4]) == (known["method"], str(known["starts"]), str(later["starts"]))
 
 
-def test_solver_checks_passed():
-    network = read_json("network.json")
-    assert network["small_case_check"]["same_answer"] == network["small_case_check"]["cases"]
-    assert max(r["gap"] for r in network["full_case_check"]) < 1e-6
-    assert network["rules_against_integer_programme"]["greedy"]["average_gap"] >= 0
+WORDS_TO_AVOID = ["落位", "对齐", "赋能", "抓手", "闭环", "从0到1", "从 0 到 1",       # slang
+                  "干线（卖家到仓）", "风险合并"]                                    # not what planners call these things
 
 
-def test_replay_and_simulation_agree_in_normal_weeks():
-    replay, stress = read_json("replay.json"), read_json("stress.json")["results"]["平常"]
-    assert stress["今天"]["avg_days"]["average"] == pytest.approx(replay["networks"]["今天（真实）"]["avg_days"], abs=0.05)
-    for count, row in replay["by_count"].items():
-        assert stress[f"{count} 个仓"]["avg_days"]["average"] == pytest.approx(row["avg_days"], abs=0.05)
-        assert stress[f"{count} 个仓"]["cost_per_order"]["average"] == pytest.approx(row["cost_per_order"], abs=0.2)
+def test_plain_words(tracked):
+    for path in tracked:
+        if path.suffix in {".md", ".html"} or path.name in {"app.js", "assumptions.json"}:
+            text = path.read_text(encoding="utf-8")
+            assert not [w for w in WORDS_TO_AVOID if w in text], path.name
 
 
-def test_data_quality_log_covers_all_orders():
-    log = read_json("data_quality.json")
-    assert sum(r["orders"] for r in log["reasons"]) == log["all_orders"]
-    assert log["learning_orders"] + log["test_orders"] < log["usable_orders"]
+# ---------- the runner ----------
+
+def test_the_runner_shows_why_a_step_failed(tmp_path, monkeypatch):
+    """On a Chinese-language Windows the error text must arrive readable, not crash the runner."""
+    monkeypatch.delenv("PYTHONUTF8", raising=False)
+    monkeypatch.delenv("PYTHONIOENCODING", raising=False)
+    step = tmp_path / "step.py"
+    step.write_text("print('运费 − 同州')\nraise SystemExit('缺少数据文件')\n", encoding="utf-8")
+    code, printed = run_all.run_step(step)
+    assert code == 1 and "运费 − 同州" in printed and "缺少数据文件" in printed
 
 
-def test_web_page_shows_the_results():
-    text = (ROOT / "web" / "data.js").read_text(encoding="utf-8")
-    page = json.loads(text[text.index("{"):text.rindex(";")])
-    replay, stress = read_json("replay.json"), read_json("stress.json")
-    for choice in page["choices"][1:]:
-        row = replay["by_count"][str(choice["count"])]
-        assert (choice["avg_days"], choice["share_in_time"], choice["cost_per_order"]) == (row["avg_days"], row["share_in_time"], row["cost_per_order"])
-        assert sum(page["costs"]["1|6000"][choice["count"] - 1]) == pytest.approx(row["cost_per_order"], abs=0.01)
-        assert page["stress"]["需求涨三成"][choice["count"]]["avg_days"] == stress["results"]["需求涨三成"][f"{choice['count']} 个仓"]["avg_days"]
-    assert page["choices"][0]["avg_days"] == replay["networks"]["今天（真实）"]["avg_days"]
+def test_the_runner_survives_unreadable_output(tmp_path):
+    step = tmp_path / "step.py"
+    step.write_text("import sys\nsys.stdout.buffer.write(b'\\xd7\\xff ok')\n", encoding="utf-8")
+    code, printed = run_all.run_step(step)
+    assert code == 0 and "ok" in printed
 
+
+# ---------- web page and repository ----------
 
 def test_web_page_needs_no_network():
     for name in ("index.html", "style.css", "app.js"):
@@ -103,6 +123,14 @@ def test_web_page_needs_no_network():
         links = [u for u in re.findall(r"https?://[^\s\"')]+", text) if "www.w3.org" not in u]
         assert links == [], name
         assert "fetch(" not in text and "@import" not in text
+
+
+def test_every_warehouse_of_a_choice_has_its_own_colour(run):
+    script = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
+    colours = dict(re.findall(r"(\w\w): (\d)", re.search(r"const COLOR = \{(.*?)\}", script).group(1)))
+    for choice in run.page["choices"]:
+        used = [colours[w] for w in choice["warehouses"]]
+        assert len(set(used)) == len(used), choice["warehouses"]
 
 
 def test_no_raw_rows_and_nothing_private(tracked):

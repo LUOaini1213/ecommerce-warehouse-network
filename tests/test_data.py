@@ -13,6 +13,25 @@ def test_every_broken_row_gets_its_reason(con):
     assert log == make_fixture.BROKEN
 
 
+def test_buyers_and_sellers_with_a_wrong_state_are_both_dropped(con):
+    """The registered state must be the state of the post code, for the buyer and for the seller."""
+    wrong = con.execute("""
+        SELECT count(*) FILTER (WHERE zc.state <> c.state), count(*) FILTER (WHERE zs.state <> s.state)
+        FROM orders_all o JOIN raw_orders r USING (order_id) JOIN raw_customers c USING (customer_id)
+        JOIN zip_points zc ON zc.zip = c.zip JOIN order_items_sum i USING (order_id)
+        JOIN raw_sellers s USING (seller_id) JOIN zip_points zs ON zs.zip = s.zip
+        WHERE o.drop_reason = '登记的州和邮编所在的州不一致'""").fetchone()
+    assert wrong == (3, 4)
+
+
+def test_weekday_table_by_hand(con, orders):
+    table = data.query(con, "16_by_weekday.sql").set_index("weekday")
+    assert table.index.tolist() == [1, 2, 3, 4, 5, 6, 7]
+    handed = orders.handed_at.dt.day_of_week.value_counts(normalize=True).sort_index()
+    paid = (orders.bought_at + pd.to_timedelta(orders.pay_days, unit="D")).dt.day_of_week.value_counts(normalize=True).sort_index()
+    assert np.allclose(table.handed_share, handed) and np.allclose(table.paid_share, paid)
+
+
 def test_quality_log_adds_up_to_all_orders(con):
     log = data.query(con, "04_quality.sql")
     total = con.execute("SELECT count(*) FROM raw_orders").fetchone()[0]

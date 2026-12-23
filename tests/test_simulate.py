@@ -109,6 +109,16 @@ def test_slow_transport_hits_the_long_way_and_the_shelves():
     assert slow[:, 1, 0].mean() > normal[:, 1, 0].mean()
 
 
+def test_parcels_from_the_warehouse_are_slowed_down_too():
+    """The warehouse is 500 km away from its customers, where transport takes twice as long."""
+    nets = networks()
+    nets[1].km = np.full(POOL, 500.0)
+    nets[1].in_stock_slow = np.array([1.0, 1.0])
+    slow = run(simulate.Stress("s", slow=True, last_week=8), nets)
+    house = nets[1].days
+    assert slow[:, 1, 0].mean() == pytest.approx((1 + 2 * (house - 1)).mean(), abs=0.1)
+
+
 def test_interval():
     out = simulate.interval(np.arange(1001.0))
     assert out == {"average": 500.0, "low": 25.0, "high": 975.0}

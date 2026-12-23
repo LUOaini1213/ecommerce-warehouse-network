@@ -39,6 +39,7 @@
    "average_error": 11.316,
    "average_error_share": 0.47,
    "bias": -7.687,
+   "bias_share": -0.3193,
    "same_level_average_error": 12.609,
    "same_level_route_error": 6.418,
    "routes": 74
@@ -48,6 +49,7 @@
    "average_error": 9.917,
    "average_error_share": 0.4119,
    "bias": -7.679,
+   "bias_share": -0.3189,
    "same_level_average_error": 10.793,
    "same_level_route_error": 2.639,
    "routes": 74
@@ -57,6 +59,7 @@
    "average_error": 10.073,
    "average_error_share": 0.4184,
    "bias": -2.785,
+   "bias_share": -0.1157,
    "same_level_average_error": 11.175,
    "same_level_route_error": 3.73,
    "routes": 74
@@ -66,6 +69,7 @@
    "average_error": 6.416,
    "average_error_share": 0.2665,
    "bias": -3.538,
+   "bias_share": -0.1469,
    "same_level_average_error": 6.312,
    "same_level_route_error": 2.17,
    "routes": 74
@@ -75,6 +79,7 @@
    "average_error": 6.113,
    "average_error_share": 0.2539,
    "bias": -4.513,
+   "bias_share": -0.1874,
    "same_level_average_error": 5.753,
    "same_level_route_error": 1.931,
    "routes": 74
@@ -84,7 +89,8 @@
   "level": 1.1015,
   "average_error": 6.133,
   "average_error_share": 0.2547,
-  "bias": -1.452
+  "bias": -1.452,
+  "bias_share": -0.0603
  },
  "freight_volume_check": {
   "weight_only": 6.416,
@@ -96,6 +102,7 @@
    "average_error": 4.486,
    "average_error_share": 0.6203,
    "bias": 0.693,
+   "bias_share": 0.0959,
    "same_level_average_error": 4.235,
    "same_level_route_error": 2.822,
    "routes": 74
@@ -105,6 +112,7 @@
    "average_error": 3.572,
    "average_error_share": 0.4939,
    "bias": 0.601,
+   "bias_share": 0.0831,
    "same_level_average_error": 3.367,
    "same_level_route_error": 0.58,
    "routes": 74
@@ -114,6 +122,7 @@
    "average_error": 4.596,
    "average_error_share": 0.6354,
    "bias": 2.442,
+   "bias_share": 0.3376,
    "same_level_average_error": 3.463,
    "same_level_route_error": 1.505,
    "routes": 74
@@ -123,6 +132,7 @@
    "average_error": 4.249,
    "average_error_share": 0.5875,
    "bias": 2.199,
+   "bias_share": 0.304,
    "same_level_average_error": 3.251,
    "same_level_route_error": 0.581,
    "routes": 74
@@ -132,6 +142,7 @@
    "average_error": 3.312,
    "average_error_share": 0.458,
    "bias": 0.524,
+   "bias_share": 0.0724,
    "same_level_average_error": 3.127,
    "same_level_route_error": 0.525,
    "routes": 74
@@ -366,6 +377,15 @@
     "formula_avg_freight": 14.982
    }
   },
+  "learning_with_distance_only_power": {
+   "local_orders": 1434,
+   "real_avg_days": 4.654,
+   "formula_avg_days": 4.043,
+   "real_within_5": 0.67,
+   "formula_within_5": 0.74,
+   "real_within_7": 0.827,
+   "formula_within_7": 0.872
+  },
   "held_out_with_distance_only_power": {
    "local_orders": 972,
    "real_avg_days": 3.676,
@@ -388,6 +408,20 @@
     "parcels": 637,
     "real_ratio": 0.972,
     "formula_ratio": 1.017
+   }
+  },
+  "minas_gerais_as_origin": {
+   "learning": {
+    "states": 20,
+    "parcels": 2214,
+    "real_ratio": 0.961,
+    "formula_ratio": 0.999
+   },
+   "held_out": {
+    "states": 15,
+    "parcels": 852,
+    "real_ratio": 0.98,
+    "formula_ratio": 0.995
    }
   },
   "northeast": {

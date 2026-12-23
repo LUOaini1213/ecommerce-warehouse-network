@@ -1,8 +1,8 @@
 {
- "tests": 149,
- "control_seconds": 7.1,
- "planted": 44,
- "caught": 44,
+ "tests": 206,
+ "control_seconds": 21.6,
+ "planted": 72,
+ "caught": 71,
  "bugs": [
   {
    "file": "sql/02_places.sql",
@@ -13,6 +13,12 @@
   {
    "file": "sql/03_orders.sql",
    "bug": "多个卖家的订单混了进来",
+   "caught": true,
+   "first_failing_test": "tests/test_data.py::test_every_broken_row_gets_its_reason"
+  },
+  {
+   "file": "sql/03_orders.sql",
+   "bug": "买家登记的州和邮编不一致的订单混了进来",
    "caught": true,
    "first_failing_test": "tests/test_data.py::test_every_broken_row_gets_its_reason"
   },
@@ -39,6 +45,12 @@
    "bug": "畅销品清单用了未来的销量",
    "caught": true,
    "first_failing_test": "tests/test_data.py::test_popular_products_use_only_past_sales[1]"
+  },
+  {
+   "file": "sql/16_by_weekday.sql",
+   "bug": "周日被当成别的日子",
+   "caught": true,
+   "first_failing_test": "tests/test_data.py::test_weekday_table_by_hand"
   },
   {
    "file": "src/ecomnet/data.py",
@@ -71,6 +83,18 @@
    "first_failing_test": "tests/test_formulas.py::test_route_average_error_ignores_small_routes_and_luck"
   },
   {
+   "file": "src/ecomnet/formulas.py",
+   "bug": "几个包裹的地方也拿来比较",
+   "caught": true,
+   "first_failing_test": "tests/test_formulas.py::test_origin_check_by_hand"
+  },
+  {
+   "file": "src/ecomnet/formulas.py",
+   "bug": "重新抽样的权重没有用上",
+   "caught": true,
+   "first_failing_test": "tests/test_formulas.py::test_weights_count_orders_several_times"
+  },
+  {
    "file": "src/ecomnet/reroute.py",
    "bug": "丢掉了每单自己的运气",
    "caught": true,
@@ -80,29 +104,83 @@
    "file": "src/ecomnet/reroute.py",
    "bug": "忘了仓库出库时间",
    "caught": true,
-   "first_failing_test": "tests/test_network.py::test_build_problem_averages_per_state"
+   "first_failing_test": "tests/test_network.py::test_seven_days_means_seven_days"
   },
   {
    "file": "src/ecomnet/reroute.py",
-   "bug": "干线距离算成了到客户的距离",
+   "bug": "周末也当作有人来取货",
+   "caught": true,
+   "first_failing_test": "tests/test_network.py::test_the_weekend_makes_the_warehouse_slower"
+  },
+  {
+   "file": "src/ecomnet/reroute.py",
+   "bug": "本来更快的卖家反而变慢",
+   "caught": true,
+   "first_failing_test": "tests/test_replay.py::test_quick_sellers_hand_over_by_the_next_working_day"
+  },
+  {
+   "file": "src/ecomnet/reroute.py",
+   "bug": "入仓距离算成了到客户的距离",
    "caught": true,
    "first_failing_test": "tests/test_replay.py::test_same_origin_changes_nothing"
   },
   {
-   "file": "src/ecomnet/stock.py",
-   "bug": "仓多了备用库存却不增加",
+   "file": "src/ecomnet/reroute.py",
+   "bug": "拼车没有按最少的吨数付钱",
    "caught": true,
-   "first_failing_test": "tests/test_network.py::test_stock_grows_with_the_square_root_of_the_number_of_warehouses"
+   "first_failing_test": "tests/test_network.py::test_a_fuller_truck_is_cheaper_per_tonne"
+  },
+  {
+   "file": "src/ecomnet/reroute.py",
+   "bug": "一辆车可以装无限多的货",
+   "caught": true,
+   "first_failing_test": "tests/test_network.py::test_a_fuller_truck_is_cheaper_per_tonne"
   },
   {
    "file": "src/ecomnet/stock.py",
-   "bug": "补货时间没有开平方",
+   "bug": "备货时不看价格",
    "caught": true,
-   "first_failing_test": "tests/test_network.py::test_safety_stock_by_hand"
+   "first_failing_test": "tests/test_stock.py::test_no_other_stock_with_the_same_in_stock_rate_is_cheaper[0]"
+  },
+  {
+   "file": "src/ecomnet/stock.py",
+   "bug": "货架空了也算有货",
+   "caught": true,
+   "first_failing_test": "tests/test_stock.py::test_one_product_needs_four_whole_units"
+  },
+  {
+   "file": "src/ecomnet/stock.py",
+   "bug": "补货变慢却不影响现货率",
+   "caught": true,
+   "first_failing_test": "tests/test_stock.py::test_late_new_stock_lowers_the_in_stock_rate"
+  },
+  {
+   "file": "src/ecomnet/stock.py",
+   "bug": "单量很大时最畅销的商品没有备货",
+   "caught": true,
+   "first_failing_test": "tests/test_stock.py::test_fast_products_follow_the_square_root_rule"
+  },
+  {
+   "file": "src/ecomnet/stock.py",
+   "bug": "严格的备法少备一件",
+   "caught": true,
+   "first_failing_test": "tests/test_stock.py::test_one_product_needs_four_whole_units"
+  },
+  {
+   "file": "src/ecomnet/network.py",
+   "bug": "规划时 8 天也算 7 天内送到",
+   "caught": true,
+   "first_failing_test": "tests/test_network.py::test_seven_days_means_seven_days"
   },
   {
    "file": "src/ecomnet/network.py",
    "bug": "缺货的订单也按仓库发货算",
+   "caught": true,
+   "first_failing_test": "tests/test_network.py::test_build_problem_averages_per_state"
+  },
+  {
+   "file": "src/ecomnet/network.py",
+   "bug": "规划时忘了仓内处理费",
    "caught": true,
    "first_failing_test": "tests/test_network.py::test_build_problem_averages_per_state"
   },
@@ -120,21 +198,75 @@
   },
   {
    "file": "src/ecomnet/network.py",
-   "bug": "时效目标被放松一成",
+   "bug": "求解器把时效目标放松一成",
    "caught": true,
    "first_failing_test": "tests/test_network.py::test_solver_equals_brute_force[5]"
   },
   {
    "file": "src/ecomnet/network.py",
-   "bug": "选仓数时忘了备用库存",
+   "bug": "租场地时忘了留余量",
+   "caught": true,
+   "first_failing_test": "tests/test_network.py::test_solver_equals_brute_force[3]"
+  },
+  {
+   "file": "src/ecomnet/network.py",
+   "bug": "比较仓数时忘了备货和货车装载",
    "caught": true,
    "first_failing_test": "tests/test_network.py::test_best_plan_includes_the_stock_cost"
+  },
+  {
+   "file": "src/ecomnet/network.py",
+   "bug": "总费用没有按实际装载算货车",
+   "caught": true,
+   "first_failing_test": "tests/test_network.py::test_the_full_cost_uses_the_real_truck_loads"
+  },
+  {
+   "file": "src/ecomnet/network.py",
+   "bug": "单量变大，备货却不变",
+   "caught": true,
+   "first_failing_test": "tests/test_network.py::test_sizes_of_the_warehouses_follow_the_volume"
+  },
+  {
+   "file": "src/ecomnet/network.py",
+   "bug": "最低可能费用忘了场地租金",
+   "caught": true,
+   "first_failing_test": "tests/test_network.py::test_the_cost_never_falls_below_the_lowest_possible"
+  },
+  {
+   "file": "src/ecomnet/network.py",
+   "bug": "盈亏平衡点只取到表格的下一格",
+   "caught": true,
+   "first_failing_test": "tests/test_network.py::test_first_volume_finds_the_crossing_and_not_the_next_step"
+  },
+  {
+   "file": "src/ecomnet/network.py",
+   "bug": "同样快的方案里没有挑最便宜的",
+   "caught": true,
+   "first_failing_test": "tests/test_network.py::test_a_plan_with_too_few_warehouses_is_the_fastest_and_then_the_cheapest"
   },
   {
    "file": "src/ecomnet/network.py",
    "bug": "提速时先挑最贵的州",
    "caught": true,
    "first_failing_test": "tests/test_network.py::test_assign_states_takes_the_cheapest_then_buys_speed"
+  },
+  {
+   "file": "src/ecomnet/network.py",
+   "bug": "贪心法随便加了一个仓",
+   "caught": true,
+   "first_failing_test": "tests/test_network.py::test_greedy_takes_the_best_city_each_time"
+  },
+  {
+   "file": "src/ecomnet/network.py",
+   "bug": "局部搜索不会换城市",
+   "caught": true,
+   "first_failing_test": "tests/test_network.py::test_local_search_adds_closes_and_swaps"
+  },
+  {
+   "file": "src/ecomnet/network.py",
+   "bug": "局部搜索不会给一个州换仓",
+   "caught": true,
+   "first_failing_test": "tests/test_network.py::test_local_search_moves_single_states"
   },
   {
    "file": "src/ecomnet/demand.py",
@@ -156,9 +288,21 @@
   },
   {
    "file": "src/ecomnet/replay.py",
-   "bug": "直发的订单也付干线费",
+   "bug": "直发的订单也付入仓运输费",
    "caught": true,
    "first_failing_test": "tests/test_replay.py::test_blend_weighs_both_routes"
+  },
+  {
+   "file": "src/ecomnet/replay.py",
+   "bug": "重放时入仓运输用成了到客户的距离",
+   "caught": true,
+   "first_failing_test": "tests/test_replay.py::test_trucks_of_the_replay_by_hand"
+  },
+  {
+   "file": "src/ecomnet/replay.py",
+   "bug": "货车没有算上不能重放的订单",
+   "caught": true,
+   "first_failing_test": "tests/test_replay.py::test_trucks_of_the_replay_by_hand"
   },
   {
    "file": "src/ecomnet/replay.py",
@@ -179,6 +323,18 @@
    "first_failing_test": "tests/test_replay.py::test_interval_redraws_whole_weeks"
   },
   {
+   "file": "src/ecomnet/replay.py",
+   "bug": "整月的场地费算到每一单头上",
+   "caught": true,
+   "first_failing_test": "tests/test_replay.py::test_summary_parts_add_up"
+  },
+  {
+   "file": "src/ecomnet/replay.py",
+   "bug": "算分位数时忘了权重",
+   "caught": true,
+   "first_failing_test": "tests/test_replay.py::test_weighted_quantile"
+  },
+  {
    "file": "src/ecomnet/simulate.py",
    "bug": "仓停四周变成一直停",
    "caught": true,
@@ -186,15 +342,27 @@
   },
   {
    "file": "src/ecomnet/simulate.py",
-   "bug": "补货变慢却不缺货",
+   "bug": "模拟里补货变慢却不缺货",
    "caught": true,
    "first_failing_test": "tests/test_simulate.py::test_slow_transport_hits_the_long_way_and_the_shelves"
+  },
+  {
+   "file": "src/ecomnet/simulate.py",
+   "bug": "从仓库发出的包裹没有变慢",
+   "caught": true,
+   "first_failing_test": "tests/test_simulate.py::test_parcels_from_the_warehouse_are_slowed_down_too"
   },
   {
    "file": "src/ecomnet/simulate.py",
    "bug": "处理能力被放大一倍",
    "caught": true,
    "first_failing_test": "tests/test_simulate.py::test_a_warehouse_without_capacity_is_like_today"
+  },
+  {
+   "file": "src/ecomnet/simulate.py",
+   "bug": "模拟的平均单量高于预测",
+   "caught": true,
+   "first_failing_test": "tests/test_simulate.py::test_swings_are_blocks_of_real_weeks"
   },
   {
    "file": "src/ecomnet/diagnose.py",
@@ -221,52 +389,52 @@
    "first_failing_test": "tests/test_diagnose.py::test_planted_problem_is_found_with_its_cause[what0-\\u5356\\u5bb6\\u4ea4\\u8d27\\u665a]"
   },
   {
-   "file": "src/ecomnet/network.py",
-   "bug": "租场地时忘了留余量",
+   "file": "src/ecomnet/diagnose.py",
+   "bug": "说是小问题，埋进去的却是大问题",
    "caught": true,
-   "first_failing_test": "tests/test_network.py::test_solver_equals_brute_force[3]"
+   "first_failing_test": "tests/test_diagnose.py::test_planted_problems_have_the_stated_size"
   },
   {
-   "file": "src/ecomnet/network.py",
-   "bug": "贪心法随便加了一个仓",
+   "file": "scripts/step4_network.py",
+   "bug": "规划脚本把目标放松一成",
    "caught": true,
-   "first_failing_test": "tests/test_network.py::test_greedy_takes_the_best_city_each_time"
+   "first_failing_test": "tests/test_whole_run.py::test_invented_run[plan_meets_the_target_and_nothing_cheaper_does]"
   },
   {
-   "file": "src/ecomnet/network.py",
-   "bug": "局部搜索不会换城市",
+   "file": "scripts/step4_network.py",
+   "bug": "换仓后不达标的州也说可以换",
    "caught": true,
-   "first_failing_test": "tests/test_network.py::test_local_search_adds_closes_and_swaps"
+   "first_failing_test": "tests/test_whole_run.py::test_invented_run[moved_states_keep_the_target]"
   },
   {
-   "file": "src/ecomnet/stock.py",
-   "bug": "补货变慢却不影响现货率",
+   "file": "scripts/step5_replay.py",
+   "bug": "重放脚本忘了缺货的订单",
    "caught": true,
-   "first_failing_test": "tests/test_network.py::test_late_new_stock_lowers_the_in_stock_rate"
+   "first_failing_test": "tests/test_whole_run.py::test_invented_run[empty_shelves_send_orders_direct]"
   },
   {
-   "file": "src/ecomnet/replay.py",
-   "bug": "整月的场地费算到每一单头上",
+   "file": "scripts/step5_replay.py",
+   "bug": "事后检查没有用决策日的目标",
    "caught": true,
-   "first_failing_test": "tests/test_replay.py::test_summary_parts_add_up"
+   "first_failing_test": "tests/test_whole_run.py::test_later_months_are_judged_by_the_same_rule"
   },
   {
-   "file": "src/ecomnet/replay.py",
-   "bug": "算分位数时忘了权重",
-   "caught": true,
-   "first_failing_test": "tests/test_replay.py::test_weighted_quantile"
+   "file": "scripts/step8_web.py",
+   "bug": "网页的费用曲线没有把场地费摊到更多订单",
+   "caught": false,
+   "first_failing_test": null
   },
   {
-   "file": "src/ecomnet/simulate.py",
-   "bug": "模拟的平均单量高于预测",
+   "file": "scripts/step8_web.py",
+   "bug": "网页的费用曲线里货车一直装不满",
    "caught": true,
-   "first_failing_test": "tests/test_simulate.py::test_swings_are_blocks_of_real_weeks"
+   "first_failing_test": "tests/test_whole_run.py::test_invented_run[break_even_volumes_are_exact]"
   },
   {
-   "file": "src/ecomnet/formulas.py",
-   "bug": "几个包裹的地方也拿来比较",
+   "file": "scripts/run_all.py",
+   "bug": "中文 Windows 上看不到出错原因",
    "caught": true,
-   "first_failing_test": "tests/test_formulas.py::test_origin_check_by_hand"
+   "first_failing_test": "tests/test_results.py::test_the_runner_shows_why_a_step_failed"
   }
  ]
 }

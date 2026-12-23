@@ -2,7 +2,7 @@
 /* The page only shows numbers computed in Python (web/data.js). No library, no network request. */
 const D = window.DATA;
 const state = { count: D.recommended, volume: 1, fee: 6000 };
-const COLOR = { SP: 1, RJ: 2, MG: 3, BA: 4, PR: 5, RS: 6, DF: 7, GO: 7, PI: 8 };   // a city keeps its colour
+const COLOR = { SP: 1, RJ: 2, MG: 3, BA: 4, PR: 5, RS: 6, DF: 7, GO: 7, PI: 8, SC: 8 };   // a city keeps its colour
 const color = (code) => `var(--s${COLOR[code] || 8})`;
 const place = Object.fromEntries(D.states.map((s) => [s.code, s]));
 const $ = (id) => document.getElementById(id);
@@ -83,8 +83,10 @@ function drawChoice() {
   $("count").setAttribute("aria-valuetext", choiceName(c));
   [...$("ticks").children].forEach((t, i) => t.classList.toggle("on", i === state.count));
   let text = choiceName(c) + "。";
-  if (state.count === D.recommended) text += `这是让 ${D.service_days} 天送达率比今天翻倍的最省方案（按决策日以前的订单算）。`;
-  else if (state.count === 1) text += `最省钱的开仓方案，但达不到"${D.service_days} 天送达率翻倍"的目标。`;
+  const goal = `"${D.service_days} 天送达率翻倍"的目标`;
+  if (state.count === D.recommended) text += `按决策日以前的订单算，这是达到${goal}的最省方案。`;
+  else if (state.count === 1) text += `最省钱的开仓方案，但达不到${goal}。`;
+  else if (state.count && !c.meets_target) text += `这么多仓里最快的选法，仍达不到${goal}。`;
   $("choice-text").textContent = text;
 
   $("map-title").textContent = state.count ? "每个仓服务的范围" : "今天的货从哪里发出";
@@ -104,6 +106,10 @@ function drawChoice() {
   $("popular").textContent = same ? "三个数字都来自检验期的真实订单。"
     : `上面是全部商品都提前入仓的最好情况。如果只有畅销品入仓（约占 ${percent(D.popular_share)} 的订单）：平均 ${one(c.popular_only.avg_days)} 天，`
       + `${D.service_days} 天内 ${percent(c.popular_only.share_in_time)}，每单 ${one(c.popular_only.cost_per_order)} 雷亚尔。`;
+
+  const quick = D.quick_sellers;
+  $("step-one").textContent = `不开仓，只要求卖家在付款后的下一个工作日交货：平均 ${one(quick.avg_days)} 天，${D.service_days} 天内 ${percent(quick.share_in_time)}，运费不变。`
+    + (state.count ? `和这个做法相比，${state.count} 个仓${Number(less(quick.avg_days, c.avg_days)) > 0 ? `快 ${less(quick.avg_days, c.avg_days)} 天` : "没有更快"}，每单贵 ${less(c.cost_per_order, quick.cost_per_order)}。` : "");
 
   const names = (list) => list.map((s) => place[s].name).join("、");
   $("serve-title").textContent = same ? "今天的货从哪里发出" : "每个仓服务哪些州";
@@ -155,8 +161,9 @@ function drawMap(c) {
     }
     for (const w of c.warehouses) {                                 // labels last, so nothing covers them
       const p = place[w];
-      const side = w === "SP" || w === "PR" || w === "GO" || w === "PI" ? -1 : 1;
-      root.append(label(MAP.x(p.lng) + side * 11 * unit, MAP.y(p.lat) + (w === "SP" ? 14 : 4) * unit, p.city, side < 0 ? "end" : "start", true));
+      const side = w === "PR" || w === "GO" || w === "DF" || w === "PI" ? -1 : 1;
+      const drop = w === "SP" ? 17 : 4;                             // Sao Paulo: below its dot, over the sea
+      root.append(label(MAP.x(p.lng) + side * (w === "SP" ? 6 : 11) * unit, MAP.y(p.lat) + drop * unit, p.city, side < 0 ? "end" : "start", true));
     }
   } else {
     const top = [...D.states].filter((s) => s.origin_share > 0.001).sort((a, b) => b.origin_share - a.origin_share);
@@ -199,23 +206,24 @@ function barPath(x, y, w, h) {                                       // rounded 
 function drawStress() {
   const c = D.choices[state.count], cases = Object.entries(D.stress);
   const width = Math.max(300, $("stress").clientWidth), narrow = width < 560;
-  const left = narrow ? 0 : 236, bar = 16, gap = 2, group = narrow ? 74 : 58, height = cases.length * group + 6;
+  const left = narrow ? 0 : 236, bar = 16, gap = 2, group = (state.count ? 3 : 2) * (bar + gap) + (narrow ? 38 : 22), height = cases.length * group + 6;
   const most = Math.max(...cases.flatMap(([, rows]) => rows.map((r) => r.avg_days.average)));
   const scale = (v) => (v / most) * (width - left - 56);
   const root = svg("svg", { viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": "四种情形下的平均送达天数，数字见表格" });
-  const series = [{ index: 0, name: "今天", fill: "var(--rest)" }];
-  if (state.count) series.push({ index: state.count, name: `${state.count} 个仓`, fill: "var(--s1)" });
+  const series = [{ row: (name, rows) => rows[0], name: "今天", fill: "var(--rest)" },
+    { row: (name) => D.stress_quick_sellers[name], name: "不开仓，卖家下一个工作日交货", fill: "var(--quick)" }];
+  if (state.count) series.push({ row: (name, rows) => rows[state.count], name: `${state.count} 个仓`, fill: "var(--s1)" });
   cases.forEach(([name, rows], i) => {
     const top = i * group + (narrow ? 22 : 8);
     root.append(svg("text", narrow ? { x: 6, y: top - 7, "font-size": 13, text: name }
-      : { x: left - 12, y: top + bar + 4, "font-size": 14, "text-anchor": "end", text: name }));
+      : { x: left - 12, y: top + (series.length * (bar + gap)) / 2 + 4, "font-size": 14, "text-anchor": "end", text: name }));
     series.forEach((s, k) => {
-      const value = rows[s.index].avg_days, y = top + k * (bar + gap), w = scale(value.average);
+      const row = s.row(name, rows), value = row.avg_days, y = top + k * (bar + gap), w = scale(value.average);
       const info = (e) => showTip(e, name, [
         { name: s.name, value: `${one(value.average)} 天`, color: s.fill },
         { name: "95% 的模拟落在", value: `${one(value.low)}–${one(value.high)} 天` },
-        { name: `${D.service_days} 天内送达`, value: percent(rows[s.index].share_in_time.average) },
-        { name: "每单费用", value: `${one(rows[s.index].cost_per_order.average)} 雷亚尔` }]);
+        { name: `${D.service_days} 天内送达`, value: percent(row.share_in_time.average) },
+        { name: "每单费用", value: `${one(row.cost_per_order.average)} 雷亚尔` }]);
       root.append(svg("path", { d: barPath(left, y, w, bar), fill: s.fill }),
         svg("text", { x: left + w + 6, y: y + bar - 4, "font-size": 13, text: one(value.average) }),
         svg("rect", { x: 0, y: y - 1, width, height: bar + gap, fill: "transparent", tabindex: 0, "aria-label": `${name}，${s.name}，${one(value.average)} 天`,
@@ -226,13 +234,13 @@ function drawStress() {
   $("stress").replaceChildren(root);
   $("stress-legend").replaceChildren(...series.map((s) => html("span", {}, html("span", { class: "key", style: `background:${s.fill}` }), s.name)));
   $("stress-note").textContent = state.count
-    ? `${choiceName(c)}。${D.futures} 次模拟的平均；仓里缺货、停用或忙不过来的订单，由卖家照今天的方式直发`
-    : "先在上面选至少 1 个仓，才能比较";
-  fillTable($("stress-table"), ["情形", num("今天，天"), num("方案，天"), num("今天，7 天内"), num("方案，7 天内"), num("方案，每单费用")],
-    cases.map(([name, rows]) => {
-      const a = rows[0], b = rows[state.count];
-      return { cells: [name, num(one(a.avg_days.average)), num(one(b.avg_days.average)), num(percent(a.share_in_time.average)), num(percent(b.share_in_time.average)), num(one(b.cost_per_order.average))] };
-    }));
+    ? `${choiceName(c)}。${D.futures} 次模拟的平均，这里的"今天"也是模拟的；仓里缺货、停用或忙不过来的订单，由卖家照今天的方式直发`
+    : `${D.futures} 次模拟的平均，这里的"今天"也是模拟的。在上面选至少 1 个仓，就能一起比较`;
+  fillTable($("stress-table"), ["情形", ...series.flatMap((s) => [num(s.name.replace("不开仓，卖家下一个工作日交货", "卖家快交货")), num(`${D.service_days} 天内`)])],
+    cases.map(([name, rows]) => ({ cells: [name.replace("（只看停的四周）", ""), ...series.flatMap((s) => {
+      const r = s.row(name, rows);
+      return [num(one(r.avg_days.average)), num(percent(r.share_in_time.average))];
+    })] })));
 }
 
 /* ---------- third section: volume, cost curve, days ---------- */
@@ -259,7 +267,7 @@ function drawCost() {
   for (const r of rows) root.append(svg("text", { class: "soft", x: x(r.count), y: height - m.bottom + 18, "text-anchor": "middle", "font-size": 12, text: r.count }));
   root.append(svg("text", { class: "soft", x: (m.left + width - m.right) / 2, y: height - 4, "text-anchor": "middle", "font-size": 12, text: "仓的数量" }));
   root.append(svg("line", { class: "reference", x1: m.left, x2: width - m.right, y1: y(today), y2: y(today) }));
-  const lines = [["transport", "运输", "var(--s1)", "运输（快递 + 干线）"], ["building", "建仓", "var(--s2)", "建仓（开仓费、场地、处理、库存）"], ["total", "合计", "var(--ink)", "合计"]];
+  const lines = [["transport", "运输", "var(--s1)", "运输（快递 + 入仓运输）"], ["building", "建仓", "var(--s2)", "建仓（开仓费、场地、处理、备货）"], ["total", "合计", "var(--ink)", "合计"]];
   $("cost-legend").replaceChildren(...lines.map((l) => html("span", {}, html("span", { class: "key line", style: `border-color:${l[2]}` }), l[3])),
     html("span", {}, html("span", { class: "key line dash" }), "今天的运费"));
   const ends = [{ at: y(today), text: `今天 ${one(today)}`, soft: true }];
@@ -278,9 +286,9 @@ function drawCost() {
     cross.setAttribute("x1", x(r.count)); cross.setAttribute("x2", x(r.count)); cross.setAttribute("visibility", "visible");
     showTip(event, `${r.count} 个仓`, [
       { name: "合计", value: `${one(r.total)} 雷亚尔`, color: "var(--ink)" },
-      { name: "快递运费", value: one(r.parts[0]), color: "var(--s1)" }, { name: "干线", value: one(r.parts[1]), color: "var(--s1)" },
+      { name: "快递运费", value: one(r.parts[0]), color: "var(--s1)" }, { name: "入仓运输", value: one(r.parts[1]), color: "var(--s1)" },
       { name: "仓内处理", value: one(r.parts[2]), color: "var(--s2)" }, { name: "开仓费和场地", value: one(r.parts[3]), color: "var(--s2)" },
-      { name: "备用库存", value: one(r.parts[4]), color: "var(--s2)" }]);
+      { name: "备货", value: one(r.parts[4]), color: "var(--s2)" }]);
   };
   const hide = () => { cross.setAttribute("visibility", "hidden"); hideTip(); };
   const slot = (width - m.left - m.right) / 7;
@@ -291,15 +299,16 @@ function drawCost() {
   $("cost").replaceChildren(root);
 
   const orders = D.monthly_orders * state.volume, cheaper = best.total < today;
-  $("scale-text").textContent = `每月约 ${about(orders)} 单时，只看钱，最便宜的是 ${best.count === 8 ? "8 个仓（再多没有算）" : `${best.count} 个仓`}，`
-    + `每单 ${one(best.total)} 雷亚尔；今天是 ${one(today)}，${cheaper ? `便宜 ${less(today, best.total)}` : `贵 ${less(best.total, today)}`}。`;
-  fillTable($("cost-table"), [num("仓数"), num("快递运费"), num("干线"), num("仓内处理"), num("开仓费和场地"), num("备用库存"), num("合计")],
-    [{ cells: [num("今天"), num(one(today)), num("–"), num("–"), num("–"), num("–"), num(one(today))] },
-      ...rows.map((r) => ({ now: r === best, cells: [num(r.count), ...r.parts.map((p) => num(one(p))), num(one(r.total))] }))]);
+  $("scale-text").textContent = `每月约 ${about(orders)} 单时，如果一定要开仓，只看钱最便宜的是 ${best.count === 8 ? "8 个仓（再多没有算）" : `${best.count} 个仓`}，`
+    + `每单 ${one(best.total)} 雷亚尔；不开仓是 ${one(today)}，开仓${cheaper ? `便宜 ${less(today, best.total)}` : `贵 ${less(best.total, today)}`}。`
+    + (D.never_as_cheap_as_today ? `推荐的 ${D.recommended} 个仓在任何单量下都比今天贵：单量再大，每单也要 ${one(D.lowest_possible_cost)}。` : "");
+  fillTable($("cost-table"), ["仓数", num("快递"), num("入仓运输"), num("仓内处理"), num("开仓和场地"), num("备货"), num("合计")],
+    [{ cells: ["今天", num(one(today)), num("–"), num("–"), num("–"), num("–"), num(one(today))] },
+      ...rows.map((r) => ({ now: r === best, cells: [r.count, ...r.parts.map((p) => num(one(p))), num(one(r.total))] }))]);
 }
 
 function drawDays() {
-  const rows = D.choices.slice(1), today = D.choices[0].avg_days, fast = D.fast_sellers.avg_days;
+  const rows = D.choices.slice(1), today = D.choices[0].avg_days, quick = D.quick_sellers.avg_days;
   const width = Math.max(300, $("days").clientWidth), height = 300, m = { left: 34, right: 86, top: 14, bottom: 40 };
   const top = 12, y = (v) => height - m.bottom - (v / top) * (height - m.top - m.bottom), slot = (width - m.left - m.right) / 8;
   const root = svg("svg", { viewBox: `0 0 ${width} ${height}`, role: "img", "aria-label": "平均送达天数随仓数的变化，数字见表格" });
@@ -322,14 +331,25 @@ function drawDays() {
         onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } } }));
   });
   root.append(svg("text", { class: "soft", x: (m.left + width - m.right) / 2, y: height - 4, "text-anchor": "middle", "font-size": 12, text: "仓的数量" }));
-  for (const [value, lines] of [[today, [`今天 ${one(today)}`]], [fast, [`卖家 1 天`, `内交货 ${one(fast)}`]]]) {
+  for (const [value, lines] of [[today, [`今天 ${one(today)}`]], [quick, ["卖家下一个", "工作日交货", one(quick)]]]) {
     root.append(svg("line", { class: "reference", x1: m.left, x2: width - m.right, y1: y(value), y2: y(value) }));
     lines.forEach((t, i) => root.append(svg("text", { class: "soft", x: width - m.right + 8, y: y(value) + 4 + i * 14, "font-size": 12, text: t })));
   }
   $("days").replaceChildren(root);
   const line = (name, r, now) => ({ now, cells: [name, num(one(r.avg_days)), num(one(r.p90_days)), num(percent(r.share_in_time)), num(percent(r.promise_kept)), num(Math.round(r.avg_km))] });
   fillTable($("days-table"), ["网络", num("平均天数"), num("90% 不超过"), num("7 天内"), num("按承诺日期"), num("平均公里")],
-    [line("今天", D.choices[0]), line("今天 + 卖家 1 天内交货", D.fast_sellers), ...rows.map((r) => line(choiceName(r), r, r.count === state.count))]);
+    [line("今天", D.choices[0]), line("卖家快交货", D.quick_sellers), ...rows.map((r) => line(`${r.count} 个仓`, r, r.count === state.count))]);
+}
+
+/* ---------- how firm is the choice of cities? ---------- */
+function drawFirm() {
+  const cities = (r) => (r.warehouses ? [...r.warehouses].sort((a, b) => COLOR[a] - COLOR[b]).map((w) => place[w].city).join("、") : "8 个仓也做不到");
+  const cost = (r) => num(r.warehouses ? one(r.cost_per_order) : "–");
+  const ours = (r) => r.ready_days === 1 && r.pickup_days_per_week === 5;
+  fillTable($("targets"), [`${D.service_days} 天送达率目标`, "最省的达标方案", num("每单费用")],
+    D.targets.map((r) => ({ now: r.is_ours, cells: [`${(r.target * 100).toFixed(1)}%${r.is_ours ? "（本方案）" : ""}`, cities(r), cost(r)] })));
+  fillTable($("hand-over"), ["仓库交货", "最省的达标方案", num("每单费用")],
+    D.hand_over.map((r) => ({ now: ours(r), cells: [`${r.ready_days} 天备好，${r.pickup_days_per_week === 7 ? "每天" : "工作日"}取货${ours(r) ? "（本方案）" : ""}`, cities(r), cost(r)] })));
 }
 
 /* ---------- start ---------- */
@@ -344,6 +364,7 @@ function start() {
   $("count").addEventListener("input", (e) => { state.count = Number(e.target.value); drawChoice(); });
   buttons($("volumes"), D.volumes, "volume", (v) => (v === 1 ? `${about(D.monthly_orders)}（样本）` : `${v} 倍`));
   buttons($("fees"), D.fees, "fee", (v) => thousands(v));
+  drawFirm();
   drawChoice();
   drawCost();
   let timer;

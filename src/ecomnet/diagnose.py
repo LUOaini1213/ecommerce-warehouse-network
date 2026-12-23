@@ -119,7 +119,19 @@ def shuffle_periods(routes, rng):
     return out
 
 
-def plant(routes, candidates, rng, share=0.15):
+@dataclass
+class Sizes:
+    """How large the planted problems are; every value is drawn evenly between the two ends."""
+    seller_days: tuple = (2, 5)     # the seller needs so many days more
+    slower: tuple = (1.4, 2.0)      # or: transport takes so many times as long,
+    farther: tuple = (1.3, 2.0)     #     in one third of these cases from so many times farther away,
+    peak: tuple = (1.8, 2.6)        #     in one third with so many times the parcels
+
+
+CLEAR, MILD = Sizes(), Sizes(seller_days=(1, 2), slower=(1.2, 1.4), farther=(1.1, 1.3), peak=(1.3, 1.8))
+
+
+def plant(routes, candidates, rng, share=0.15, sizes=CLEAR):
     """Hide known problems in some route-periods. Returns the changed parcels and the truth."""
     changed = {route: dict(periods) for route, periods in routes.items()}
     truth = {}
@@ -130,14 +142,14 @@ def plant(routes, candidates, rng, share=0.15):
         kind = (SELLER, PEAK, FARTHER, TRANSPORT)[rng.integers(4)]
         before = rows[:, PREP] + rows[:, TRANSIT]
         if kind == SELLER:
-            rows[:, PREP] += rng.uniform(2, 5)
+            rows[:, PREP] += rng.uniform(*sizes.seller_days)
         else:
-            rows[:, TRANSIT] *= rng.uniform(1.4, 2.0)
+            rows[:, TRANSIT] *= rng.uniform(*sizes.slower)
         if kind == FARTHER:
-            rows[:, KM] *= rng.uniform(1.3, 2.0)
+            rows[:, KM] *= rng.uniform(*sizes.farther)
         rows[:, TOTAL] += rows[:, PREP] + rows[:, TRANSIT] - before
         if kind == PEAK:
-            rows = rows[rng.integers(0, len(rows), int(len(rows) * rng.uniform(1.8, 2.6)))]
+            rows = rows[rng.integers(0, len(rows), int(len(rows) * rng.uniform(*sizes.peak)))]
         changed[route][period] = rows
         truth[(route, period)] = kind
     return changed, truth

@@ -14,7 +14,7 @@
   "2018-05-14",
   "2018-06-11"
  ],
- "known_on_decision_day": [
+ "result_known_on_decision_day": [
   {
    "method": "去年同一周",
    "starts": 1,
@@ -44,7 +44,7 @@
    "country_bias": 0.0749
   }
  ],
- "after_decision_day": [
+ "result_known_only_later": [
   {
    "method": "去年同一周",
    "starts": 5,
