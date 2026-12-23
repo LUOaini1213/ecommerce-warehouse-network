@@ -1,0 +1,139 @@
+"""Cleaning: every order is accounted for, broken rows get the right reason, nothing leaks."""
+import numpy as np
+import pandas as pd
+import pytest
+
+import make_fixture
+from ecomnet import data, reroute
+
+
+def test_every_broken_row_gets_its_reason(con):
+    log = data.query(con, "04_quality.sql").set_index("reason").orders.to_dict()
+    assert log.pop("保留") == make_fixture.GOOD_ORDERS
+    assert log == make_fixture.BROKEN
+
+
+def test_quality_log_adds_up_to_all_orders(con):
+    log = data.query(con, "04_quality.sql")
+    total = con.execute("SELECT count(*) FROM raw_orders").fetchone()[0]
+    assert log.orders.sum() == total
+    assert log.share.sum() == pytest.approx(1.0)
+
+
+def test_kept_orders_are_complete(orders):
+    assert not orders.isna().any().any()
+    assert orders.order_id.is_unique
+    assert (orders.transit_days > 0).all() and (orders.freight > 0).all() and (orders.kg > 0).all()
+
+
+def test_time_parts_add_up(orders):
+    assert np.allclose(orders.pay_days + orders.prep_days + orders.transit_days, orders.total_days, atol=1e-9)
+    assert (orders.prep_days >= 0).all()
+
+
+def test_hand_over_before_payment_counts_as_no_preparation(con):
+    """The seller may ship before the payment is confirmed: preparation is then 0, never negative."""
+    raw = con.execute("SELECT count(*) FROM orders_all WHERE handed_at < paid_at AND drop_reason IS NULL").fetchone()[0]
+    assert raw == 0                                     # the invented data has none ...
+    text = data.read_sql("03_orders.sql")
+    assert "least(paid_at, handed_at)" in text          # ... so check that the rule is in the query
+    t = con.execute("""SELECT date_diff('second', TIMESTAMP '2018-01-01 00:00', least(p, h)) / 86400.0,
+                              date_diff('second', least(p, h), h) / 86400.0
+                       FROM (SELECT TIMESTAMP '2018-01-03 00:00' AS p, TIMESTAMP '2018-01-02 00:00' AS h)""").fetchone()
+    assert t == (1.0, 0.0)
+
+
+def test_post_code_uses_the_middle_point_and_ignores_far_outliers(con):
+    lat, lng = con.execute("SELECT lat, lng FROM zip_points WHERE zip = '01000'").fetchone()
+    assert (lat, lng) == pytest.approx(make_fixture.CAPITALS["AC"], abs=0.011)
+
+
+def test_all_27_capitals_are_found(capitals):
+    assert [c["state"] for c in capitals] == sorted(make_fixture.CAPITALS)
+    for c in capitals:
+        assert (c["lat"], c["lng"]) == pytest.approx(make_fixture.CAPITALS[c["state"]], abs=0.011)
+
+
+def test_distance_known_value_and_same_in_sql_and_python(con):
+    sao_paulo, rio = (-23.5505, -46.6333), (-22.9068, -43.1729)
+    python = float(reroute.distance_km(*sao_paulo, *rio))
+    sql = con.execute("SELECT distance_km(?, ?, ?, ?)", [*sao_paulo, *rio]).fetchone()[0]
+    assert python == pytest.approx(360.7, abs=1.0)      # straight line Sao Paulo - Rio
+    assert sql == pytest.approx(python, abs=1e-6)
+    assert float(reroute.distance_km(1.0, 2.0, 1.0, 2.0)) == 0.0
+
+
+def test_distance_column_matches_the_coordinates(orders):
+    km = reroute.distance_km(orders.from_lat, orders.from_lng, orders.to_lat, orders.to_lng)
+    assert np.allclose(km, orders.km, atol=1e-6)
+
+
+def test_on_time_compares_calendar_days(con):
+    row = con.execute("""SELECT count(*) FROM orders o JOIN orders_all a USING (order_id)
+                         WHERE o.on_time <> (CAST(a.delivered_at AS DATE) <= CAST(a.promised_at AS DATE))""").fetchone()[0]
+    assert row == 0
+    shares = con.execute("SELECT avg(on_time::INT) FROM orders").fetchone()[0]
+    assert 0.5 < shares < 1.0                            # the invented promise is kept most of the time, not always
+
+
+def test_weekly_demand_counts_every_order_and_starts_on_monday(con):
+    weekly = data.query(con, "10_weekly_demand.sql")
+    assert weekly.orders.sum() == con.execute("SELECT count(*) FROM raw_orders").fetchone()[0]
+    assert (pd.to_datetime(weekly.week).dt.day_of_week == 0).all()
+
+
+def test_product_sales_window_is_the_90_days_before(con):
+    sales = data.query(con, "11_product_sales.sql", decision_day="2018-04-02")
+    raw = con.execute("""SELECT i.product_id, o.bought_at FROM raw_items i JOIN raw_orders o USING (order_id)""").df()
+    day = pd.Timestamp("2018-04-02")
+    inside = raw[(raw.bought_at >= day - pd.Timedelta(days=90)) & (raw.bought_at < day)]
+    assert sales.set_index("product_id").units.sort_index().to_dict() == inside.product_id.value_counts().sort_index().to_dict()
+
+
+@pytest.mark.parametrize("units", [1, 3])
+def test_popular_products_use_only_past_sales(con, units):
+    """Recompute the list with pandas; an order may never make its own product popular."""
+    flags = data.query(con, "12_popular_orders.sql", min_units=units).set_index("order_id").popular
+    raw = con.execute("SELECT i.order_id, i.product_id, o.bought_at FROM raw_items i JOIN raw_orders o USING (order_id)").df()
+    raw["month"] = raw.bought_at.dt.to_period("M").dt.start_time
+    expected = {}
+    for month, part in raw.groupby("month"):
+        past = raw[(raw.bought_at < month) & (raw.bought_at >= month - pd.Timedelta(days=90))].product_id.value_counts()
+        popular = set(past[past >= units].index)
+        for order, rows in part.groupby("order_id"):
+            expected[order] = set(rows.product_id) <= popular
+    assert flags.to_dict() == expected
+    assert 0 < flags.mean() < 1
+
+
+def test_periods_do_not_overlap_and_learning_orders_were_known(orders, config):
+    learn, test = data.split_periods(orders, config["periods"])
+    day = pd.Timestamp(config["periods"]["decision_day"])
+    assert len(learn) > 300 and len(test) > 200
+    assert (learn.bought_at < day).all() and (learn.delivered_at < day).all()
+    assert (test.bought_at >= day).all()
+    assert not set(learn.order_id) & set(test.order_id)
+    weeks = (pd.Timestamp(config["periods"]["test_until"]) - day).days / 7
+    assert weeks == 20 and day.day_of_week == 0
+
+
+def test_monthly_table_uses_all_orders_for_volume(con):
+    table = data.query(con, "08_by_month.sql", days=7)
+    assert table.all_orders.sum() == con.execute("SELECT count(*) FROM raw_orders").fetchone()[0]
+    assert table.usable_orders.sum() == make_fixture.GOOD_ORDERS
+
+
+def test_state_tables_agree_with_pandas(con, orders):
+    by_state = data.query(con, "05_by_destination.sql", days=7).set_index("state")
+    check = orders.groupby("to_state")
+    assert np.allclose(by_state.avg_days.sort_index(), check.total_days.mean())
+    assert np.allclose(by_state.share_within_target.sort_index(), check.total_days.apply(lambda d: (d <= 7).mean()))
+    assert by_state.order_share.sum() == pytest.approx(1.0)
+
+
+def test_slowdown_compares_the_two_windows(con, orders):
+    table = data.query(con, "13_slowdown.sql").set_index("km_from")
+    near = orders[orders.km < 100]
+    slow = near[(near.handed_at >= "2018-02-01") & (near.handed_at < "2018-03-21")].transit_days.mean()
+    normal = near[(near.handed_at >= "2017-06-01") & (near.handed_at < "2017-11-01")].transit_days.mean()
+    assert table.times[0] == pytest.approx(slow / normal)

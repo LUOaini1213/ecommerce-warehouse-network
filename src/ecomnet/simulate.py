@@ -82,7 +82,7 @@ def play(network, stress, week, pick, shelf, weeks, slow_rule, service_days, wee
         highest_use = float((load / network.capacity).max())
         if highest_use > 1.0:                          # over capacity: the last orders stay with the seller
             rows = np.flatnonzero(via)
-            too_late = running_number(key[rows]) >= network.capacity[where[rows]]
+            too_late = running_number(key[rows]) + 1 > network.capacity[where[rows]]
             via[rows[too_late]] = False
         house = network.days[pick]
         if stress.slow:
