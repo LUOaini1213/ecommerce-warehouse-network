@@ -1,73 +1,47 @@
 """Fill the document templates with numbers from results/*.json.
 
-Every number in README.md and docs/*.md that describes a result is a {{name}} in the template and
-is defined here once, with the results file and the path inside it. results/facts.json lists them all.
+Every number in README.md and docs/*.md that describes a result is a {{name}} in the template and is
+defined here once, with the results file it comes from. results/facts.json lists them all. Where the
+wording depends on a result (which city is first, what is firm and what is not), an assertion stops
+the build if the results no longer support the words.
 """
-import math
 import re
 
 import _path  # noqa: F401
 from ecomnet.settings import RESULTS, ROOT, load_config, load_states, read_json, save_json
 
 TEMPLATES = ROOT / "docs" / "templates"
-TARGETS = {"README.md": ROOT / "README.md", "设计说明.md": ROOT / "docs" / "设计说明.md",
-           "规划方案.md": ROOT / "docs" / "规划方案.md",
-           "术语表.md": ROOT / "docs" / "术语表.md"}
-
-TODAY, QUICK, ONE = "今天（真实）", "今天 + 卖家下一个工作日交货", "圣保罗单仓"
-PLAN, POPULAR = "推荐方案（全部商品入仓）", "推荐方案（只有畅销品入仓）"
-BOTH = "推荐方案（只有畅销品入仓）+ 其余下一个工作日交货"
-CALM, GROWTH, CLOSED, SLOW = "平常", "需求涨三成", "最忙的仓停四周（只看停的四周）", "长途运输变慢"
-# the wording of the documents (why these cities, where to try first) is written for this result
-DESCRIBED = ["SP", "RJ", "MG"]
-NUMERALS = "零一二三四五六七八九十"
+TARGETS = {"README.md": ROOT / "README.md", **{name: ROOT / "docs" / name for name in ("规划方案.md", "核对与敏感性.md", "设计说明.md", "术语表.md")}}
+STOP_AT = 0.25                          # the pilot stops if so many orders for listed goods find an empty shelf
 
 # formats
-one, two, whole, share = "{:.1f}".format, "{:.2f}".format, "{:,.0f}".format, "{:.0%}".format
-share1, plain = "{:.1%}".format, "{}".format
-wan = lambda v: f"{v / 10000:.1f} 万"
-wan0 = lambda v: f"{v / 10000:.0f} 万"
-ceil1 = lambda v: f"{math.ceil(v * 10) / 10:.1f}"
-minus = lambda v: f"{abs(v):.1f}"
-between = lambda low, high: low if low == high else f"{low}到 {high}" if low.endswith("万") else f"{low} 到 {high}"
+one, two, whole, share, share1, plain = "{:.1f}".format, "{:.2f}".format, "{:,.0f}".format, "{:.0%}".format, "{:.1%}".format, "{}".format
+days = lambda v: f"{v:.1f} 天"
+between = lambda values, form=one: f"{form(min(values))} 到 {form(max(values))}"
 
 
 class Facts:
     def __init__(self):
         self.files, self.values, self.sources = {}, {}, {}
 
-    def raw(self, file, path):
+    def raw(self, path):
+        """raw("replay/steps/0/avg_days"): the file, then the keys inside it."""
+        file, *keys = path.split("/")
         if file not in self.files:
             self.files[file] = read_json(f"{file}.json")
         node = self.files[file]
-        for part in path.split("/"):
-            node = node[int(part)] if isinstance(node, list) else node[part]
+        for key in keys:
+            node = node[int(key)] if isinstance(node, list) else node[key]
         return node
 
-    def add(self, name, file, path, form):
-        assert name not in self.values, name
-        self.values[name] = form(self.raw(file, path))
-        self.sources[name] = f"results/{file}.json : {path}"
+    def add(self, name, path, form=plain):
+        self.derive(name, form(self.raw(path)), path)
 
-    def derive(self, name, text, source):
+    def derive(self, name, text, path):
         assert name not in self.values, name
+        file, *inside = path.split("/")
         self.values[name] = str(text)
-        self.sources[name] = source
-
-    def shown(self, name):
-        """A value as the reader sees it. Differences are taken between these, so that they add up on paper."""
-        return float(self.values[name])
-
-
-class Cities(dict):
-    """Chinese names of the capitals; `list` puts the cities with the most customers first."""
-
-    def __init__(self, names, size):
-        super().__init__(names)
-        self.size = size
-
-    def list(self, codes):
-        return "、".join(self[c] for c in sorted(codes, key=lambda c: -self.size[c]))
+        self.sources[name] = path if file in ("config", "scripts") else f"results/{file}.json" + (" : " + "/".join(inside) if inside else "")
 
 
 def table(head, align, rows):
@@ -77,379 +51,361 @@ def table(head, align, rows):
 
 def collect():
     f = Facts()
-    size = f.raw("demand", "forecast_per_week")
-    city = Cities({s["state"]: s["capital_zh"] for s in load_states()}, size)
-    state = {s["state"]: s["state_zh"] for s in load_states()}
+    city = {s["state"]: s["capital_zh"] for s in load_states()}
     about_the_data(f)
-    about_the_formulas(f)
+    about_step_one(f)
+    about_the_warehouses(f, city)
+    about_the_pilot(f)
+    about_how_firm_it_is(f, city)
+    about_the_shelves(f, city)
+    about_trouble(f, city)
+    about_the_formulas(f, city)
     about_demand(f)
-    about_the_choice(f, city, state)
-    about_volume(f)
-    about_the_replay(f, city)
-    about_stress(f)
     about_the_diagnosis(f)
-    for name, key in (("bugs_planted", "planted"), ("bugs_caught", "caught"), ("tests", "tests")):
-        if (RESULTS / "planted_bugs.json").exists():
-            f.add(name, "planted_bugs", key, plain)
-        else:
-            f.derive(name, "（还没有运行）", "results/planted_bugs.json")
+    about_the_tests(f)
     f.derive("assumption_table", _assumptions(), "config/assumptions.json")
-    for name, key in (("shared_truck", "shared_truck_tonne_km"), ("hired_truck", "truck_km"), ("full_truck", "truck_full_tonnes")):
-        f.derive(name, f"{load_config()['assumptions'][key]['base']:g}", f"config/assumptions.json : {key}")
     return f
 
 
 def about_the_data(f):
-    f.add("all_orders", "data_quality", "all_orders", whole)
-    f.derive("usable_share", share1(f.raw("data_quality", "usable_orders") / f.raw("data_quality", "all_orders")), "usable_orders / all_orders")
-    f.add("test_orders", "data_quality", "test_orders", whole)
-    reasons = [r for r in f.raw("data_quality", "reasons") if r["reason"] != "保留"]
+    f.add("all_orders", "data_quality/all_orders", whole)
+    f.add("test_orders", "data_quality/test_orders", whole)
+    f.derive("usable_share", share1(f.raw("data_quality/usable_orders") / f.raw("data_quality/all_orders")), "data_quality/usable_orders")
     f.derive("quality_table", table(["没有用的原因", "订单数", "占比"], "lrr", [
-        (r["reason"], f"{r['orders']:,}", f"{r['share']:.2%}") for r in reasons]), "results/data_quality.json : reasons")
+        (r["reason"], f"{r['orders']:,}", f"{r['share']:.2%}") for r in f.raw("data_quality/reasons") if r["reason"] != "保留"]), "data_quality/reasons")
+    states = {r["state"]: r for r in f.raw("current_state/by_state")}
+    f.derive("origin_sp", share(states["SP"]["origin_share"]), "current_state/by_state")
+    for code in ("SP", "RJ"):
+        f.derive(f"destination_{code.lower()}", share(states[code]["destination_share"]), "current_state/by_state")
+    bands = f.raw("current_state/by_distance")
+    for band, name in ((bands[0], "near"), (bands[-1], "far")):
+        f.derive(f"{name}_days", one(band["median_transit_days"]), "current_state/by_distance")
+        f.derive(f"{name}_freight", one(band["median_freight"]), "current_state/by_distance")
+    week = f.raw("current_state/by_weekday")
+    f.derive("weekday_handover", share(sum(d["handed_share"] for d in week if d["weekday"] <= 5)), "current_state/by_weekday")
+    f.derive("weekend_paid", share(sum(d["paid_share"] for d in week if d["weekday"] > 5)), "current_state/by_weekday")
+    weeks = {w["week"]: w["median_transit_days"] for w in f.raw("current_state/by_handover_week")}
+    f.derive("strike_before", one(weeks["2018-05-14"]), "current_state/by_handover_week")
+    f.derive("strike_week", one(weeks["2018-05-21"]), "current_state/by_handover_week")
+    f.derive("sample_month", whole(round(f.raw("replay/all_orders_per_month"), -2)), "replay/all_orders_per_month")
 
-    origin = {r["state"]: r for r in f.raw("current_state", "by_origin")}
-    destination = {r["state"]: r for r in f.raw("current_state", "by_destination")}
-    f.derive("origin_sp", share(origin["SP"]["order_share"]), "results/current_state.json : by_origin")
-    for code in ("SP", "RJ", "MG"):
-        f.derive(f"destination_{code.lower()}", share(destination[code]["order_share"]), "results/current_state.json : by_destination")
-    for path, name in (("by_distance/0", "near"), ("by_distance/8", "far")):
-        f.add(f"{name}_days", "current_state", f"{path}/median_transit_days", one)
-        f.add(f"{name}_freight", "current_state", f"{path}/median_freight", one)
-    weeks = {w["week"]: w["median_transit_days"] for w in f.raw("current_state", "by_handover_week")}
-    f.derive("strike_before", one(weeks["2018-05-14"]), "results/current_state.json : by_handover_week")
-    f.derive("strike_week", one(weeks["2018-05-21"]), "results/current_state.json : by_handover_week")
-    days = f.raw("current_state", "by_weekday")
-    f.derive("weekday_handover", share(sum(d["handed_share"] for d in days if d["weekday"] <= 5)), "results/current_state.json : by_weekday")
-    f.derive("weekend_paid", share(sum(d["paid_share"] for d in days if d["weekday"] > 5)), "results/current_state.json : by_weekday")
+
+def about_step_one(f):
+    for key, name in (("today", "today"), ("step_one", "step")):
+        f.add(f"{name}_days", f"replay/{key}/avg_days", one)
+        f.add(f"{name}_in_time", f"replay/{key}/share_in_time", share)
+    f.add("today_km", "replay/today/km", whole)
+    f.add("today_prep", "replay/today/prep_days", one)
+    f.add("today_transit", "replay/today/transit_days", one)
+    f.add("already_quick", "replay/already_quick", share)
+    f.add("half_days", "replay/step_one_if_half_of_the_late_orders_comply/avg_days", one)
+    f.add("half_in_time", "replay/step_one_if_half_of_the_late_orders_comply/share_in_time", share)
+    f.add("sellers", "replay/late_sellers/sellers", whole)
+    f.add("sellers_picked", "replay/late_sellers/picked")
+    f.add("sellers_lost_days", "replay/late_sellers/share_of_the_lost_days", share)
+    f.add("sellers_orders", "replay/late_sellers/share_of_the_orders", share)
 
 
-def about_the_formulas(f):
+def about_the_warehouses(f, city):
+    """The main table and the ladder, always against step one."""
+    steps, today, first = f.raw("replay/steps"), f.raw("replay/today"), f.raw("replay/step_one")
+    assert [s["warehouses"] for s in steps] == [["RJ", "BA", "SP", "MG"][:n] for n in (1, 2, 3, 4)], "the documents describe another ladder: rewrite the templates"
+    prices = [s["reais_per_day_last_step"] for s in steps]
+    assert prices == sorted(prices), "the documents say that every further warehouse is dearer per day"
+    line = lambda name, r: (name, two(r["avg_days"]), one(r["p90_days"]), share1(r["share_in_time"]), one(r["cost_per_order"]))
+    bound = f.raw("replay/upper_bound/4")
+    rows = [(*line("今天（真实值）", today), "–", "–", "–"), (*line("第一步：卖家在下一个工作日交货", first), "0", "–", "–")]
+    for s in steps:
+        name = f"第一步 + 1 个仓：{city[s['warehouses'][0]]}" if s["count"] == 1 else f"第一步 + {s['count']} 个仓：再加{city[s['warehouses'][-1]]}"
+        rows.append((*line(name, s), one(s["extra_cost"]), one(s["reais_per_day"]), one(s["reais_per_day_last_step"])))
+    rows.append(("做不到的上限：同样 4 个仓，每种商品都提前备好、从不缺货", two(bound["avg_days"]), one(bound["p90_days"]), share1(bound["share_in_time"]), "算不出", "–", "–", "–"))
+    f.derive("main_table", table(["网络", "平均天数", "90% 的订单不超过", "7 天内送达", "每单费用", "比第一步多花", "每快一天多花：平均", "每快一天多花：最后加的仓"], "lrrrrrrr", rows), "replay/steps")
+    for number, s in zip(("one", "two", "three", "four"), steps):
+        f.derive(f"{number}_price", one(s["reais_per_day_last_step"]), "replay/steps")
+    f.derive("one_extra", one(steps[0]["extra_cost"]), "replay/steps")
+    f.derive("one_faster", two(steps[0]["days_saved"]), "replay/steps")
+    f.derive("one_price_range", between(steps[0]["reais_per_day_95"].values()), "replay/steps/0/reais_per_day_95")
+    f.derive("one_faster_range", between(steps[0]["days_saved_95"].values(), two), "replay/steps/0/days_saved_95")
+    f.derive("price_table", table(["开几个仓", "加的城市", "每单多花", "平均快几天", "加这个仓，每快一天多花"], "rlrrr", [
+        (s["count"], city[s["warehouses"][-1]], one(s["extra_cost"]), two(s["days_saved"]), one(s["reais_per_day_last_step"])) for s in steps]), "replay/steps")
+    f.derive("trucks_per_order", one(steps[0]["cost_parts"]["trucks"]), "replay/steps/0/cost_parts/trucks")
+    f.derive("one_warehouse_per_order", one(steps[0]["cost_parts"]["building"] + steps[0]["cost_parts"]["stock"]), "replay/steps/0/cost_parts")
+
+    months = f.raw("replay/by_month")
+    assert [m["steps"]["1"]["days_saved"] for m in months] == sorted((m["steps"]["1"]["days_saved"] for m in months), reverse=True), "the documents say that the gain gets smaller every month"
+    f.derive("month_table", table(["下单月份", "只做第一步，平均天数", "里约仓再快几天", "每快一天多花", "3 个仓再快几天", "每快一天多花"], "lrrrrr", [
+        (m["month"], one(m["step_one_days"]), *(x for n in ("1", "3") for x in (two(m["steps"][n]["days_saved"]), one(m["steps"][n]["reais_per_day"])))) for m in months]), "replay/by_month")
+    f.derive("april_price", one(months[0]["steps"]["1"]["reais_per_day"]), "replay/by_month")
+    f.derive("august_price", one(months[-1]["steps"]["1"]["reais_per_day"]), "replay/by_month")
+
+
+def about_the_pilot(f):
+    """The first warehouse: its customers, its costs and a third party that runs it for a fee per parcel."""
+    first, group = f.raw("replay/steps/0"), f.raw("replay/customers/1/RJ")
+    states = f.raw("replay/by_state")
+    line = lambda name, part, g: (name, part, *(days(g[k]["avg_days"]) for k in ("today", "step_one", "with_warehouse")), " → ".join(share(g[k]["share_in_time"]) for k in ("today", "step_one", "with_warehouse")))
+    es_share = group["served_states"]["share_of_all_orders"] - group["home_state"]["share_of_all_orders"]
+    es = {k: dict(zip(("avg_days", "share_in_time"), states["ES"][column])) for k, column in (("today", "today"), ("step_one", "step_one"), ("with_warehouse", "1"))}
+    f.derive("customer_table", table(["谁的订单", "占全国订单", "今天", "第一步以后", "再开里约仓", "7 天内送达：今天 → 第一步 → 开仓"], "lrrrrr", [
+        line("里约热内卢州的全部订单", share(group["home_state"]["share_of_all_orders"]), group["home_state"]),
+        line("圣埃斯皮里图州的全部订单", share(es_share), es),
+        line("其中真的从里约仓发出的订单", share1(group["parcels_from_the_warehouse"]["share_of_all_orders"]), group["parcels_from_the_warehouse"]),
+        line("全国所有订单", "100%", {"today": f.raw("replay/today"), "step_one": f.raw("replay/step_one"), "with_warehouse": first})]), "replay/customers/1")
+    home = group["home_state"]
+    for name, key in (("step", "step_one"), ("plan", "with_warehouse")):
+        f.derive(f"rio_{name}_days", one(home[key]["avg_days"]), "replay/customers/1/RJ/home_state")
+        f.derive(f"rio_{name}_in_time", share(home[key]["share_in_time"]), "replay/customers/1/RJ/home_state")
+    f.derive("rio_orders", share(home["share_of_all_orders"]), "replay/customers/1/RJ/home_state")
+    f.derive("rio_through", share1(first["through_warehouse"]), "replay/steps/0/through_warehouse")
+    f.derive("rio_parcels", whole(first["parcels_per_month"]), "replay/steps/0/parcels_per_month")
+    f.derive("rio_busiest", share(first["busiest_week"]["RJ"]), "replay/steps/0/busiest_week")
+
+    parts, before = first["cost_parts"], f.raw("replay/today/cost_parts/parcels")
+    sign = lambda v: f"{v:+.1f}".replace("-", "−")
+    labels = (("trucks", "入仓运输（卖家到仓，拼车）"), ("handling", "仓内处理"), ("building", "场地和固定费"), ("stock", "备货"))
+    f.derive("pilot_cost_table", table(["每单多花（全国平均，雷亚尔）", "里约仓"], "lr", [("快递运费", sign(parts["parcels"] - before)), *((label, sign(parts[k])) for k, label in labels),
+                                                                     ("**合计**", f"**{sign(first['extra_cost'])}**")]), "replay/steps/0/cost_parts")
+    f.add("own_per_parcel", "replay/third_party/own_building_per_parcel", whole)
+    fees = f.raw("replay/third_party/by_fee")
+    f.derive("fee_table", table(["第三方仓每件收费", *(f"{r['fee']} 雷亚尔" for r in fees), "自己租场地"], "l" + "r" * (len(fees) + 1), [
+        ("每快一天多花", *(one(r["reais_per_day"]) for r in fees), one(first["reais_per_day"]))]), "replay/third_party/by_fee")
+    f.add("stops_month", "replay/pick_ups/stops_per_month", whole)
+    f.add("stop_price", "replay/pick_ups/extra_reais_per_day_if_a_stop_costs_10", one)
+
+
+def about_how_firm_it_is(f, city):
+    net = f.raw("network")
+    names = lambda codes: "、".join(city[c] for c in codes)
+    first = lambda rows: [r["steps"][0] for r in rows]
+    groups = {"thresholds": first(net["thresholds"]), "days": first(net["decision_days"]), "changes": first(net["one_at_a_time"][1:])}
+    assert all(s["warehouses"] == ["RJ"] for rows in groups.values() for s in rows) and net["redrawn_weeks"]["cities_1"] == {"RJ": net["redrawn_weeks"]["draws"]}, "the documents say that Rio is always the first"
+    alone = net["opening_alone"]
+    assert alone[0]["city"] == "RJ" and alone[1]["price"] > 1.4 * alone[0]["price"], "the documents say that Rio is far cheaper than the next city"
+    f.derive("alone_table", table(["只开一个仓，开在哪", *(city[r["city"]] for r in alone[:5])], "l" + "r" * 5, [("从多少钱起值得", *(one(r["price"]) for r in alone[:5]))]), "network/opening_alone")
+    redrawn = net["redrawn_weeks"]
+    f.derive("firm_table", table(["换什么", "试了几种", "第一个仓", "从多少钱起值得"], "lrlr", [
+        ("畅销品的门槛：90 天卖出 1、2、3、5 件", len(net["thresholds"]), "都是里约", between([s["price"] for s in groups["thresholds"]])),
+        (f"决策日：{net['decision_days'][0]['day'][:7]} 到 {net['decision_days'][-1]['day'][:7]}，每月一个", len(net["decision_days"]), "都是里约", between([s["price"] for s in groups["days"]])),
+        ("逐个改假设（见第三节）", len(groups["changes"]), "都是里约", between([s["price"] for s in groups["changes"]])),
+        ("把学习期的 53 周重新抽样", redrawn["draws"], "都是里约", f"95% 在 {between(redrawn['first_price'].values())}")]), "network")
+    f.add("planned_price", "plan/ladder/0/reais_per_day", one)
+    f.derive("cases_tried", len(net["thresholds"]) + len(net["decision_days"]) + len(groups["changes"]) + redrawn["draws"] - 1, "network")
+
+    assert set(redrawn["cities_3"]) == {"BA+RJ+SP", "MG+RJ+SP"}, "the documents name the only two trios of the redrawn weeks"
+    f.derive("redrawn_trio", redrawn["cities_3"]["BA+RJ+SP"], "network/redrawn_weeks/cities_3")
+    f.derive("redrawn_other_trio", redrawn["cities_3"]["MG+RJ+SP"], "network/redrawn_weeks/cities_3")
+    choices = {r["city"]: r for r in f.raw("replay/choices_for_the_second")}
+    second = {c: sum(n for pair, n in redrawn["cities_2"].items() if c in pair.split("+")) for c in choices}
+    planned = [r["planned_from_price"] for r in choices.values()]
+    assert set(choices) == {"SP", "BA", "MG"} and max(planned) - min(planned) < 1, "the documents say that three cities are a close call"
+    assert min(choices, key=lambda c: choices[c]["reais_per_day_last_step"]) == "BA", "the documents say that Salvador did best afterwards"
+    fourth = net["opening_second"][3]
+    assert fourth["price"] > max(planned) + 2, "the documents say that the fourth city is clearly behind"
+    f.derive("fourth_second_city", city[fourth["city"]], "network/opening_second")
+    f.derive("fourth_second_price", one(fourth["price"]), "network/opening_second")
+    f.derive("second_table", table(["第二个仓开在", "决策日算：从多少钱起", "重新抽样里排第二的次数", "检验期：每快一天多花"], "lrrr", [
+        (city[c], one(r["planned_from_price"]), second[c], one(r["reais_per_day_last_step"])) for c, r in choices.items()]), "replay/choices_for_the_second")
+    for code in choices:
+        f.derive(f"second_{code.lower()}_planned", one(choices[code]["planned_from_price"]), "replay/choices_for_the_second")
+        f.derive(f"second_{code.lower()}_real", one(choices[code]["reais_per_day_last_step"]), "replay/choices_for_the_second")
+
+    f.derive("change_table", _changes(net["one_at_a_time"], city), "network/one_at_a_time")
+    f.derive("day_table", table(["决策日", "学习用的订单", "第一个仓", "从多少钱起", "第二、第三个仓"], "lrlrl", [
+        (r["day"] + ("（本项目）" if r["day"] == f.raw("plan/decision_day") else ""), f"{r['learning_orders']:,}", names(r["steps"][0]["warehouses"]), one(r["steps"][0]["price"]), names(r["steps"][-1]["warehouses"][1:])) for r in net["decision_days"]]), "network/decision_days")
+    rents = {(r["key"], r["value"]): r["steps"][0]["price"] for r in net["one_at_a_time"]}
+    f.derive("fee_low_price", one(min(rents.values())), "network/one_at_a_time")
+    f.derive("fee_high_price", one(max(rents.values())), "network/one_at_a_time")
+    assert min(rents, key=rents.get)[0] == max(rents, key=rents.get)[0] == "site_fee_month", "the documents say that the monthly fee moves the price most"
+    for name, key in (("ready_half", ("warehouse_dispatch_days", 0.5)), ("ready_two", ("warehouse_dispatch_days", 2.0))):
+        f.derive(name, one(rents[key]), "network/one_at_a_time")
+
+    # why the price of the plan and the price of the held-out weeks differ
+    plan, real = f.raw("plan/ladder/0"), f.raw("replay/steps/0")
+    f.derive("planned_saved_per_parcel", one(plan["days_saved_per_parcel"]), "plan/ladder/0/days_saved_per_parcel")
+    f.derive("real_saved_per_parcel", one(real["days_saved_per_parcel"]), "replay/steps/0/days_saved_per_parcel")
+    f.derive("stock_dearer", one(real["cost_parts"]["stock"] - plan["extra_cost_parts"]["stock"]), "replay/steps/0/cost_parts/stock")
+    f.add("learning_step_days", "network/step_one_days_in_the_learning_months", one)
+    f.add("learning_orders", "network/learning_orders", whole)
+
+    # the solver and the simple rule
+    check, rules = net["solver_check"], net["greedy_under_random_assumptions"]
+    assert check["largest_gap"] < 1e-6 and check["prices_compared"] == check["greedy_same_cities"] == check["prices"] and rules["same_cities"] == rules["cases"], "the documents say that all methods agree"
+    f.derive("sets_tried", whole(check["sets_tried"]), "network/solver_check")
+    f.derive("largest_set", check["largest_set"], "network/solver_check")
+    f.derive("prices_tried", check["prices"], "network/solver_check")
+    f.derive("rule_cases", rules["cases"], "network/greedy_under_random_assumptions")
+    f.derive("rule_most", rules["most_warehouses"], "network/greedy_under_random_assumptions")
+    f.derive("stock_line_error", share(net["stock_line_largest_error"]), "network/stock_line_largest_error")
+    f.derive("stock_line_reais", two(max(abs(s["extra_cost"] - s["extra_cost_with_the_straight_line"]) for s in f.raw("plan/ladder"))), "plan/ladder")
+    f.derive("highest_price", load_config()["price_of_speed"]["highest"], "config/assumptions.json : price_of_speed")
+    f.derive("fifth_price", one(next(r["price"] for r in net["all_prices"] if len(r["warehouses"]) == 5)), "network/all_prices")
+    f.derive("fifth_city", city[next(r["warehouses"][-1] for r in net["all_prices"] if len(r["warehouses"]) == 5)], "network/all_prices")
+
+
+SEARCHED = 60                           # reais per day, as far as step 4 looks
+
+
+def _changes(rows, city):
+    """The large table: one assumption changed, everything else as before."""
+    def line(name, to, steps):
+        more, three = "、".join(city[c] for c in steps[-1]["warehouses"][1:]), len(steps[-1]["warehouses"]) == 3
+        return (name, to, city[steps[0]["warehouses"][0]], one(steps[0]["price"]), more if three else f"{more}；第三个到 {SEARCHED} 也不值得", one(steps[-1]["price"]) if three else "–")
+    out = [line("**基准值（什么都不改）**", "–", rows[0]["steps"])]
+    out += [line(r["assumption"], _value(r["value"], r["unit"], True), r["steps"]) for r in rows[1:]]
+    return table(["假设", "改成", "第一个仓", "从多少钱起", "第二、第三个仓", "三个都值得，从多少钱起"], "lllrlr", out)
+
+
+def about_the_shelves(f, city):
+    first, lists = f.raw("replay/steps/0"), f.raw("replay/lists_for_the_first_warehouse")
+    f.add("in_stock", "replay/steps/0/in_stock", share)
+    f.derive("in_stock_all", between([s["in_stock"] for s in f.raw("replay/steps")], share), "replay/steps")
+    f.derive("missing", share(1 - first["in_stock"]), "replay/steps/0/in_stock")
+    assert 1 - first["in_stock"] < STOP_AT - 0.04, "the pilot must not stop if everything goes as in the replay"
+    f.derive("stop_at", share(STOP_AT), "scripts/build_docs.py : STOP_AT, a judgement that must stay above the missing share in results/replay.json")
+    f.add("trial_in_stock", "network/trial_of_the_shelves/in_stock", share)
+    f.add("trial_weeks", "network/trial_of_the_shelves/weeks")
+    f.add("trial_orders", "network/trial_of_the_shelves/orders_on_the_list", whole)
+    f.add("leaving", "replay/steps/0/products_leaving_the_list_per_month", share)
+    assert {r["min_units"] for r in sorted(lists, key=lambda r: r["reais_per_day"])[:2]} == {2, 3}, "the documents say that 2 or 3 units are the best thresholds"
+    value = first["stock_value"]["RJ"]
+    f.derive("stock_left", share(value["not_on_the_list"] / value["last_day"]), "replay/steps/0/stock_value")
+    f.derive("list_table", table(["90 天卖出几件才算畅销品", "清单上几种商品", "整单都是畅销品的订单", "其中当时有货", "平均快几天", "每单多花", "每快一天多花"], "lrrrrrr", [
+        (f"{r['min_units']} 件" + ("（本项目）" if r["min_units"] == load_config()["assumptions"]["popular_min_units"]["base"] else ""), f"{r['products']:,}", share(r["on_the_list"]), share(r["in_stock"]),
+         two(r["days_saved"]), one(r["extra_cost"]), one(r["reais_per_day"])) for r in lists]), "replay/lists_for_the_first_warehouse")
+    f.derive("products_listed", whole(next(r["products"] for r in lists if r["min_units"] == 3)), "replay/lists_for_the_first_warehouse")
+    f.derive("slow_products", share(1 - next(r["products"] for r in lists if r["min_units"] == 3) / next(r["products"] for r in lists if r["min_units"] == 1)), "replay/lists_for_the_first_warehouse")
+    f.add("shelf_orders", "replay/orders_on_the_shelves_test", whole)
+    lane = f.raw("replay/heaviest_lane_tonnes_per_week")
+    assert lane < 1, "the documents say that no lane fills one tonne a week"
+    f.derive("heaviest_lane", one(lane), "replay/heaviest_lane_tonnes_per_week")
+
+
+def about_trouble(f, city):
+    results = f.raw("stress/results")
+    rows = []
+    for case in results["1"]:
+        a, b = results["1"][case], results["3"][case]
+        rows.append((case, days(a["step_one"]["avg_days"]), days(a["with_warehouses"]["avg_days"]), two(a["days_saved"]), days(b["with_warehouses"]["avg_days"]), two(b["days_saved"])))
+    f.derive("trouble_table", table(["情形", "只做第一步", "再开里约仓", "快几天", "再开 3 个仓", "快几天"], "lrrrrr", rows), "stress/results")
+    late = f.raw("stress/in_stock_when_new_stock_is_late")
+    f.derive("late_in_stock", between(list(late.values()), share), "stress/in_stock_when_new_stock_is_late")
+    f.add("new_stock_slower", "stress/new_stock_slower", one)
+    f.add("repeats", "stress/repeats")
+    times = [r["times"] for r in f.raw("stress/slower_by_distance")]
+    f.derive("slow_times", between(times), "stress/slower_by_distance")
+    f.derive("busiest_of_three", city[f.raw("stress/busiest/3")], "stress/busiest")
+    slow = results["1"]["长途运输变慢"]
+    f.derive("slow_step_days", one(slow["step_one"]["avg_days"]), "stress/results/1")
+    f.derive("slow_plan_days", one(slow["with_warehouses"]["avg_days"]), "stress/results/1")
+    grown, closed = results["1"]["需求涨三成"], results["3"]["最忙的仓停四周（只看这四周）"]
+    f.derive("growth_range", between([grown["days_saved_lowest"], grown["days_saved_highest"]], two), "stress/results/1")
+    f.derive("closed_range", between([closed["days_saved_lowest"], closed["days_saved_highest"]], two), "stress/results/3")
+    f.derive("growth_price", one(grown["extra_cost"] / grown["days_saved"]), "stress/results/1")
+
+
+def about_the_formulas(f, city):
     for key in ("start", "per_1000km", "per_kg", "per_kg_1000km", "per_extra_item"):
-        f.add(f"freight_{key}", "formulas", f"freight/{key}", one)
-    f.derive("freight_same_state", minus(f.raw("formulas", "freight/same_state")), "results/formulas.json : freight/same_state")
-    f.add("distance_share", "formulas", "freight_share_that_depends_on_distance", share)
-    f.add("days_power", "formulas", "days/power", two)
-    f.derive("half_distance", share(1 - f.raw("formulas", "days/days_when_distance_halves")), "results/formulas.json : days")
-    f.derive("same_state_faster", share(1 - f.raw("formulas", "days/same_state")), "results/formulas.json : days/same_state")
+        f.add(f"freight_{key}", f"formulas/freight/{key}", one)
+    f.derive("freight_same_state", one(-f.raw("formulas/freight/same_state")), "formulas/freight/same_state")
+    f.add("distance_share", "formulas/freight_share_that_depends_on_distance", share)
+    f.add("days_power", "formulas/days/power", two)
+    f.derive("half_distance", share(1 - f.raw("formulas/days/days_when_distance_halves")), "formulas/days")
+    f.derive("same_state_faster", share(1 - f.raw("formulas/days/same_state")), "formulas/days/same_state")
+    zone = f.raw("formulas/days/zone_level")
+    f.derive("rio_zone", share(zone["里约热内卢州"] / zone["米纳斯吉拉斯州"] - 1), "formulas/days/zone_level")
     rows = {}
-    for kind, label in (("freight_errors", "freight"), ("days_errors", "days")):
-        for r in f.raw("formulas", kind):
-            rows.setdefault(r["method"], {})[label] = r
+    for kind in ("freight", "days"):
+        for r in f.raw(f"formulas/{kind}_errors"):
+            rows.setdefault(r["method"], {})[kind] = r
     f.derive("formula_table", table(["方法", "运费误差，每条线路平均（雷亚尔）", "天数误差，每条线路平均（天）"], "lrr", [
-        (m, one(r["freight"]["same_level_route_error"]), two(r["days"]["same_level_route_error"])) for m, r in rows.items()]),
-        "results/formulas.json : freight_errors, days_errors")
-    f.add("routes_compared", "formulas", "days_errors/0/routes", plain)
-    ours = rows["本项目的公式"]
-    for label in ("days", "freight"):
-        f.derive(f"{label}_bias", minus(ours[label]["bias"]), f"results/formulas.json : {label}_errors")
-        f.derive(f"{label}_bias_share", share(abs(ours[label]["bias_share"])), f"results/formulas.json : {label}_errors")
+        (m, one(r["freight"]["same_level_route_error"]), two(r["days"]["same_level_route_error"])) for m, r in rows.items()]), "formulas/days_errors")
+    f.add("routes_compared", "formulas/days_errors/0/routes")
+    ours, median = rows["本项目的公式"], rows["同线路中位数（州到州）"]
+    assert round(ours["days"]["same_level_route_error"], 2) <= round(median["days"]["same_level_route_error"], 2) and ours["freight"]["same_level_route_error"] < median["freight"]["same_level_route_error"]
+    f.derive("days_error", one(ours["days"]["average_error"]), "formulas/days_errors")
+    f.derive("median_days_error", one(median["days"]["average_error"]), "formulas/days_errors")
+    f.derive("days_bias", one(ours["days"]["bias"]), "formulas/days_errors")
+    f.derive("median_days_bias", one(median["days"]["bias"]), "formulas/days_errors")
+    f.derive("freight_bias", one(-ours["freight"]["bias"]), "formulas/freight_errors")
 
-    check = "local_check/held_out/outside_sao_paulo"
-    f.add("local_orders", "formulas", f"{check}/local_orders", whole)
-    f.add("local_real_7", "formulas", f"{check}/real_within_7", share1)
-    f.add("local_formula_7", "formulas", f"{check}/formula_within_7", share1)
-    f.add("local_naive_7", "formulas", "local_check/held_out_with_distance_only_power/formula_within_7", share1)
-    learned = "local_check/learning_with_distance_only_power"
-    f.add("local_learn_orders", "formulas", f"{learned}/local_orders", whole)
-    f.add("local_learn_real_days", "formulas", f"{learned}/real_avg_days", one)
-    f.add("local_learn_naive_days", "formulas", f"{learned}/formula_avg_days", one)
-    for name, key in (("rio", "rio_as_origin"), ("minas", "minas_gerais_as_origin")):
-        f.add(f"{name}_parcels", "formulas", f"local_check/{key}/held_out/parcels", whole)
-        real, guess = (f.raw("formulas", f"local_check/{key}/held_out/{k}") for k in ("real_ratio", "formula_ratio"))
-        f.derive(f"{name}_real_faster", share(1 - real), f"results/formulas.json : local_check/{key}")
-        f.derive(f"{name}_formula", f"{'慢' if guess >= 1 else '快'} {abs(guess - 1):.0%}", f"results/formulas.json : local_check/{key}")
-    gaps = [f.raw("formulas", f"local_check/{p}/local_freight_outside_sao_paulo") for p in ("learning", "held_out")]
-    f.derive("local_freight_gap", between(*(one(g["real_avg_freight"] - g["formula_avg_freight"]) for g in gaps)),
-             "results/formulas.json : local_freight_outside_sao_paulo")
-    f.derive("northeast_local_orders", sum(f.raw("formulas", f"local_check/northeast/{p}/0/local_orders") for p in ("learning", "held_out")),
-             "results/formulas.json : local_check/northeast")
+    check = "formulas/local_check"
+    f.add("local_orders", f"{check}/held_out/outside_sao_paulo/local_orders", whole)
+    f.add("local_real_7", f"{check}/held_out/outside_sao_paulo/real_within_7", share1)
+    f.add("local_formula_7", f"{check}/held_out/outside_sao_paulo/formula_within_7", share1)
+    f.add("local_simple_7", f"{check}/held_out/outside_sao_paulo_distance_only/formula_within_7", share1)
+    f.add("sp_real_7", f"{check}/held_out/sao_paulo/real_within_7", share)
+    f.add("sp_formula_7", f"{check}/held_out/sao_paulo/formula_within_7", share)
+    f.add("learn_local_orders", f"{check}/learning/outside_sao_paulo/local_orders", whole)
+    f.add("learn_real_days", f"{check}/learning/outside_sao_paulo/real_avg_days", one)
+    f.add("learn_simple_days", f"{check}/learning/outside_sao_paulo_distance_only/formula_avg_days", one)
+    near = {r["city"]: r for r in f.raw("formulas/planned_against_real_local_parcels")}
+    f.derive("local_table", table(["城市", "真实的本地包裹", "方案里改从仓发的包裹", "运输天数：真实", "运输天数：方案", "运费：真实", "运费：方案"], "lrrrrrr", [
+        (city[c], f"{near[c]['real_parcels']:,}", f"{near[c]['planned_parcels']:,}", two(near[c]["real_days"]), two(near[c]["planned_days"]), one(near[c]["real_freight"]), one(near[c]["planned_freight"])) for c in ("RJ", "SP", "MG")]),
+        "formulas/planned_against_real_local_parcels")
+    assert "BA" not in near and all(near[c]["planned_days"] >= near[c]["real_days"] and near[c]["planned_freight"] >= near[c]["real_freight"] for c in ("RJ", "SP", "MG")), "the documents say that the plan is on the safe side there"
+    rio = f.raw("formulas/rio_as_origin")
+    f.derive("rio_origin_parcels", whole(rio["parcels"]), "formulas/rio_as_origin")
+    f.derive("rio_origin_real", share(1 - rio["real_ratio"]), "formulas/rio_as_origin")
+    f.derive("rio_origin_formula", share(rio["formula_ratio"] - 1), "formulas/rio_as_origin")
 
 
 def about_demand(f):
-    f.add("demand_method", "demand", "chosen_method", plain)
-    known = {r["method"]: r for r in f.raw("demand", "result_known_on_decision_day")}
-    later = {r["method"]: r for r in f.raw("demand", "result_known_only_later")}
-    f.derive("demand_table", table(
-        ["方法", "决策日已经知道结果：误差", "起点数", "决策日以后才知道结果：误差", "起点数"], "lrrrr",
-        [(m, share1(known[m]["total_error"]), known[m]["starts"], share1(later[m]["total_error"]), later[m]["starts"]) for m in known]),
-        "results/demand.json")
+    known = {r["method"]: r for r in f.raw("demand/result_known_on_decision_day")}
+    later = {r["method"]: r for r in f.raw("demand/result_known_only_later")}
+    f.derive("demand_table", table(["方法", "决策日已经知道结果：误差", "起点数", "决策日以后才知道结果：误差", "起点数"], "lrrrr", [
+        (m, share1(known[m]["total_error"]), known[m]["starts"], share1(later[m]["total_error"]), later[m]["starts"]) for m in known]), "demand")
+    f.add("demand_method", "demand/chosen_method")
     chosen, trees = f.values["demand_method"], "梯度提升树（机器学习）"
-    before = [known[m]["total_error"] for m in known if known[m]["starts"] == known[chosen]["starts"]]
-    f.derive("demand_errors_before", f"{share1(min(before))} 到 {share1(max(before))}", "results/demand.json : result_known_on_decision_day")
-    f.derive("trees_too_high", share(later[trees]["country_bias"]), "results/demand.json : result_known_only_later")
-    f.add("last_year_starts", "demand", "result_known_on_decision_day/0/starts", whole)
-    assert len(before) == 3 and max(before) - min(before) < 0.015, "the documents say that three methods are about equally good before the decision day"
-    assert later[chosen]["total_error"] < 0.7 * later[trees]["total_error"], "the documents say that the simple method is clearly better afterwards"
-    f.add("forecast_week", "demand", "forecast_total_per_week", whole)
-    f.add("actual_week", "demand", "actual_total_per_week_in_test", whole)
-    f.derive("peak_times", one(f.raw("demand", "highest_week/orders") / _average_before(f.raw("demand", "national_by_week"), "2017-11-20")),
-             "results/demand.json : national_by_week, week of 2017-11-20 against the 8 weeks before")
-
-
-def about_the_choice(f, city, state):
-    n = lambda path: f.raw("network", path)
-    plans = {p["count"]: p for p in n("plans")}
-    chosen = f.raw("plan", "recommended")
-    assert sorted(chosen["warehouses"]) == sorted(DESCRIBED), "the documents describe another plan: rewrite the templates"
-    count = chosen["count"]
-    f.derive("plan_count", count, "results/plan.json : recommended/count")
-    f.derive("plan_zh", NUMERALS[count], "results/plan.json : recommended/count")
-    f.derive("plan_cities", city.list(chosen["warehouses"]), "results/plan.json : recommended/warehouses")
-    f.add("target", "network", "target_share_in_time", share1)
-    f.derive("learning_in_time", share1(n("today/share_in_time")), "results/network.json : today")
-    f.derive("plan_learning_in_time", share1(chosen["share_in_time"]), "results/plan.json : recommended")
-    f.derive("plan_margin", one(100 * (chosen["share_in_time"] - n("target_share_in_time"))), "results/plan.json, results/network.json : target_share_in_time")
-    f.derive("plan_learning_cost", one(chosen["cost_per_order"]), "results/plan.json : recommended")
-
-    # how firm is the choice?
-    sets = {s["count"]: s for s in n("fastest_sets")}
-    f.derive("pair_best", share1(sets[2]["fastest"]["share_in_time"]), "results/network.json : fastest_sets, 2 cities")
-    f.derive("pair_best_cities", city.list(sets[2]["fastest"]["cities"]), "results/network.json : fastest_sets, 2 cities")
-    f.derive("trios_tried", whole(sets[3]["sets_tried"]), "results/network.json : fastest_sets, 3 cities")
-    f.derive("trios_that_can", sets[3]["sets_that_reach_the_target"], "results/network.json : fastest_sets, 3 cities")
-    f.derive("trio_second", share1(sets[3]["second_fastest"]["share_in_time"]), "results/network.json : fastest_sets, 3 cities")
-    f.derive("trio_second_cities", city.list(sets[3]["second_fastest"]["cities"]), "results/network.json : fastest_sets, 3 cities")
-    again = "redraw_learning_weeks"
-    f.add("redraws", "network", f"{again}/draws", plain)
-    f.add("learning_weeks", "network", f"{again}/learning_weeks", plain)
-    f.add("redraw_reach", "network", f"{again}/recommended/share_that_reaches_the_target", share)
-    f.add("redraw_pair_reach", "network", f"{again}/fastest_by_count/2/share_that_reaches_the_target", share)
-    f.derive("redraw_same_trio", share(n(f"{again}/fastest_by_count/3/how_often").get("+".join(sorted(DESCRIBED)), 0) / n(f"{again}/draws")), f"results/network.json : {again}")
-    tried = [*n("targets"), *n("hand_over"), *n("one_at_a_time"), *n("wide_grid/rows"), *(r["cheapest"] for r in n("volume/rows"))]
-    assert all("SP" in r["warehouses"] for r in tried if r["warehouses"]), "the documents say that Sao Paulo is needed in every case tried"
-    levels = [t for t in n("targets") if t["warehouses"]]
-    f.derive("target_table", table(["7 天送达率目标", "最省的达标方案", "每单费用（雷亚尔）"], "llr", [
-        (f"**{share1(t['target'])}（本项目）**" if t["is_ours"] else share1(t["target"]), city.list(t["warehouses"]) if t["warehouses"] else "8 个仓也做不到",
-         one(t["cost_per_order"]) if t["warehouses"] else "–") for t in n("targets")]), "results/network.json : targets")
-    pair_target = max(t["target"] for t in levels if t["count"] == 2)
-    f.derive("pair_target", share(pair_target), "results/network.json : targets")
-    speed = {(h["ready_days"], h["pickup_days_per_week"]): h for h in n("hand_over")}
-    ours = (load_config()["assumptions"]["warehouse_dispatch_days"]["base"], load_config()["assumptions"]["pickup_days_per_week"]["base"])
-    f.derive("hand_over_table", table(["仓库备好货要多久", "承运商一周来几天", "平均多久交出去", "最省的达标方案", "每单费用（雷亚尔）"], "lrrlr", [
-        ("{} 天{}".format(plain(h["ready_days"]), "（本项目）" if key == ours else ""), h["pickup_days_per_week"], f"{h['average_wait_days']:.1f} 天",
-         city.list(h["warehouses"]) if h["warehouses"] else "8 个仓也做不到", one(h["cost_per_order"]) if h["warehouses"] else "–")
-        for key, h in speed.items()]), "results/network.json : hand_over")
-    f.derive("wait_days", one(speed[ours]["average_wait_days"]), "results/network.json : hand_over")
-    f.derive("daily_pickup_cities", city.list(speed[(1.0, 7)]["warehouses"]), "results/network.json : hand_over, pick-up every day")
-    f.derive("daily_pickup_zh", {1: "一", 2: "两"}.get(speed[(1.0, 7)]["count"], NUMERALS[speed[(1.0, 7)]["count"]]), "results/network.json : hand_over, pick-up every day")
-    slower = 1.5                                            # the first step slower than ours that changes the plan a lot
-    f.derive("later_ready_days", plain(speed[(slower, 5)]["ready_days"]), "results/network.json : hand_over")
-    f.derive("later_ready_zh", NUMERALS[speed[(slower, 5)]["count"]], "results/network.json : hand_over, ready after 1.5 days")
-    assert speed[(2.0, 5)]["warehouses"] is None, "the documents say that two days are too slow for any plan with 8 warehouses"
-
-    # checks of the solver and simple rules
-    f.add("small_cases", "network", "small_case_check/cases", plain)
-    f.add("small_same", "network", "small_case_check/same_answer", plain)
-    f.derive("sets_tried", whole(sum(r["sets_tried"] for r in n("full_case_check"))), "results/network.json : full_case_check")
-    rules = "rules_against_integer_programme"
-    f.add("rule_cases", "network", f"{rules}/cases_solved", plain)
-    f.add("greedy_same_cities", "network", f"{rules}/greedy_same_cities", plain)
-    f.add("greedy_gap", "network", f"{rules}/greedy/average_gap", "{:.2%}".format)
-    f.add("greedy_worst", "network", f"{rules}/greedy/largest_gap", share1)
-    f.add("search_saving", "network", "methods/局部搜索（完整费用）/saving_found", two)
-    assert sorted(n("methods/贪心法/warehouses")) == sorted(DESCRIBED), "the documents say that the greedy rule finds the same cities"
-
-    # sweeps
-    f.add("grid_cases", "network", "wide_grid/cases", plain)
-    f.derive("grid_ours", share(min(n(f"wide_grid/share_with_city/{c}") for c in DESCRIBED)), "results/network.json : wide_grid/share_with_city")
-    f.add("grid_small_cases", "network", "wide_grid/sample_volume_cases", plain)
-    f.add("grid_small_dearer", "network", "wide_grid/sample_volume_cases_dearer_than_today", plain)
-    fee, truck = (load_config()["assumptions"][key] for key in ("site_fee_month", "shared_truck_tonne_km"))
-    f.derive("grid_fees", f"{fee['low']:,} 到 {fee['high']:,}", "config/assumptions.json : site_fee_month")
-    f.derive("grid_trucks", f"{truck['low']} 到 {truck['high']}", "config/assumptions.json : shared_truck_tonne_km")
-    sweep = n("one_at_a_time")
-    f.derive("sensitivity_table", _sensitivity(sweep, city), "results/network.json : one_at_a_time")
-    timing = ("warehouse_dispatch_days", "pickup_days_per_week")
-    assert all(sorted(r["warehouses"] or []) == sorted(DESCRIBED) for r in sweep if r["key"] not in timing), "the documents say that only the hand-over speed changes the plan"
-    grown = next(x for x in n("volume/rows") if x["volume"] == 1.3)
-    assert sorted(grown["cheapest_that_meets_target"]["warehouses"]) == sorted(DESCRIBED), "the documents say that 30% more demand leads to the same cities"
-    f.derive("swaps_tried", len(n("swap_one_city")), "results/network.json : swap_one_city")
-    assert all(s["extra_cost"] > 0 and not s["meets_target"] for s in n("swap_one_city")), "the documents say that every swap is dearer and too slow"
-
-    # stock
-    f.add("stock_times", "network", "stock_check/times_one_warehouse", one)
-    f.derive("stock_kept", share(min(n("stock_check/share_of_products_kept").values())), "results/network.json : stock_check/share_of_products_kept, smallest warehouse")
-    f.add("stock_root", "network", "stock_check/times_by_the_square_root_rule", one)
-    f.derive("stock_strict_extra", one(n("stock_check/plan_if_every_product_reaches_the_rate") - n("stock_check/plan")), "results/network.json : stock_check")
-
-    # which states each warehouse serves
-    for code in DESCRIBED:
-        name = code.lower()
-        f.derive(f"{name}_states", "、".join(state[s] for s in chosen["serves"][code]), "results/plan.json : recommended/serves")
-        if code == "RJ":
-            assert chosen["serves"][code] == ["RJ"], "the documents say that this warehouse serves its own state only"
-        else:
-            f.derive(f"{name}_state_count", len(chosen["serves"][code]), "results/plan.json : recommended/serves")
-        f.derive(f"{name}_share", share(chosen["order_share"][code]), "results/plan.json : recommended/order_share")
-    easy = [r for r in n("borderline_states") if abs(r["extra_cost_per_order"]) < 0.7 and r["keeps_target"]]
-    assert all((r["now"], r["other"]) == ("MG", "SP") for r in easy), "the documents describe these states as moves from Belo Horizonte to Sao Paulo"
-    f.derive("borderline", "、".join(state[r["state"]] for r in easy), "results/network.json : borderline_states, |extra cost| < 0.7 and target still met")
-    f.derive("borderline_cost", ceil1(max(abs(r["extra_cost_per_order"]) for r in easy)), "results/network.json : borderline_states")
-
-
-def about_volume(f):
-    planned, later = f.raw("network", "volume"), f.raw("volume_on_held_out_orders", "today_cost")
-    where = "results/volume_on_held_out_orders.json and results/network.json : volume"
-    both = lambda path, form: between(*sorted((form(f.raw("volume_on_held_out_orders", path)), form(f.raw("network", f"volume/{path}"))), key=lambda t: float(t.split()[0])))
-    many = "orders_per_month_from_which_this_many_warehouses_or_more_are_cheapest"
-    f.derive("second_pays", both(f"{many}/2", wan), where)
-    f.derive("five_pay", both(f"{many}/5", wan0), where)
-    even = "orders_per_month_when_some_network_costs_no_more_than_today"
-    f.derive("network_pays", both(even, wan0), where)
-    f.derive("network_pays_count", between(*map(str, sorted((f.raw("volume_on_held_out_orders", "warehouses_of_that_network"), planned["warehouses_of_that_network"])))), where)
-    lowest = f.raw("volume_on_held_out_orders", "lowest_possible_cost_of_the_recommended_plan")
-    assert lowest > later and planned["recommended_plan"]["lowest_possible_cost"] > planned["recommended_plan"]["today_cost"], "the documents say that the plan never costs less than today"
-    f.derive("plan_floor", one(lowest), "results/volume_on_held_out_orders.json : lowest_possible_cost_of_the_recommended_plan")
-
-
-def about_the_replay(f, city):
-    r = lambda path: f.raw("replay", path)
-    count = f.raw("plan", "recommended/count")
-    for key, name in ((TODAY, "today"), (QUICK, "quick"), (ONE, "one"), (PLAN, "plan"), (POPULAR, "popular"), (BOTH, "both")):
-        f.add(f"{name}_days", "replay", f"networks/{key}/avg_days", one)
-        f.add(f"{name}_p90", "replay", f"networks/{key}/p90_days", one)
-        f.add(f"{name}_in_time", "replay", f"networks/{key}/share_in_time", share)
-        f.add(f"{name}_cost", "replay", f"networks/{key}/cost_per_order", one)
-    gap = "difference of the two rounded values"
-    for name in ("quick", "plan", "popular"):
-        f.derive(f"{name}_faster", one(f.shown("today_days") - f.shown(f"{name}_days")), gap)
-    for name in ("one", "plan", "popular", "both"):
-        f.derive(f"{name}_dearer", one(f.shown(f"{name}_cost") - f.shown("today_cost")), gap)
-    assert f.shown("quick_faster") > f.shown("plan_faster") / 2, "the documents say that step one gives more than half of the gain"
-    for name in ("one", "plan", "both"):
-        f.derive(f"{name}_after_quick", one(f.shown("quick_days") - f.shown(f"{name}_days")), gap)
-    f.derive("plan_dearer_share", share(r(f"networks/{PLAN}/cost_per_order") / r(f"networks/{TODAY}/cost_per_order") - 1), "results/replay.json : networks")
-    for name, path in (("plan_interval", f"paired_with_today/{PLAN}"), ("plan_after_quick_interval", f"after_step_one/{PLAN}")):
-        pair = r(f"{path}/avg_days")
-        f.derive(name, f"{abs(pair['high']):.1f} 到 {abs(pair['low']):.1f}", f"results/replay.json : {path}")
-    f.add("popular_share", "replay", "popular_coverage/3", share)
-    f.derive("slow_products", share(1 - r("popular_products") / r("all_products")), "results/replay.json")
-    f.add("today_prep", "replay", "today_time_parts/prep_days", one)
-    f.add("today_transit", "replay", "today_time_parts/transit_days", one)
-    f.add("quick_sellers", "replay", "handed_over_by_the_next_working_day/held_out", share)
-    f.derive("plan_points", round(100 * (r(f"networks/{PLAN}/share_in_time") - r(f"networks/{TODAY}/share_in_time"))), "results/replay.json : networks")
-    f.derive("sample_month", whole(round(r("all_orders_per_month"), -2)), "results/replay.json : all_orders_per_month")
-    f.add("today_km", "replay", f"networks/{TODAY}/avg_km", whole)
-    f.add("tonnes_week", "replay", "tonnes_per_week_all_orders", one)
-    lanes = {lane: tonnes for lane, (tonnes, _) in r(f"lanes_tonnes_and_tonne_km_per_week/{count}").items()}
-    f.derive("largest_lane", one(max(lanes.values())), "results/replay.json : lanes_tonnes_and_tonne_km_per_week")
-
-    # where the money goes
-    parts = {name: r(f"networks/{key}/cost_parts") for name, key in (("today", TODAY), ("popular", POPULAR), ("plan", PLAN))}
-    labels = (("parcel_freight", "快递运费"), ("linehaul", "入仓运输（卖家到仓）"), ("handling", "仓内处理"), ("building", "开仓费和场地"), ("stock", "备货的库存费用"))
-    f.derive("cost_table", table(["每单费用（雷亚尔）", "今天", "只有畅销品入仓", "全部商品入仓"], "lrrr", [
-        (label, *(one(parts[name][k]) for name in parts)) for k, label in labels]
-        + [("**合计**", *(f"**{f.values[name + '_cost']}**" for name in parts))]), "results/replay.json : networks/*/cost_parts")
-    f.derive("parcel_saved", one(float(one(parts["today"]["parcel_freight"])) - float(one(parts["plan"]["parcel_freight"]))), "results/replay.json")
-    f.derive("handling_and_linehaul", one(float(one(parts["plan"]["linehaul"])) + float(one(parts["plan"]["handling"]))), "results/replay.json")
-    f.derive("building_and_stock", one(float(one(parts["plan"]["building"])) + float(one(parts["plan"]["stock"]))), "results/replay.json")
-
-    regions = {x["name"]: x["days"] for x in r("by_region_and_count")}
-    for name, key in (("northeast", "东北部"), ("north", "北部")):
-        f.derive(f"{name}_today", one(regions[key][0]), "results/replay.json : by_region_and_count")
-    f.derive("northeast_five", one(regions["东北部"][5]), "results/replay.json : by_region_and_count")
-    for code in ("RJ", "MG"):
-        for which, n in (("today", "0"), ("plan", str(count))):
-            f.derive(f"{code.lower()}_{which}_days", one(r(f"by_state/{n}/{code}/0")), "results/replay.json : by_state")
-            f.derive(f"{code.lower()}_{which}_in_time", share(r(f"by_state/{n}/{code}/1")), "results/replay.json : by_state")
-    f.add("five_days", "replay", "by_count/5/avg_days", one)
-    f.derive("five_added", city.list(set(r("by_count/5/warehouses")) - set(DESCRIBED)), "results/replay.json : by_count/5")
-    f.derive("count_table", _count_table(r("by_count"), r(f"networks/{TODAY}"), city), "results/replay.json : by_count")
-    f.add("average_use_sp", "replay", f"by_count/{count}/capacity_use/SP/average", share)
-    f.add("peak_use_sp", "replay", f"by_count/{count}/capacity_use/SP/highest_week", share)
-    f.derive("average_use_others", between(*(share(v) for v in sorted(r(f"by_count/{count}/capacity_use/{c}/average") for c in ("RJ", "MG")))), "results/replay.json : by_count")
-
-    # the planning rule applied to the later months
-    later = "rule_on_later_months"
-    one_enough = r(f"{later}/cheapest_plan_for_that_target")
-    assert one_enough["warehouses"] == ["SP"] and r(f"{later}/cheapest_plan_for_twice_the_share")["warehouses"] is None, "rewrite the paragraph about the later months"
-    f.derive("later_one_in_time", share(one_enough["share_in_time"]), f"results/replay.json : {later}")
-    f.add("later_twice", "replay", f"{later}/twice_the_share_of_these_months", share)
-    f.add("later_all_open", "replay", f"{later}/share_in_time_with_all_27_cities_open", share)
-
-
-def about_stress(f):
-    ours = f.raw("stress", "recommended")
-    for case, name in ((CLOSED, "closed"), (SLOW, "slow")):
-        for who, short in (("今天", "today"), (ours, "plan"), (QUICK.replace(TODAY, "今天"), "quick")):
-            f.add(f"{name}_{short}_days", "stress", f"results/{case}/{who}/avg_days/average", one)
-    f.add("growth_plan_days", "stress", f"results/{GROWTH}/{ours}/avg_days/average", one)
-    for case, name in ((CALM, "calm"), (GROWTH, "growth")):
-        f.add(f"{name}_plan_cost", "stress", f"results/{case}/{ours}/cost_per_order/average", one)
-    for case in f.raw("stress", "results"):
-        assert f.raw("stress", f"results/{case}/{ours}/against_today/avg_days/high") < 0, "the documents say that the plan is faster than today in every case"
-    f.add("futures", "stress", "futures", plain)
-    others = [f.raw("stress", f"closing_each_warehouse/{c}/avg_days/average") for c in ("RJ", "MG")]
-    f.derive("closed_other_days", between(*sorted(map(one, others))), "results/stress.json : closing_each_warehouse")
-    f.add("over_capacity", "stress", f"results/{CALM}/{ours}/futures_over_capacity", share)
-    late = f.raw("stress", "in_stock_when_replenishment_is_slow")
-    f.derive("in_stock_slow", f"{min(late.values()):.0%} 到 {max(late.values()):.0%}", "results/stress.json : in_stock_when_replenishment_is_slow")
+    close = [known[m]["total_error"] for m in known if known[m]["starts"] == known[chosen]["starts"]]
+    assert len(close) == 3 and max(close) - min(close) < 0.015 and later[chosen]["total_error"] < 0.7 * later[trees]["total_error"], "the documents say: equally good before, the simple one better afterwards"
+    f.derive("trees_too_high", share(later[trees]["country_bias"]), "demand/result_known_only_later")
+    f.add("last_year_starts", "demand/result_known_on_decision_day/0/starts")
+    f.add("forecast_week", "demand/forecast_total_per_week", whole)
+    f.add("actual_week", "demand/actual_total_per_week_in_test", whole)
 
 
 def about_the_diagnosis(f):
-    clear, mild = "hidden_problem_test", "hidden_problem_test_smaller_problems"
-    f.add("hidden_count", "diagnosis", f"{clear}/rule/planted", whole)
+    clear, mild = "diagnosis/hidden_problem_test", "diagnosis/hidden_problem_test_smaller_problems"
+    f.add("hidden_count", f"{clear}/rule/planted", whole)
     for test, name in ((clear, "hidden"), (mild, "mild")):
-        f.add(f"{name}_found", "diagnosis", f"{test}/rule/found_share", share)
-        f.add(f"{name}_cause", "diagnosis", f"{test}/right_cause_share_of_found", share)
-        sizes = f.raw("diagnosis", f"{test}/sizes")
-        f.derive(f"{name}_seller_days", "{} 到 {}".format(*sizes["seller_days"]), f"results/diagnosis.json : {test}/sizes")
-        f.derive(f"{name}_slower", " 到 ".join(share(v - 1) for v in sizes["slower"]), f"results/diagnosis.json : {test}/sizes")
-    f.add("hidden_right", "diagnosis", f"{clear}/rule/flags_that_were_right", share)
-    f.add("naive_found", "diagnosis", f"{clear}/naive_rule/found_share", share)
-    f.add("naive_right", "diagnosis", f"{clear}/naive_rule/flags_that_were_right", share)
-    for path, name in (("ten_slow_weeks_from_12_february", "early"), ("five_weeks_before", "before"), ("weeks_of_28_may_and_4_june", "after")):
+        f.add(f"{name}_found", f"{test}/rule/found_share", share)
+        f.add(f"{name}_cause", f"{test}/right_cause_share_of_found", share)
+        sizes = f.raw(f"{test}/sizes")
+        f.derive(f"{name}_seller_days", "{} 到 {}".format(*sizes["seller_days"]), f"{test}/sizes")
+        f.derive(f"{name}_slower", " 到 ".join(share(v - 1) for v in sizes["slower"]), f"{test}/sizes")
+    f.add("hidden_right", f"{clear}/rule/flags_that_were_right", share)
+    f.add("naive_found", f"{clear}/naive_rule/found_share", share)
+    f.add("naive_right", f"{clear}/naive_rule/flags_that_were_right", share)
+    for path, name in (("ten_slow_weeks_from_12_february", "early"), ("four_weeks_before", "before"), ("first_week_of_the_stoppage", "first"), ("two_weeks_after_that", "after")):
         for key in ("checked", "flagged"):
-            f.add(f"event_{name}_{key}", "diagnosis", f"weekly_2018/{path}/{key}", plain)
-    months = {m["month_name"]: m for m in f.raw("diagnosis", "real_by_month")}
+            f.add(f"event_{name}_{key}", f"diagnosis/weekly_2018/{path}/{key}")
+    assert int(f.values["event_before_flagged"]) == int(f.values["event_first_flagged"]) == 0
+    months = {m["month_name"]: m for m in f.raw("diagnosis/real_by_month")}
     for month, name in (("2017-12", "december"), ("2018-05", "may"), ("2018-06", "june")):
         for key in ("checked", "flagged"):
-            f.derive(f"{name}_{key}", months[month][key], "results/diagnosis.json : real_by_month")
-    example = next(x for x in f.raw("diagnosis", "real_examples") if x["route"] == "SP→RJ" and x["month"] == "2018-03")
-    f.derive("diagnosis_example", example["text"], "results/diagnosis.json : real_examples")
+            f.derive(f"{name}_{key}", months[month][key], "diagnosis/real_by_month")
+    f.add("diagnosis_example", "diagnosis/largest_real_flag")
 
 
-def _average_before(weeks, week, window=8):
-    names = sorted(weeks)
-    at = names.index(week)
-    return sum(weeks[w] for w in names[at - window:at]) / window
-
-
-def _count_table(by_count, today, city):
-    row = lambda label, cities, p: (label, cities, one(p["avg_days"]), share(p["share_in_time"]), one(p["cost_per_order"]))
-    return table(["仓数", "城市", "平均天数", "7 天内送达", "每单费用（雷亚尔）"], "rlrrr",
-                 [row("0（今天）", "–", today)] + [row(n, city.list(p["warehouses"]), p) for n, p in by_count.items()])
-
-
-def _value(value, unit):
-    return f"{value:.0%}" if unit.startswith("比例") else f"{value:,.6g}"
-
-
-def _with_unit(value, unit):
-    return _value(value, unit) + ("" if unit.startswith("比例") else f" {unit}")
-
-
-def _sensitivity(rows, city):
-    base = rows[0]
-    assert base["key"] == "base"
-    lines = [("**基准值（什么都不改）**", "–", f"**{city.list(base['warehouses'])}**", f"**{one(base['cost_per_order'])}**", "–")]
-    for r in rows[1:]:
-        if r["warehouses"] is None:
-            answer, cost, change = "8 个仓也做不到", "–", "–"
+def about_the_tests(f):
+    for name, key in (("bugs_planted", "planted"), ("bugs_caught", "caught"), ("tests", "tests")):
+        if (RESULTS / "planted_bugs.json").exists():
+            f.add(name, f"planted_bugs/{key}")
         else:
-            answer = "不变" if sorted(r["warehouses"]) == sorted(base["warehouses"]) else city.list(r["warehouses"])
-            cost = one(r["cost_per_order"])
-            gap = round(float(cost) - float(one(base["cost_per_order"])), 1)
-            change = f"{gap:+.1f}" if gap else "0"
-        lines.append((r["assumption"], _with_unit(r["value"], r["unit"]), answer, cost, change))
-    return table(["假设", "改成", "最省的达标方案", "每单费用（雷亚尔）", "比基准值"], "lllrr", lines)
+            f.derive(name, "（还没有运行）", "planted_bugs")
+
+
+def _value(value, unit, with_unit=False):
+    if unit.startswith("比例"):
+        return f"{value:.0%}"
+    return f"{value:,.6g}" + (f" {unit}" if with_unit else "")
 
 
 def _assumptions():
     rows = []
     for item in load_config()["assumptions"].values():
         why = item["why"] + (f"（[出处]({item['source']})）" if item["source"] else "")
-        rows.append((item["name"], _with_unit(item["base"], item["unit"]), f"{_value(item['low'], item['unit'])} 到 {_value(item['high'], item['unit'])}", why))
+        rows.append((item["name"], _value(item["base"], item["unit"], True), f"{_value(item['low'], item['unit'])} 到 {_value(item['high'], item['unit'])}", why))
     return table(["假设", "基准值", "试过的范围", "理由"], "llll", rows)
 
 
@@ -462,7 +418,7 @@ def fill(text, values):
 
 def render_all():
     values = collect().values
-    return {TARGETS[name]: fill((TEMPLATES / name).read_text(encoding="utf-8"), values) for name in TARGETS if (TEMPLATES / name).exists()}
+    return {path: fill((TEMPLATES / name).read_text(encoding="utf-8"), values) for name, path in TARGETS.items()}
 
 
 def main():

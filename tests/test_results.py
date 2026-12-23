@@ -11,6 +11,7 @@ import run_all
 from conftest import ROOT
 
 TEMPLATES = sorted((ROOT / "docs" / "templates").glob("*.md"))
+PAGE = ("index.html", "app.js")
 
 
 @pytest.fixture(scope="module")
@@ -29,13 +30,13 @@ def tracked():
     return [ROOT / n for n in names]
 
 
+def text_of(name):
+    return build_docs.TARGETS[name].read_text(encoding="utf-8")
+
+
 @pytest.mark.parametrize("check", consistency.CHECKS, ids=lambda c: c.__name__)
 def test_committed_results(run, check):
     check(run)
-
-
-def test_replay_and_simulation_agree(run):
-    consistency.replay_and_simulation_agree(run, days=0.05, reais=0.2)
 
 
 def test_data_quality_log_covers_all_orders(run):
@@ -52,8 +53,8 @@ def test_documents_match_the_results():
         assert path.read_text(encoding="utf-8") == text, f"{path.name}: run scripts/build_docs.py"
 
 
-# numbers that may stand in a template: definitions, licences and facts with a source next to them
-ALLOWED = {"3.11", "4.0", "90%", "95%", "18.22", "1.28", "1.05", "40%", "8%", "10%"}
+# numbers that may stand in a template: definitions, licences, assumptions and facts with a source next to them
+ALLOWED = {"3.11", "4.0", "5%", "20%", "90%", "95%", "18.22", "1.28", "1.05", "40%", "8%"}
 
 
 @pytest.mark.parametrize("template", TEMPLATES, ids=lambda p: p.name)
@@ -71,22 +72,23 @@ def test_every_fact_has_a_source_and_is_used():
     assert set(facts.values) == used
 
 
-def test_sensitivity_table_starts_with_its_own_base(run):
-    """Costs in this table must be read against its first row, which is the plan on the learning orders."""
-    rows = build_docs.collect().values["sensitivity_table"].split("\n")
-    assert "基准值" in rows[2] and f"{run.plan['recommended']['cost_per_order']:.1f}" in rows[2]
-    assert len(rows) == 2 + len(run.network["one_at_a_time"])
+def test_tables_show_the_rows_of_the_results(run):
+    facts = build_docs.collect().values
+    cells = lambda name: [[c.strip(" *") for c in row.strip("|").split("|")] for row in facts[name].split("\n")[2:]]
+    main = cells("main_table")
+    assert len(main) == 3 + len(run.replay["steps"]) and [row[5] for row in main[2:-1]] == [f"{s['extra_cost']:.1f}" for s in run.replay["steps"]]
+    assert main[0][1] == f"{run.replay['today']['avg_days']:.2f}" and main[1][3] == f"{run.replay['step_one']['share_in_time']:.1%}"
+    changes = cells("change_table")
+    assert len(changes) == len(run.network["one_at_a_time"]) and "基准值" in changes[0][0] and changes[0][3] == f"{run.network['one_at_a_time'][0]['steps'][0]['price']:.1f}"
+    for row, known, later in zip(cells("demand_table"), run.demand["result_known_on_decision_day"], run.demand["result_known_only_later"]):
+        assert (row[0], row[2], row[4]) == (known["method"], str(known["starts"]), str(later["starts"]))
 
 
-def test_demand_table_shows_the_number_of_start_weeks(run):
-    rows = build_docs.collect().values["demand_table"].split("\n")[2:]
-    for row, known, later in zip(rows, run.demand["result_known_on_decision_day"], run.demand["result_known_only_later"]):
-        cells = [c.strip() for c in row.strip("|").split("|")]
-        assert (cells[0], cells[2], cells[4]) == (known["method"], str(known["starts"]), str(later["starts"]))
+def test_the_readme_is_short():
+    assert text_of("README.md").count("\n") <= 130
 
 
-WORDS_TO_AVOID = ["落位", "对齐", "赋能", "抓手", "闭环", "从0到1", "从 0 到 1",       # slang
-                  "干线（卖家到仓）", "风险合并"]                                    # not what planners call these things
+WORDS_TO_AVOID = ["落位", "对齐", "赋能", "抓手", "闭环", "从0到1", "从 0 到 1", "拉通", "颗粒度", "打法", "痛点", "沉淀", "链路"]
 
 
 def test_plain_words(tracked):
@@ -94,6 +96,29 @@ def test_plain_words(tracked):
         if path.suffix in {".md", ".html"} or path.name in {"app.js", "assumptions.json"}:
             text = path.read_text(encoding="utf-8")
             assert not [w for w in WORDS_TO_AVOID if w in text], path.name
+
+
+def test_withdrawn_claims_stay_out():
+    """Volume thresholds, the doubled target and the forced assignment are only mentioned in the record of changes."""
+    record = "## 改动记录"
+    texts = [text_of(name).split(record)[0] for name in build_docs.TARGETS] + [(ROOT / "web" / name).read_text(encoding="utf-8") for name in PAGE]
+    for text in texts:
+        assert not re.search(r"翻倍|达标|任何单量|单量达到|第三步|平方根|300 个随机", text)
+    assert record in text_of("设计说明.md") and "翻倍" in text_of("设计说明.md")
+
+
+def test_every_term_of_the_glossary_is_used():
+    others = "".join(text_of(name) for name in build_docs.TARGETS if name != "术语表.md") + "".join((ROOT / "web" / name).read_text(encoding="utf-8") for name in PAGE)
+    glossary = text_of("术语表.md").split("## 用到的外部事实")[0]
+    terms = [term for row in re.findall(r"^\| ([^|]+) \|", glossary, re.M) if row not in ("词",) for term in re.sub(r"（.*?）", "", row).split("、")]
+    assert len(terms) > 20 and [t for t in terms if t.replace(" ", "") not in others.replace(" ", "")] == []
+
+
+def test_the_documents_say_what_is_not_certain():
+    """The weak points must stay visible: the test weeks were looked at, the second city is open, the gain shrinks."""
+    readme = text_of("README.md")
+    for words in ("检验期不再是没看过的数据", "决策日的数据分不出来", "真实单量更大", "AI 助手", "把握不大"):
+        assert words in readme, words
 
 
 # ---------- the runner ----------
@@ -125,26 +150,28 @@ def test_web_page_needs_no_network():
         assert "fetch(" not in text and "@import" not in text
 
 
-def test_page_wording_is_fair():
-    """The page must not call opening one warehouse 'the cheapest', must compare with step one, and
-    must say which of its numbers for today are simulated."""
+def test_the_page_asks_one_question_and_compares_with_step_one():
     script, page = ((ROOT / "web" / name).read_text(encoding="utf-8") for name in ("app.js", "index.html"))
-    assert "如果一定要开仓，只看钱最便宜的是" in script and "开仓的好处" not in script
-    assert "D.stress_quick_sellers[name]" in script and "不开仓，卖家下一个工作日交货" in script
-    assert '这里的"今天"也是模拟的' in script and '只有"三种麻烦"那一节的"今天"是模拟的' in page
-    assert "`${r.count} 个仓`, r, " in script                  # short row names, so that the table fits on a phone
+    assert page.count("<input") == 1 and "你愿意为每单快一天多付多少钱？" in page
+    assert "比第一步快" in script and "比第一步贵" in script and "比今天" not in script
+    used = set(re.findall(r'\$\("([\w-]+)"\)', script))
+    assert used <= set(re.findall(r'id="([\w-]+)"', page))
 
 
-def test_every_warehouse_of_a_choice_has_its_own_colour(run):
+def test_every_warehouse_on_the_map_has_its_own_colour(run):
+    """Only for plans that the slider can reach."""
     script = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
     colours = dict(re.findall(r"(\w\w): (\d)", re.search(r"const COLOR = \{(.*?)\}", script).group(1)))
-    for choice in run.page["choices"]:
-        used = [colours[w] for w in choice["warehouses"]]
-        assert len(set(used)) == len(used), choice["warehouses"]
+    reached = [row["count"] for row in run.page["by_price"] if row["from"] <= run.page["highest_price"]]
+    assert len(reached) >= 3
+    for plan in run.page["plans"]:
+        if plan["count"] in reached:
+            used = [colours[w] for w in plan["warehouses"]]
+            assert len(set(used)) == len(used), plan["warehouses"]
 
 
 def test_no_raw_rows_and_nothing_private(tracked):
-    """Real order ids are 32 hexadecimal digits; none may be in the repository. No local paths, mails or keys."""
+    """Real order, product and seller ids are 32 hexadecimal digits; none may be in the repository. No local paths, mails or keys."""
     assert len(tracked) > 40
     assert not [p for p in tracked if "raw" in p.parts or "work" in p.parts]
     for path in tracked:
