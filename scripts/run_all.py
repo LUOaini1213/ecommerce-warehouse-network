@@ -5,13 +5,15 @@ import time
 from pathlib import Path
 
 import _path  # noqa: F401
-from ecomnet.settings import save_json
+from ecomnet.settings import RAW, save_json
 
 STEPS = ["step1_data", "step2_formulas", "step3_demand", "step4_network", "step5_replay", "step6_stress",
          "step7_diagnose", "step8_web", "build_docs"]
 
 
 def main():
+    if len(list(RAW.glob("olist_*_dataset.csv"))) < 6:
+        sys.exit("The six data files are missing. Run scripts/fetch_data.py first (about 105 MB).")
     folder, seconds = Path(__file__).resolve().parent, {}
     for step in STEPS:
         if not (folder / f"{step}.py").exists():
