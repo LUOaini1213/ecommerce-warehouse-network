@@ -30,7 +30,8 @@ def load_states(path=CONFIG / "states.csv"):
 
 def save_json(name, content, folder=RESULTS):
     folder.mkdir(parents=True, exist_ok=True)
-    text = json.dumps(content, ensure_ascii=False, indent=1, allow_nan=False)
+    text = json.dumps(content, ensure_ascii=False, indent=1, allow_nan=False,
+                      default=lambda value: value.item())   # numpy numbers -> plain numbers
     (folder / name).write_text(text + "\n", encoding="utf-8", newline="\n")
 
 
