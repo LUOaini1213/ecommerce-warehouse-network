@@ -1,0 +1,86 @@
+{
+ "periods": {
+  "learn_from": "2017-03-01",
+  "learn_until": "2018-03-01",
+  "decision_day": "2018-04-02",
+  "test_until": "2018-08-20",
+  "note": "学习期取满 12 个月，并且只用决策日以前已经签收的订单；检验期是决策日起 20 个整周。"
+ },
+ "targets": {
+  "service_days": 7,
+  "service_multiple": 2.0,
+  "note": "时效目标：7 天内送到的订单比例，至少是学习期实际水平的 2 倍。"
+ },
+ "assumptions": {
+  "warehouse_fixed_month": {
+   "name": "每个仓每月固定费",
+   "unit": "雷亚尔/月",
+   "base": 15000, "low": 3000, "high": 150000,
+   "why": "约 500 平方米小仓：2018 年底高标准物流园区平均要价每平方米 18.22 雷亚尔，租金约 9,100，其余留给水电、系统和安保。",
+   "source": "https://setcesp.org.br/direspecialidade/logistica/mercado-de-condominios-logisticos-se-recupera-em-2018-e-otimismo-segue-neste-ano/"
+  },
+  "handling_per_order": {
+   "name": "每单仓内处理净增加的费用",
+   "unit": "雷亚尔/单",
+   "base": 2.0, "low": 0.0, "high": 6.0,
+   "why": "收货和上架是新增的活；拣货打包原来由卖家做，假设两边成本相同，互相抵消。",
+   "source": null
+  },
+  "linehaul_per_tonne_km": {
+   "name": "干线运价（卖家到仓，整批运输）",
+   "unit": "雷亚尔/吨公里",
+   "base": 0.5, "low": 0.1, "high": 2.0,
+   "why": "2018 年 11 月官方最低运价约每公里每轴 0.9 雷亚尔，三轴货车每公里约 2.8 雷亚尔；按装 5 到 6 吨折算约 0.5。",
+   "source": "https://www.legisweb.com.br/legislacao/?id=369550"
+  },
+  "warehouse_dispatch_days": {
+   "name": "仓库从付款确认到交给承运商的时间",
+   "unit": "天",
+   "base": 1.0, "low": 0.5, "high": 2.0,
+   "why": "次日出库。学习期里约四分之一的卖家订单已经能做到 1 天以内。",
+   "source": null
+  },
+  "capacity_orders_week": {
+   "name": "单个仓每周最多处理的订单数",
+   "unit": "单/周",
+   "base": 2000, "low": 1000, "high": 4000,
+   "why": "略高于 2018 年样本全国平均每周约 1,600 单，这样圣保罗单仓也能作为对照。",
+   "source": null
+  },
+  "capacity_headroom": {
+   "name": "规划时给处理能力留的余量",
+   "unit": "倍",
+   "base": 1.2, "low": 1.0, "high": 1.5,
+   "why": "平均周单量乘 1.2 以后仍不能超过处理能力。",
+   "source": null
+  },
+  "in_stock_rate": {
+   "name": "现货率（缺货的订单仍由卖家直发）",
+   "unit": "比例",
+   "base": 0.95, "low": 0.90, "high": 0.99,
+   "why": "备用库存按这个比例来定，对应正态分布的系数 1.645。",
+   "source": null
+  },
+  "replenish_weeks": {
+   "name": "补货时间",
+   "unit": "周",
+   "base": 2.0, "low": 1.0, "high": 4.0,
+   "why": "从发现要补货到货上架。",
+   "source": null
+  },
+  "holding_rate_year": {
+   "name": "库存每年的持有成本占货值的比例",
+   "unit": "比例/年",
+   "base": 0.25, "low": 0.10, "high": 0.40,
+   "why": "资金、仓储面积、损耗和过时合计。",
+   "source": null
+  },
+  "popular_min_units": {
+   "name": "畅销品的门槛（过去 90 天卖出的件数）",
+   "unit": "件",
+   "base": 3, "low": 1, "high": 5,
+   "why": "卖得太少的商品提前放进仓里，多半会变成积压。",
+   "source": null
+  }
+ }
+}

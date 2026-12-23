@@ -1,0 +1,59 @@
+{
+ "all_orders": 99441,
+ "usable_orders": 93620,
+ "reasons": [
+  {
+   "reason": "保留",
+   "orders": 93620,
+   "share": 0.9415
+  },
+  {
+   "reason": "没有送达（取消、在途等）",
+   "orders": 2963,
+   "share": 0.0298
+  },
+  {
+   "reason": "一单由多个卖家发货，分不清签收的是哪一包",
+   "orders": 1275,
+   "share": 0.0128
+  },
+  {
+   "reason": "登记的州和邮编所在的州不一致",
+   "orders": 557,
+   "share": 0.0056
+  },
+  {
+   "reason": "邮编查不到坐标",
+   "orders": 473,
+   "share": 0.0048
+  },
+  {
+   "reason": "运费为 0（包邮活动），看不出真实费用",
+   "orders": 335,
+   "share": 0.0034
+  },
+  {
+   "reason": "时间先后顺序不对",
+   "orders": 173,
+   "share": 0.0017
+  },
+  {
+   "reason": "缺少付款、交货或签收时间",
+   "orders": 23,
+   "share": 0.0002
+  },
+  {
+   "reason": "商品缺重量或尺寸",
+   "orders": 22,
+   "share": 0.0002
+  }
+ ],
+ "geolocation_rows": 1000163,
+ "geolocation_outside_brazil": 42,
+ "handed_over_before_payment_confirmed": 1129,
+ "learning_orders": 52993,
+ "learning_orders_not_yet_delivered_on_decision_day": 351,
+ "test_orders": 29490,
+ "first_order": "2016-09-04 21:15:19",
+ "last_order": "2018-10-17 17:30:18"
+}

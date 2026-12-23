@@ -1,0 +1,410 @@
+{
+ "learning_orders": 52993,
+ "test_orders": 29490,
+ "freight": {
+  "start": 12.0792,
+  "per_1000km": 5.6041,
+  "per_kg": 1.5899,
+  "per_kg_1000km": 1.3701,
+  "per_extra_item": 12.7262,
+  "same_state": -3.8597
+ },
+ "freight_parts_average": {
+  "start": 12.079,
+  "distance": 3.458,
+  "weight": 3.861,
+  "weight_x_distance": 2.015,
+  "extra_items": 1.616,
+  "same_state": -1.307
+ },
+ "freight_share_that_depends_on_distance": 0.2519,
+ "days": {
+  "power": 0.2467,
+  "same_state": 0.8128,
+  "zone_level": {
+   "东北部": 2.6787,
+   "中西部": 2.3898,
+   "北部": 2.8477,
+   "南部": 2.4474,
+   "圣保罗州": 1.9611,
+   "圣埃斯皮里图州": 2.2803,
+   "米纳斯吉拉斯州": 2.0267,
+   "里约热内卢州": 2.7233
+  },
+  "days_when_distance_halves": 0.8428
+ },
+ "freight_errors": [
+  {
+   "method": "一个数打天下（学习期中位数）",
+   "average_error": 11.316,
+   "average_error_share": 0.47,
+   "bias": -7.687,
+   "same_level_average_error": 12.609,
+   "same_level_route_error": 6.418,
+   "routes": 74
+  },
+  {
+   "method": "同线路中位数（州到州）",
+   "average_error": 9.917,
+   "average_error_share": 0.4119,
+   "bias": -7.679,
+   "same_level_average_error": 10.793,
+   "same_level_route_error": 2.639,
+   "routes": 74
+  },
+  {
+   "method": "只看距离的直线",
+   "average_error": 10.073,
+   "average_error_share": 0.4184,
+   "bias": -2.785,
+   "same_level_average_error": 11.175,
+   "same_level_route_error": 3.73,
+   "routes": 74
+  },
+  {
+   "method": "本项目的公式",
+   "average_error": 6.416,
+   "average_error_share": 0.2665,
+   "bias": -3.538,
+   "same_level_average_error": 6.312,
+   "same_level_route_error": 2.17,
+   "routes": 74
+  },
+  {
+   "method": "梯度提升树（机器学习参照）",
+   "average_error": 6.113,
+   "average_error_share": 0.2539,
+   "bias": -4.513,
+   "same_level_average_error": 5.753,
+   "same_level_route_error": 1.931,
+   "routes": 74
+  }
+ ],
+ "freight_errors_after_price_level": {
+  "level": 1.1015,
+  "average_error": 6.133,
+  "average_error_share": 0.2547,
+  "bias": -1.452
+ },
+ "freight_volume_check": {
+  "weight_only": 6.416,
+  "with_volume": 6.424
+ },
+ "days_errors": [
+  {
+   "method": "一个数打天下（学习期中位数）",
+   "average_error": 4.486,
+   "average_error_share": 0.6203,
+   "bias": 0.693,
+   "same_level_average_error": 4.235,
+   "same_level_route_error": 2.822,
+   "routes": 74
+  },
+  {
+   "method": "同线路中位数（州到州）",
+   "average_error": 3.572,
+   "average_error_share": 0.4939,
+   "bias": 0.601,
+   "same_level_average_error": 3.367,
+   "same_level_route_error": 0.58,
+   "routes": 74
+  },
+  {
+   "method": "只看距离的直线",
+   "average_error": 4.596,
+   "average_error_share": 0.6354,
+   "bias": 2.442,
+   "same_level_average_error": 3.463,
+   "same_level_route_error": 1.505,
+   "routes": 74
+  },
+  {
+   "method": "本项目的公式",
+   "average_error": 4.249,
+   "average_error_share": 0.5875,
+   "bias": 2.199,
+   "same_level_average_error": 3.251,
+   "same_level_route_error": 0.581,
+   "routes": 74
+  },
+  {
+   "method": "梯度提升树（机器学习参照）",
+   "average_error": 3.312,
+   "average_error_share": 0.458,
+   "bias": 0.524,
+   "same_level_average_error": 3.127,
+   "same_level_route_error": 0.525,
+   "routes": 74
+  }
+ ],
+ "local_check": {
+  "learning": {
+   "by_state": [
+    {
+     "place": "BA",
+     "local_orders": 26,
+     "far_orders": 1770,
+     "median_km_local": 27.689,
+     "real_avg_days": 6.42,
+     "formula_avg_days": 6.057,
+     "real_within_5": 0.615,
+     "formula_within_5": 0.479,
+     "real_within_7": 0.692,
+     "formula_within_7": 0.722
+    },
+    {
+     "place": "DF",
+     "local_orders": 24,
+     "far_orders": 764,
+     "median_km_local": 15.783,
+     "real_avg_days": 2.254,
+     "formula_avg_days": 3.581,
+     "real_within_5": 0.917,
+     "formula_within_5": 0.804,
+     "real_within_7": 1.0,
+     "formula_within_7": 0.942
+    },
+    {
+     "place": "MG",
+     "local_orders": 470,
+     "far_orders": 1339,
+     "median_km_local": 123.204,
+     "real_avg_days": 5.302,
+     "formula_avg_days": 4.865,
+     "real_within_5": 0.581,
+     "formula_within_5": 0.634,
+     "real_within_7": 0.783,
+     "formula_within_7": 0.831
+    },
+    {
+     "place": "PR",
+     "local_orders": 181,
+     "far_orders": 458,
+     "median_km_local": 76.489,
+     "real_avg_days": 4.608,
+     "formula_avg_days": 4.773,
+     "real_within_5": 0.591,
+     "formula_within_5": 0.675,
+     "real_within_7": 0.801,
+     "formula_within_7": 0.83
+    },
+    {
+     "place": "RJ",
+     "local_orders": 463,
+     "far_orders": 1146,
+     "median_km_local": 36.313,
+     "real_avg_days": 3.945,
+     "formula_avg_days": 5.308,
+     "real_within_5": 0.784,
+     "formula_within_5": 0.617,
+     "real_within_7": 0.894,
+     "formula_within_7": 0.796
+    },
+    {
+     "place": "RN",
+     "local_orders": 20,
+     "far_orders": 255,
+     "median_km_local": 9.49,
+     "real_avg_days": 2.995,
+     "formula_avg_days": 4.207,
+     "real_within_5": 0.85,
+     "formula_within_5": 0.768,
+     "real_within_7": 1.0,
+     "formula_within_7": 0.915
+    },
+    {
+     "place": "RS",
+     "local_orders": 124,
+     "far_orders": 2541,
+     "median_km_local": 77.471,
+     "real_avg_days": 3.756,
+     "formula_avg_days": 5.995,
+     "real_within_5": 0.782,
+     "formula_within_5": 0.501,
+     "real_within_7": 0.887,
+     "formula_within_7": 0.718
+    },
+    {
+     "place": "SC",
+     "local_orders": 126,
+     "far_orders": 466,
+     "median_km_local": 123.981,
+     "real_avg_days": 6.151,
+     "formula_avg_days": 7.315,
+     "real_within_5": 0.524,
+     "formula_within_5": 0.328,
+     "real_within_7": 0.69,
+     "formula_within_7": 0.576
+    },
+    {
+     "place": "SP",
+     "local_orders": 12843,
+     "far_orders": 1033,
+     "median_km_local": 70.038,
+     "real_avg_days": 4.744,
+     "formula_avg_days": 3.763,
+     "real_within_5": 0.644,
+     "formula_within_5": 0.801,
+     "real_within_7": 0.805,
+     "formula_within_7": 0.921
+    }
+   ],
+   "outside_sao_paulo": {
+    "local_orders": 1434,
+    "real_avg_days": 4.654,
+    "formula_avg_days": 5.3,
+    "real_within_5": 0.67,
+    "formula_within_5": 0.597,
+    "real_within_7": 0.827,
+    "formula_within_7": 0.789
+   },
+   "local_freight_outside_sao_paulo": {
+    "local_orders": 1463,
+    "real_avg_freight": 16.085,
+    "formula_avg_freight": 14.763
+   }
+  },
+  "held_out": {
+   "by_state": [
+    {
+     "place": "DF",
+     "local_orders": 20,
+     "far_orders": 500,
+     "median_km_local": 15.203,
+     "real_avg_days": 1.295,
+     "formula_avg_days": 2.574,
+     "real_within_5": 1.0,
+     "formula_within_5": 0.949,
+     "real_within_7": 1.0,
+     "formula_within_7": 0.985
+    },
+    {
+     "place": "MG",
+     "local_orders": 292,
+     "far_orders": 698,
+     "median_km_local": 129.137,
+     "real_avg_days": 4.033,
+     "formula_avg_days": 3.787,
+     "real_within_5": 0.729,
+     "formula_within_5": 0.817,
+     "real_within_7": 0.86,
+     "formula_within_7": 0.918
+    },
+    {
+     "place": "PR",
+     "local_orders": 136,
+     "far_orders": 249,
+     "median_km_local": 70.418,
+     "real_avg_days": 3.564,
+     "formula_avg_days": 3.861,
+     "real_within_5": 0.757,
+     "formula_within_5": 0.782,
+     "real_within_7": 0.904,
+     "formula_within_7": 0.912
+    },
+    {
+     "place": "RJ",
+     "local_orders": 348,
+     "far_orders": 614,
+     "median_km_local": 36.506,
+     "real_avg_days": 3.446,
+     "formula_avg_days": 3.752,
+     "real_within_5": 0.807,
+     "formula_within_5": 0.812,
+     "real_within_7": 0.911,
+     "formula_within_7": 0.911
+    },
+    {
+     "place": "RS",
+     "local_orders": 98,
+     "far_orders": 1187,
+     "median_km_local": 91.441,
+     "real_avg_days": 3.528,
+     "formula_avg_days": 4.503,
+     "real_within_5": 0.776,
+     "formula_within_5": 0.711,
+     "real_within_7": 0.929,
+     "formula_within_7": 0.88
+    },
+    {
+     "place": "SC",
+     "local_orders": 78,
+     "far_orders": 198,
+     "median_km_local": 91.455,
+     "real_avg_days": 4.352,
+     "formula_avg_days": 4.494,
+     "real_within_5": 0.731,
+     "formula_within_5": 0.713,
+     "real_within_7": 0.872,
+     "formula_within_7": 0.869
+    },
+    {
+     "place": "SP",
+     "local_orders": 8692,
+     "far_orders": 702,
+     "median_km_local": 67.282,
+     "real_avg_days": 3.277,
+     "formula_avg_days": 3.076,
+     "real_within_5": 0.803,
+     "formula_within_5": 0.909,
+     "real_within_7": 0.914,
+     "formula_within_7": 0.961
+    }
+   ],
+   "outside_sao_paulo": {
+    "local_orders": 972,
+    "real_avg_days": 3.676,
+    "formula_avg_days": 3.889,
+    "real_within_5": 0.772,
+    "formula_within_5": 0.794,
+    "real_within_7": 0.895,
+    "formula_within_7": 0.908
+   },
+   "local_freight_outside_sao_paulo": {
+    "local_orders": 1024,
+    "real_avg_freight": 16.837,
+    "formula_avg_freight": 14.982
+   }
+  },
+  "held_out_with_distance_only_power": {
+   "local_orders": 972,
+   "real_avg_days": 3.676,
+   "formula_avg_days": 2.936,
+   "real_within_5": 0.772,
+   "formula_within_5": 0.879,
+   "real_within_7": 0.895,
+   "formula_within_7": 0.947
+  },
+  "distance_only_power": 0.454,
+  "northeast": {
+   "learning": [
+    {
+     "place": "东北部",
+     "local_orders": 61,
+     "far_orders": 4556,
+     "median_km_local": 13.991,
+     "real_avg_days": 5.121,
+     "formula_avg_days": 5.689,
+     "real_within_5": 0.689,
+     "formula_within_5": 0.546,
+     "real_within_7": 0.787,
+     "formula_within_7": 0.755
+    }
+   ],
+   "held_out": [
+    {
+     "place": "东北部",
+     "local_orders": 41,
+     "far_orders": 2232,
+     "median_km_local": 18.119,
+     "real_avg_days": 4.778,
+     "formula_avg_days": 5.183,
+     "real_within_5": 0.659,
+     "formula_within_5": 0.613,
+     "real_within_7": 0.805,
+     "formula_within_7": 0.795
+    }
+   ]
+  }
+ }
+}
