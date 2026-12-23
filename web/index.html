@@ -3,104 +3,73 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>电商仓网规划：开几个仓，开在哪里</title>
-<meta name="description" content="用巴西线上平台的真实订单，看平台自己开仓以后快多少、贵多少。">
+<title>电商仓网规划：想送得更快，先做什么</title>
+<meta name="description" content="用巴西线上平台的真实订单，看该先做什么才能送得更快，每一步快多少、贵多少。">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main>
   <header>
-    <h1>仓开得多，送得快；按现在的单量，并不省钱</h1>
-    <p>数据是巴西一个线上平台 2016 到 2018 年约 9.9 万个真实订单。今天，货由各地卖家直接寄出，七成来自圣保罗州。这里假设平台自己开仓，方案在 2018 年 4 月 2 日定死，再用后面 20 周的 <span id="test-orders"></span> 个真实订单检验。</p>
+    <h1>想送得更快，先做什么？</h1>
+    <p>数据是巴西一个线上平台 2016 到 2018 年约 9.9 万个真实订单。今天，货由各地卖家直接寄给买家。下面的结果都用 2018 年 4 月 2 日以后 20 周的 <span id="test-orders"></span> 个真实订单检验。金额单位是雷亚尔（巴西货币）。</p>
   </header>
 
-  <section aria-labelledby="h-choose">
-    <h2 id="h-choose">开几个仓？拖动试试</h2>
-    <div class="control">
-      <label for="count">仓的数量</label>
-      <div class="slider">
-        <input id="count" type="range" min="0" max="8" step="1">
-        <div class="ticks" id="ticks" aria-hidden="true"></div>
-      </div>
-      <p id="choice-text" aria-live="polite"></p>
-    </div>
-    <div class="split">
-      <figure class="card">
-        <figcaption><span id="map-title"></span><small id="map-note"></small></figcaption>
-        <div id="map"></div>
-      </figure>
-      <div class="side">
-        <div>
-          <div class="tiles" id="tiles"></div>
-          <p class="aside" id="popular"></p>
-          <p class="aside" id="step-one"></p>
-        </div>
-        <div class="card">
-          <h3 id="serve-title">每个仓服务哪些州</h3>
-          <table id="serve"></table>
-        </div>
-        <div class="card">
-          <h3>各大区平均几天送到</h3>
-          <table id="regions"></table>
-        </div>
-      </div>
-    </div>
+  <section aria-labelledby="h-first">
+    <h2 id="h-first">第一步：让卖家在下一个工作日交货</h2>
+    <div class="tiles" id="first-tiles"></div>
+    <p class="aside" id="first-text"></p>
   </section>
 
-  <section aria-labelledby="h-firm">
-    <h2 id="h-firm">选址有多确定？</h2>
-    <p class="lead">圣保罗在试过的每一种情形里都要开。另外两个城市取决于两件事：目标定多高，货交得多快。下面两张表用决策日以前的订单算，每单费用（雷亚尔）只能在表内比较。</p>
-    <div class="split even">
-      <div class="card"><h3>目标变了，要开哪些仓</h3><div class="scroll"><table id="targets"></table></div></div>
-      <div class="card"><h3>交货快慢变了，要开哪些仓</h3><div class="scroll"><table id="hand-over"></table></div></div>
+  <section aria-labelledby="h-second">
+    <h2 id="h-second">第二步：还要更快，就要花钱开仓</h2>
+    <div class="control">
+      <label for="price">你愿意为每单快一天多付多少钱？</label>
+      <output id="price-text" for="price"></output>
+      <div class="slider">
+        <input id="price" type="range" min="0" step="1">
+        <div class="ticks" id="ticks" aria-hidden="true"></div>
+      </div>
+      <p id="answer" aria-live="polite"></p>
+    </div>
+    <div class="split">
+      <div class="side">
+        <div class="tiles two" id="tiles"></div>
+        <div class="card">
+          <h3>从多少钱起，值得开哪些仓</h3>
+          <table id="ladder"></table>
+          <p class="aside" id="third-party"></p>
+        </div>
+      </div>
+      <div class="side">
+        <figure class="card">
+          <figcaption>哪些州的货从仓里发<small>一个点代表一小块有邮编的地区</small></figcaption>
+          <div class="legend" id="legend"></div>
+          <div id="map"></div>
+        </figure>
+        <div class="card" id="serve-card">
+          <h3>这些仓管哪些州，客户等几天</h3>
+          <table id="serve"></table>
+          <p class="aside" id="through"></p>
+        </div>
+      </div>
     </div>
   </section>
 
   <section aria-labelledby="h-stress">
-    <h2 id="h-stress">遇到三种麻烦，还比今天快吗？</h2>
-    <figure class="card">
-      <figcaption>平均送达天数（天）<small id="stress-note"></small></figcaption>
-      <div class="legend" id="stress-legend"></div>
-      <div id="stress"></div>
-      <details><summary>看表格</summary><div class="scroll"><table id="stress-table"></table></div></details>
-    </figure>
-  </section>
-
-  <section aria-labelledby="h-scale">
-    <h2 id="h-scale">单量变大以后，该开几个仓？</h2>
-    <div class="control row">
-      <div>
-        <span class="label" id="l-volume">每月单量</span>
-        <div class="choices" id="volumes" role="group" aria-labelledby="l-volume"></div>
-      </div>
-      <div>
-        <span class="label" id="l-fee">每个仓每月开仓费（雷亚尔，假设）</span>
-        <div class="choices" id="fees" role="group" aria-labelledby="l-fee"></div>
-      </div>
-      <p id="scale-text" aria-live="polite"></p>
-    </div>
-    <div class="split even">
-      <figure class="card">
-        <figcaption>每单费用（雷亚尔）<small>仓越多，快递越便宜；开仓费、场地和备货越贵</small></figcaption>
-        <div class="legend" id="cost-legend"></div>
-        <div id="cost"></div>
-        <details><summary>看表格</summary><div class="scroll"><table id="cost-table"></table></div></details>
-      </figure>
-      <figure class="card">
-        <figcaption>平均送达天数（天）<small>点柱子可以切换上面的仓数</small></figcaption>
-        <div id="days"></div>
-        <details><summary>看表格</summary><div class="scroll"><table id="days-table"></table></div></details>
-      </figure>
+    <h2 id="h-stress">遇到麻烦会怎样</h2>
+    <div class="card">
+      <div class="scroll"><table id="stress"></table></div>
+      <p class="aside" id="stress-note"></p>
     </div>
   </section>
 
   <section aria-labelledby="h-notes">
     <h2 id="h-notes">哪些是真的，哪些是假设</h2>
     <dl class="notes">
-      <dt>真实</dt><dd>订单、运费、下单到签收的时间、买卖双方所在地区、商品重量。"今天"的数字都是检验期的真实值，只有"三种麻烦"那一节的"今天"是模拟的。运费是向买家收取的金额，不一定等于付给承运商的成本。</dd>
-      <dt>估算</dt><dd>从仓库发货时的运费和天数：真实值乘以公式给出的比例。公式只用 2018 年 4 月 2 日以前的订单，并用真实的本地订单检查过。</dd>
-      <dt>假设</dt><dd>开仓费、场地租金、仓内处理费、入仓运输的费用；付款后 1 天备好、承运商周一到周五取货；95% 的订单有现货；全部商品提前入仓。全部入仓是最好的情况，三个大数字下面写了只有畅销品入仓时的结果。</dd>
-      <dt>模拟</dt><dd>三种麻烦情形，每种 <span id="futures"></span> 个随机未来，两种网络用同一批订单。</dd>
+      <dt>真实</dt><dd>订单、运费、下单到签收的时间、买卖双方所在地区、商品重量。“今天”的数字都是真实值。运费是向买家收取的金额，不一定等于付给承运商的钱。</dd>
+      <dt>估算</dt><dd>第一步以后的天数；从仓库发货时的运费和天数。后者是真实值乘以公式给出的比例，公式只用 2018 年 4 月 2 日以前的订单得出。</dd>
+      <dt>假设</dt><dd>场地、人工、入仓运输和备货的费用；仓库付款后 1 天备好货，承运商周一到周五取货；补货要两周。</dd>
+      <dt>重放</dt><dd>仓里只放畅销品。每一单有没有货，是把真实订单按时间一单一单放一遍数出来的；缺货的由卖家直发。“遇到麻烦”里的订单也是真实订单，麻烦是假设的。</dd>
     </dl>
     <p class="credit">数据：Olist 公开发布的巴西电商数据集。官方代码仓库附 MIT 许可，Kaggle 页面标注 CC BY-NC-SA 4.0；本页只用于学习，不作商业用途。</p>
   </section>
