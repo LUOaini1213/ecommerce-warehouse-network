@@ -62,8 +62,10 @@ def test_the_rule_never_looks_ahead(routes):
 def test_flagged_months_do_not_become_the_new_normal(routes):
     for period in (4, 5, 6, 7, 8):
         change(routes, period=period, road=1.8)
-    found = flags(diagnose.check_routes(routes))
-    assert {p for _, p in found} >= {4, 5, 6, 7}
+    table = diagnose.check_routes(routes)
+    assert {p for _, p in flags(table)} >= {4, 5, 6, 7}
+    normal = table[table.route == "A→0"].set_index("period").past_median_days
+    assert normal[7] == pytest.approx(normal[4], rel=0.05)           # still compared with the quiet months
 
 
 def test_few_parcels_or_short_history_are_not_judged(routes):

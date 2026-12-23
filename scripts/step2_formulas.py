@@ -21,7 +21,7 @@ def compare(learn, test, column, formula_guess):
     """The formula against simple baselines and against boosted trees, on held-out orders."""
     actual = test[column].to_numpy()
     guesses = {
-        "一个数打天下（学习期中位数）": np.full(len(test), learn[column].median()),
+        "所有线路用同一个中位数": np.full(len(test), learn[column].median()),
         "同线路中位数（州到州）": formulas.route_median(learn, test, column),
         "只看距离的直线": formulas.distance_only(learn, test, column),
         "本项目的公式": formula_guess,
@@ -99,6 +99,10 @@ def main():
     checks["held_out_with_distance_only_power"] = formulas.weighted_summary(naive_table[naive_table.place != "SP"])
     checks["distance_only_power"] = round(naive_power, 3)
 
+    # real parcels that left from Rio, against parcels from Sao Paulo to the same states
+    checks["rio_as_origin"] = {"learning": formulas.origin_check(learn, days, "RJ", "SP"),
+                               "held_out": formulas.origin_check(test, days, "RJ", "SP")}
+
     # the Northeast has few local orders, so it is reported separately
     northeast = {}
     for name, frame in (("learning", learn), ("held_out", test)):
@@ -124,6 +128,7 @@ def main():
     print("freight:", freight)
     print("days:", days)
     print("local check, held-out months:", checks["held_out"]["outside_sao_paulo"])
+    print("Rio as origin:", checks["rio_as_origin"])
 
 
 if __name__ == "__main__":

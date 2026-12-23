@@ -99,6 +99,18 @@ def main():
                         "today_freight": pick(today_result, "parcel_freight"), "plan_freight": pick(plan_result, "parcel_freight")})
         return out
 
+    # the same per region, for 0 to 8 warehouses (states weighted by their real orders)
+    orders = test.to_state.value_counts()
+    region_of = {s["state"]: s["region"] for s in case.states}
+    region_table = []
+    for region in ("东南部", "南部", "中西部", "东北部", "北部"):
+        codes = [c for c in case.places if region_of[c] == region]
+        weight = orders[codes].to_numpy(dtype=float)
+        averages = np.array([[by_state[str(n)][c][:2] for c in codes] for n in range(len(plans) + 1)])
+        averages = (averages * weight[None, :, None]).sum(axis=1) / weight.sum()
+        region_table.append({"name": region, "share": round(float(weight.sum() / len(test)), 4),
+                             "days": averages[:, 0].round(2).tolist(), "in_time": averages[:, 1].round(3).tolist()})
+
     # would another choice have been better, knowing the held-out months?
     moved = reroute.ship_from_all(test, case.capitals, case.freight, case.days)
     actual = np.maximum(weekly.mean(axis=0).reindex(case.places).to_numpy(), 0.1)
@@ -118,12 +130,13 @@ def main():
 
     save_json("replay.json", {
         "orders": len(test), "weeks": WEEKS, "all_orders_per_month": round(monthly_orders, 1),
+        "today_time_parts": {k: round(float(test[k].mean()), 3) for k in ("pay_days", "prep_days", "transit_days")},
         "networks": networks,
         "paired_with_today": {"推荐方案（全部商品入仓）": paired(plan_result), "推荐方案（只有畅销品入仓）": paired(popular_result),
                               "推荐方案（只有畅销品入仓）+ 其余 1 天内交货": paired(both_result), "今天 + 卖家 1 天内交货": paired(fast_result)},
         "plan_against_fast_sellers": paired(plan_result, fast_result),
         "by_count": by_count, "by_count_popular_only": by_count_popular, "by_state": by_state,
-        "by_region": split("region"),
+        "by_region": split("region"), "by_region_and_count": region_table,
         "by_month": split(test.bought_at.dt.strftime("%Y-%m")),
         "popular_coverage": {str(k): round(float(v.mean()), 4) for k, v in coverage.items()},
         "popular_products": len(popular_products), "all_products": len(case.products),

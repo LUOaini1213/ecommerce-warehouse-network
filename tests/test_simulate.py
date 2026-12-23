@@ -60,9 +60,21 @@ def test_closing_the_busiest_warehouse_hits_its_share():
 
 
 def test_closure_ends_after_its_weeks():
-    out = run(simulate.Stress("closed", closed="busiest", first_week=2, last_week=6), weeks=8)
-    normal = run(simulate.Stress("later", first_week=6, last_week=8))
-    assert (normal[:, 0, 0] - normal[:, 1, 0]).mean() > (out[:, 0, 0] - out[:, 1, 0]).mean() + 1
+    """About 143 weekly orders reach warehouse 0. If it opens again, its busiest week shows that load."""
+    nets = networks(capacity=100.0)
+    options = dict(swings=np.ones(8))
+    whole = run(simulate.Stress("closed", closed=0, first_week=0, last_week=8), nets, **options)
+    part = run(simulate.Stress("closed", closed=0, first_week=2, last_week=6), nets, **options)
+    assert whole[:, 1, 4].mean() == pytest.approx(0.95 * 50 / 100, abs=0.2)      # only the small warehouse works
+    assert part[:, 1, 4].mean() > 1.3
+
+
+def test_long_run_demand_equals_the_forecast():
+    """Real swings have an average of 1.4 here; the simulated orders must not grow because of it."""
+    nets = networks(monthly=10_000.0)
+    out = run(simulate.Stress("n", last_week=8), nets, futures=range(60), swings=np.array([1.0, 1.4, 1.8, 1.4, 1.0, 1.4, 1.8, 1.4]))
+    fixed = (out[:, 1, 2] - out[:, 0, 2]).mean() + 0.95 * 5
+    assert fixed == pytest.approx(10_000 * 12 / 52 / 200, rel=0.04)
 
 
 def test_a_warehouse_without_capacity_is_like_today():

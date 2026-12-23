@@ -131,6 +131,29 @@ def test_simple_rules_are_feasible_and_never_better_than_the_solver():
     assert hits >= 15
 
 
+def test_greedy_takes_the_best_city_each_time():
+    """City 2 is the best single choice, city 1 the best partner; city 0 is never worth it."""
+    p = problem([[8, 9, 1], [8, 9, 1], [8, 1, 9], [8, 1, 9], [9, 9, 1]], site_fee=1.0, block_rent=1.0)
+    assert net.greedy(p).open == [1, 2]
+    dear = problem([[2, 1], [1, 2], [2, 1]], site_fee=1e4)
+    assert net.greedy(dear).open == [1]
+
+
+def test_greedy_prefers_the_fastest_while_the_target_is_out_of_reach():
+    """No single city reaches 60%. City 2 is the fastest start, and with city 1 the target is met."""
+    p = problem([[1, 9, 5], [1, 9, 5]], within=[[0.1, 0.9, 0.5], [0.1, 0.1, 0.5]], site_fee=1.0, block_rent=1.0)
+    assert net.greedy(p, target=0.6).open == [1, 2]
+
+
+def test_local_search_adds_closes_and_swaps():
+    cheap = problem([[1, 9, 8], [1, 9, 8], [9, 1, 8], [9, 1, 8]], site_fee=1.0, block_rent=1.0)
+    assert net.local_search(cheap, net.Plan(open=[2], serve=[2] * 4)).open == [0, 1]              # add and close
+    assert net.local_search(cheap, net.Plan(open=[0, 1, 2], serve=[0, 2, 1, 1])).open == [0, 1]
+    # a second city is too dear and state 0 still prefers city 0, so only a swap leads to city 1
+    p = problem([[1.0, 1.5], [9.0, 1.0]], site_fee=800.0)
+    assert net.local_search(p, net.Plan(open=[0], serve=[0, 0])).open == [1]
+
+
 def test_assign_states_takes_the_cheapest_then_buys_speed():
     p = problem([[10, 11], [10, 30]], within=[[0.1, 0.9], [0.1, 0.9]])
     assert net.assign_states(p, [0, 1]).serve == [0, 0]

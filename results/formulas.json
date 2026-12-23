@@ -376,6 +376,20 @@
    "formula_within_7": 0.947
   },
   "distance_only_power": 0.454,
+  "rio_as_origin": {
+   "learning": {
+    "states": 17,
+    "parcels": 934,
+    "real_ratio": 0.968,
+    "formula_ratio": 1.012
+   },
+   "held_out": {
+    "states": 14,
+    "parcels": 637,
+    "real_ratio": 0.972,
+    "formula_ratio": 1.017
+   }
+  },
   "northeast": {
    "learning": [
     {

@@ -49,20 +49,6 @@ def thresholds(costs, today, monthly):
     return {"second_warehouse_cheaper_from_orders_per_month": second, "network_no_dearer_than_today_from": network_pays}
 
 
-def by_region(case, replay):
-    """Average days and share in time per region, for 0 to 8 warehouses (states weighted by their orders)."""
-    orders = case.test.to_state.value_counts()
-    out = []
-    for region in ("东南部", "南部", "中西部", "东北部", "北部"):
-        codes = [s["state"] for s in case.states if s["region"] == region]
-        weight = orders.reindex(codes).to_numpy(dtype=float)
-        table = np.array([[replay["by_state"][str(n)][c] for c in codes] for n in range(9)])
-        average = (table * weight[None, :, None]).sum(axis=1) / weight.sum()
-        out.append({"name": region, "share": round(float(weight.sum() / len(case.test)), 4),
-                    "days": average[:, 0].round(2).tolist(), "in_time": average[:, 1].round(3).tolist()})
-    return out
-
-
 def main():
     case = load_case()
     con = duckdb.connect(str(WORK / "orders.duckdb"), read_only=True)
@@ -93,7 +79,7 @@ def main():
              "popular_only": replay["by_count_popular_only"][str(p["count"])],
              **{k: replay["by_count"][str(p["count"])][k] for k in keep}} for p in plans],
         "popular_share": replay["popular_coverage"][str(case.assume["popular_min_units"])],
-        "regions": by_region(case, replay),
+        "regions": replay["by_region_and_count"],
         "fast_sellers": {k: replay["networks"]["今天 + 卖家 1 天内交货"][k] for k in keep},
         "by_state": replay["by_state"],
         "stress": {s: [{k: rows[n][k] for k in ("avg_days", "share_in_time", "cost_per_order")} for n in names]

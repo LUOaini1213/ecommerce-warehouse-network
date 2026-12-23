@@ -149,6 +149,31 @@ def swap_one_city(problem, plan, target, keep):
     return sorted(out, key=lambda r: r["extra_cost"])
 
 
+def pairs_that_can_meet(problem, target):
+    """Every pair of cities whose fastest possible assignment reaches the speed target."""
+    out = []
+    for a, b in itertools.combinations(range(len(problem.places)), 2):
+        fastest = float((problem.share * problem.within[:, [a, b]].max(axis=1)).sum())
+        if fastest >= target:
+            out.append({"cities": [problem.places[a], problem.places[b]], "fastest_share_in_time": round(fastest, 4)})
+    return {"pairs_tried": len(problem.places) * (len(problem.places) - 1) // 2, "pairs_that_can": out}
+
+
+def borderline_states(problem, plan):
+    """Extra cost and speed per order if a state were moved to its second-cheapest open warehouse."""
+    out = []
+    for s, now in enumerate(plan.serve):
+        others = [w for w in plan.open if w != now]
+        if not others:
+            return []
+        second = min(others, key=lambda w: problem.order_cost[s, w])
+        out.append({"state": problem.states[s], "now": problem.places[now], "other": problem.places[second],
+                    "order_share": round(float(problem.share[s]), 4),
+                    "extra_cost_per_order": round(float(problem.order_cost[s, second] - problem.order_cost[s, now]), 3),
+                    "change_in_time_share": round(float(problem.within[s, second] - problem.within[s, now]), 4)})
+    return sorted(out, key=lambda r: r["extra_cost_per_order"])
+
+
 def volume_table(case, multiple, largest=16):
     """From which volume does another warehouse, or the whole network, pay for itself?"""
     rows = []
@@ -205,6 +230,8 @@ def wide_grid(case, multiple):
         "share_with_rio": share(lambda r: "RJ" in r["warehouses"]),
         "share_with_two_warehouses": share(lambda r: r["count"] == 2),
         "share_dearer_than_today": share(lambda r: r["dearer_than_today"]),
+        "sample_volume_cases": sum(r["volume"] == 1 for r in rows),
+        "sample_volume_cases_dearer_than_today": sum(r["volume"] == 1 and r["dearer_than_today"] for r in rows),
         "rows": rows,
     }
 
@@ -269,7 +296,10 @@ def main():
     sweeps = {name: job.result() for name, job in waiting.items()}
     pool.shutdown()
 
+    where = {c["state"]: c for c in case.capitals}
+    apart = float(reroute.distance_km(where["SP"]["lat"], where["SP"]["lng"], where["RJ"]["lat"], where["RJ"]["lng"]))
     save_json("network.json", {
+        "km_sao_paulo_to_rio": round(apart, 1),
         "target_share_in_time": round(target, 4), "service_days": case.assume["service_days"],
         "monthly_orders_in_sample": round(problem.monthly_orders, 1),
         "today": base["today"], "sellers_hand_over_in_one_day": base["sellers_hand_over_in_one_day"],
@@ -280,6 +310,8 @@ def main():
         },
         "by_region": by_region,
         "swap_one_city_two_warehouses": swap_one_city(problem, chosen, target, "SP")[:10],
+        "pairs_against_target": pairs_that_can_meet(problem, target),
+        "borderline_states": borderline_states(problem, chosen),
         "targets": targets,
         "volume": sweeps["volume"], "one_at_a_time": sweeps["one_at_a_time"], "wide_grid": sweeps["wide_grid"],
         "small_case_check": check_small_cases(), "full_case_check": check_full_case(problem),

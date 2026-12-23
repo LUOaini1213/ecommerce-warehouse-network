@@ -1,0 +1,862 @@
+{
+ "all_orders": {
+  "value": "99,441",
+  "source": "results/data_quality.json : all_orders"
+ },
+ "all_orders_wan": {
+  "value": "9.9 万",
+  "source": "results/data_quality.json : all_orders"
+ },
+ "usable_orders": {
+  "value": "93,620",
+  "source": "results/data_quality.json : usable_orders"
+ },
+ "usable_share": {
+  "value": "94.1%",
+  "source": "usable_orders / all_orders"
+ },
+ "learning_orders": {
+  "value": "52,993",
+  "source": "results/data_quality.json : learning_orders"
+ },
+ "learning_orders_wan": {
+  "value": "5.3 万",
+  "source": "results/data_quality.json : learning_orders"
+ },
+ "test_orders": {
+  "value": "29,490",
+  "source": "results/data_quality.json : test_orders"
+ },
+ "quality_table": {
+  "value": "（表格或长文字）",
+  "source": "results/data_quality.json : reasons"
+ },
+ "origin_sp": {
+  "value": "71%",
+  "source": "results/current_state.json : by_origin"
+ },
+ "destination_sp": {
+  "value": "42%",
+  "source": "results/current_state.json : by_destination"
+ },
+ "destination_rj": {
+  "value": "13%",
+  "source": "results/current_state.json : by_destination"
+ },
+ "near_days": {
+  "value": "2.0",
+  "source": "results/current_state.json : by_distance/0/median_transit_days"
+ },
+ "far_days": {
+  "value": "14.8",
+  "source": "results/current_state.json : by_distance/8/median_transit_days"
+ },
+ "near_freight": {
+  "value": "9.3",
+  "source": "results/current_state.json : by_distance/0/median_freight"
+ },
+ "far_freight": {
+  "value": "30.1",
+  "source": "results/current_state.json : by_distance/8/median_freight"
+ },
+ "strike_before": {
+  "value": "6.1",
+  "source": "results/current_state.json : by_handover_week"
+ },
+ "strike_week": {
+  "value": "12.0",
+  "source": "results/current_state.json : by_handover_week"
+ },
+ "freight_start": {
+  "value": "12.1",
+  "source": "results/formulas.json : freight/start"
+ },
+ "freight_per_1000km": {
+  "value": "5.6",
+  "source": "results/formulas.json : freight/per_1000km"
+ },
+ "freight_per_kg": {
+  "value": "1.6",
+  "source": "results/formulas.json : freight/per_kg"
+ },
+ "freight_per_kg_1000km": {
+  "value": "1.4",
+  "source": "results/formulas.json : freight/per_kg_1000km"
+ },
+ "freight_per_extra_item": {
+  "value": "12.7",
+  "source": "results/formulas.json : freight/per_extra_item"
+ },
+ "freight_same_state": {
+  "value": "3.9",
+  "source": "results/formulas.json : freight/same_state"
+ },
+ "distance_share": {
+  "value": "25%",
+  "source": "results/formulas.json : freight_share_that_depends_on_distance"
+ },
+ "days_power": {
+  "value": "0.25",
+  "source": "results/formulas.json : days/power"
+ },
+ "half_distance": {
+  "value": "16%",
+  "source": "results/formulas.json : days"
+ },
+ "same_state_faster": {
+  "value": "19%",
+  "source": "results/formulas.json : days/same_state"
+ },
+ "formula_table": {
+  "value": "（表格或长文字）",
+  "source": "results/formulas.json : freight_errors, days_errors"
+ },
+ "routes_compared": {
+  "value": "74",
+  "source": "results/formulas.json : days_errors/0/routes"
+ },
+ "local_orders": {
+  "value": "972",
+  "source": "results/formulas.json : local_check/held_out/outside_sao_paulo/local_orders"
+ },
+ "local_real_7": {
+  "value": "89.5%",
+  "source": "results/formulas.json : local_check/held_out/outside_sao_paulo/real_within_7"
+ },
+ "local_formula_7": {
+  "value": "90.8%",
+  "source": "results/formulas.json : local_check/held_out/outside_sao_paulo/formula_within_7"
+ },
+ "local_real_days": {
+  "value": "3.7",
+  "source": "results/formulas.json : local_check/held_out/outside_sao_paulo/real_avg_days"
+ },
+ "local_formula_days": {
+  "value": "3.9",
+  "source": "results/formulas.json : local_check/held_out/outside_sao_paulo/formula_avg_days"
+ },
+ "local_naive_days": {
+  "value": "2.9",
+  "source": "results/formulas.json : local_check/held_out_with_distance_only_power/formula_avg_days"
+ },
+ "local_naive_7": {
+  "value": "94.7%",
+  "source": "results/formulas.json : local_check/held_out_with_distance_only_power/formula_within_7"
+ },
+ "rio_parcels": {
+  "value": "637",
+  "source": "results/formulas.json : local_check/rio_as_origin/held_out/parcels"
+ },
+ "rio_real_faster": {
+  "value": "3%",
+  "source": "results/formulas.json : local_check/rio_as_origin"
+ },
+ "rio_formula_slower": {
+  "value": "2%",
+  "source": "results/formulas.json : local_check/rio_as_origin"
+ },
+ "local_freight_low": {
+  "value": "1.3",
+  "source": "results/formulas.json : local_freight_outside_sao_paulo"
+ },
+ "local_freight_high": {
+  "value": "1.9",
+  "source": "results/formulas.json : local_freight_outside_sao_paulo"
+ },
+ "northeast_local_orders": {
+  "value": "102",
+  "source": "results/formulas.json : local_check/northeast"
+ },
+ "demand_method": {
+  "value": "最近 4 周平均",
+  "source": "results/demand.json : chosen_method"
+ },
+ "demand_table": {
+  "value": "（表格或长文字）",
+  "source": "results/demand.json"
+ },
+ "demand_error": {
+  "value": "16%",
+  "source": "results/demand.json : known_on_decision_day"
+ },
+ "demand_error_ml": {
+  "value": "22%",
+  "source": "results/demand.json : known_on_decision_day"
+ },
+ "demand_error_ml_later": {
+  "value": "26%",
+  "source": "results/demand.json : after_decision_day"
+ },
+ "demand_error_later": {
+  "value": "13%",
+  "source": "results/demand.json : after_decision_day"
+ },
+ "forecast_week": {
+  "value": "1,606",
+  "source": "results/demand.json : forecast_total_per_week"
+ },
+ "actual_week": {
+  "value": "1,569",
+  "source": "results/demand.json : actual_total_per_week_in_test"
+ },
+ "peak_times": {
+  "value": "2.8",
+  "source": "results/demand.json : national_by_week, week of 2017-11-20 against the 8 weeks before"
+ },
+ "target": {
+  "value": "43.8%",
+  "source": "results/network.json : target_share_in_time"
+ },
+ "km_sp_rio": {
+  "value": "350",
+  "source": "results/network.json : km_sao_paulo_to_rio"
+ },
+ "learning_in_time": {
+  "value": "21.9%",
+  "source": "results/network.json : today"
+ },
+ "plan_learning_in_time": {
+  "value": "44.0%",
+  "source": "results/network.json : plans/1"
+ },
+ "pairs_tried": {
+  "value": "351",
+  "source": "results/network.json : pairs_against_target/pairs_tried"
+ },
+ "pairs_that_can": {
+  "value": "1",
+  "source": "results/network.json : pairs_against_target"
+ },
+ "small_cases": {
+  "value": "60",
+  "source": "results/network.json : small_case_check"
+ },
+ "small_same": {
+  "value": "60",
+  "source": "results/network.json : small_case_check"
+ },
+ "sets_tried": {
+  "value": "20,853",
+  "source": "results/network.json : full_case_check"
+ },
+ "rule_cases": {
+  "value": "100",
+  "source": "results/network.json : rules_against_integer_programme/cases_solved"
+ },
+ "greedy_same_cities": {
+  "value": "76",
+  "source": "results/network.json : rules_against_integer_programme/greedy_same_cities"
+ },
+ "greedy_gap": {
+  "value": "0.17%",
+  "source": "results/network.json : rules_against_integer_programme"
+ },
+ "greedy_worst": {
+  "value": "2.3%",
+  "source": "results/network.json : rules_against_integer_programme"
+ },
+ "search_gap": {
+  "value": "0.07%",
+  "source": "results/network.json : rules_against_integer_programme"
+ },
+ "grid_cases": {
+  "value": "36",
+  "source": "results/network.json : wide_grid/cases"
+ },
+ "grid_sp": {
+  "value": "100%",
+  "source": "results/network.json : wide_grid/share_with_sao_paulo"
+ },
+ "grid_rj": {
+  "value": "100%",
+  "source": "results/network.json : wide_grid/share_with_rio"
+ },
+ "grid_small_cases": {
+  "value": "9",
+  "source": "results/network.json : wide_grid/sample_volume_cases"
+ },
+ "grid_small_dearer": {
+  "value": "9",
+  "source": "results/network.json : wide_grid/sample_volume_cases_dearer_than_today"
+ },
+ "slow_dispatch_count": {
+  "value": "5",
+  "source": "results/network.json : one_at_a_time"
+ },
+ "sensitivity_table": {
+  "value": "（表格或长文字）",
+  "source": "results/network.json : one_at_a_time"
+ },
+ "second_from_plan": {
+  "value": "1.7 万",
+  "source": "results/network.json : volume/orders_per_month_when_second_warehouse_pays"
+ },
+ "second_from_test": {
+  "value": "2.0 万",
+  "source": "results/volume_on_held_out_orders.json : second_warehouse_cheaper_from_orders_per_month"
+ },
+ "four_from": {
+  "value": "3.5 万",
+  "source": "results/network.json : volume"
+ },
+ "pays_from_test": {
+  "value": "14 万",
+  "source": "results/volume_on_held_out_orders.json : network_no_dearer_than_today_from"
+ },
+ "pays_from_plan": {
+  "value": "24 万",
+  "source": "results/network.json : volume/orders_per_month_when_network_costs_no_more_than_today"
+ },
+ "ba_cheaper": {
+  "value": "0.4",
+  "source": "results/network.json : swap_one_city_two_warehouses"
+ },
+ "mg_cheaper": {
+  "value": "0.2",
+  "source": "results/network.json : swap_one_city_two_warehouses"
+ },
+ "ba_in_time": {
+  "value": "39.4%",
+  "source": "results/network.json : swap_one_city_two_warehouses"
+ },
+ "mg_in_time": {
+  "value": "42.9%",
+  "source": "results/network.json : swap_one_city_two_warehouses"
+ },
+ "sp_states": {
+  "value": "（表格或长文字）",
+  "source": "results/network.json : plans/1/serves"
+ },
+ "sp_state_count": {
+  "value": "15",
+  "source": "results/network.json : plans/1/serves"
+ },
+ "sp_share": {
+  "value": "64%",
+  "source": "results/network.json : plans/1/order_share"
+ },
+ "rj_states": {
+  "value": "（表格或长文字）",
+  "source": "results/network.json : plans/1/serves"
+ },
+ "rj_state_count": {
+  "value": "12",
+  "source": "results/network.json : plans/1/serves"
+ },
+ "rj_share": {
+  "value": "36%",
+  "source": "results/network.json : plans/1/order_share"
+ },
+ "borderline": {
+  "value": "帕拉、马拉尼昂、托坎廷斯、阿马帕、米纳斯吉拉斯、联邦区",
+  "source": "results/network.json : borderline_states"
+ },
+ "borderline_cost": {
+  "value": "0.6",
+  "source": "results/network.json : borderline_states"
+ },
+ "today_days": {
+  "value": "10.0",
+  "source": "results/replay.json : networks/今天（真实）/avg_days"
+ },
+ "today_p90": {
+  "value": "18.4",
+  "source": "results/replay.json : networks/今天（真实）/p90_days"
+ },
+ "today_in_time": {
+  "value": "38%",
+  "source": "results/replay.json : networks/今天（真实）/share_in_time"
+ },
+ "today_cost": {
+  "value": "24.1",
+  "source": "results/replay.json : networks/今天（真实）/cost_per_order"
+ },
+ "today_promise": {
+  "value": "95.4%",
+  "source": "results/replay.json : networks/今天（真实）/promise_kept"
+ },
+ "fast_days": {
+  "value": "8.5",
+  "source": "results/replay.json : networks/今天 + 卖家 1 天内交货/avg_days"
+ },
+ "fast_p90": {
+  "value": "15.8",
+  "source": "results/replay.json : networks/今天 + 卖家 1 天内交货/p90_days"
+ },
+ "fast_in_time": {
+  "value": "49%",
+  "source": "results/replay.json : networks/今天 + 卖家 1 天内交货/share_in_time"
+ },
+ "fast_cost": {
+  "value": "24.1",
+  "source": "results/replay.json : networks/今天 + 卖家 1 天内交货/cost_per_order"
+ },
+ "fast_promise": {
+  "value": "97.1%",
+  "source": "results/replay.json : networks/今天 + 卖家 1 天内交货/promise_kept"
+ },
+ "one_days": {
+  "value": "8.3",
+  "source": "results/replay.json : networks/圣保罗单仓/avg_days"
+ },
+ "one_p90": {
+  "value": "15.9",
+  "source": "results/replay.json : networks/圣保罗单仓/p90_days"
+ },
+ "one_in_time": {
+  "value": "52%",
+  "source": "results/replay.json : networks/圣保罗单仓/share_in_time"
+ },
+ "one_cost": {
+  "value": "30.6",
+  "source": "results/replay.json : networks/圣保罗单仓/cost_per_order"
+ },
+ "one_promise": {
+  "value": "96.7%",
+  "source": "results/replay.json : networks/圣保罗单仓/promise_kept"
+ },
+ "plan_days": {
+  "value": "7.7",
+  "source": "results/replay.json : networks/推荐方案（全部商品入仓）/avg_days"
+ },
+ "plan_p90": {
+  "value": "14.8",
+  "source": "results/replay.json : networks/推荐方案（全部商品入仓）/p90_days"
+ },
+ "plan_in_time": {
+  "value": "58%",
+  "source": "results/replay.json : networks/推荐方案（全部商品入仓）/share_in_time"
+ },
+ "plan_cost": {
+  "value": "33.0",
+  "source": "results/replay.json : networks/推荐方案（全部商品入仓）/cost_per_order"
+ },
+ "plan_promise": {
+  "value": "97.2%",
+  "source": "results/replay.json : networks/推荐方案（全部商品入仓）/promise_kept"
+ },
+ "popular_days": {
+  "value": "9.1",
+  "source": "results/replay.json : networks/推荐方案（只有畅销品入仓）/avg_days"
+ },
+ "popular_p90": {
+  "value": "17.0",
+  "source": "results/replay.json : networks/推荐方案（只有畅销品入仓）/p90_days"
+ },
+ "popular_in_time": {
+  "value": "46%",
+  "source": "results/replay.json : networks/推荐方案（只有畅销品入仓）/share_in_time"
+ },
+ "popular_cost": {
+  "value": "30.0",
+  "source": "results/replay.json : networks/推荐方案（只有畅销品入仓）/cost_per_order"
+ },
+ "popular_promise": {
+  "value": "96.1%",
+  "source": "results/replay.json : networks/推荐方案（只有畅销品入仓）/promise_kept"
+ },
+ "both_days": {
+  "value": "8.1",
+  "source": "results/replay.json : networks/推荐方案（只有畅销品入仓）+ 其余 1 天内交货/avg_days"
+ },
+ "both_p90": {
+  "value": "15.3",
+  "source": "results/replay.json : networks/推荐方案（只有畅销品入仓）+ 其余 1 天内交货/p90_days"
+ },
+ "both_in_time": {
+  "value": "53%",
+  "source": "results/replay.json : networks/推荐方案（只有畅销品入仓）+ 其余 1 天内交货/share_in_time"
+ },
+ "both_cost": {
+  "value": "30.0",
+  "source": "results/replay.json : networks/推荐方案（只有畅销品入仓）+ 其余 1 天内交货/cost_per_order"
+ },
+ "both_promise": {
+  "value": "97.2%",
+  "source": "results/replay.json : networks/推荐方案（只有畅销品入仓）+ 其余 1 天内交货/promise_kept"
+ },
+ "fast_faster": {
+  "value": "1.5",
+  "source": "difference of the two rounded values"
+ },
+ "fast_dearer": {
+  "value": "0.0",
+  "source": "difference of the two rounded values"
+ },
+ "one_faster": {
+  "value": "1.7",
+  "source": "difference of the two rounded values"
+ },
+ "one_dearer": {
+  "value": "6.5",
+  "source": "difference of the two rounded values"
+ },
+ "plan_faster": {
+  "value": "2.3",
+  "source": "difference of the two rounded values"
+ },
+ "plan_dearer": {
+  "value": "8.9",
+  "source": "difference of the two rounded values"
+ },
+ "popular_faster": {
+  "value": "0.9",
+  "source": "difference of the two rounded values"
+ },
+ "popular_dearer": {
+  "value": "5.9",
+  "source": "difference of the two rounded values"
+ },
+ "both_faster": {
+  "value": "1.9",
+  "source": "difference of the two rounded values"
+ },
+ "both_dearer": {
+  "value": "5.9",
+  "source": "difference of the two rounded values"
+ },
+ "plan_dearer_share": {
+  "value": "37%",
+  "source": "results/replay.json : networks"
+ },
+ "fast_part_of_gain": {
+  "value": "65%",
+  "source": "fast_faster / plan_faster"
+ },
+ "plan_interval": {
+  "value": "2.2 到 2.5",
+  "source": "results/replay.json : paired_with_today"
+ },
+ "popular_share": {
+  "value": "38%",
+  "source": "results/replay.json : popular_coverage/3"
+ },
+ "popular_share_if_one": {
+  "value": "57%",
+  "source": "results/replay.json : popular_coverage/1"
+ },
+ "popular_products": {
+  "value": "2,038",
+  "source": "results/replay.json : popular_products"
+ },
+ "active_products": {
+  "value": "9,209",
+  "source": "results/replay.json : all_products"
+ },
+ "slow_products": {
+  "value": "78%",
+  "source": "results/replay.json"
+ },
+ "today_prep": {
+  "value": "2.3",
+  "source": "results/replay.json : today_time_parts/prep_days"
+ },
+ "today_transit": {
+  "value": "7.2",
+  "source": "results/replay.json : today_time_parts/transit_days"
+ },
+ "sample_month": {
+  "value": "6,800",
+  "source": "results/replay.json : all_orders_per_month"
+ },
+ "today_km": {
+  "value": "575",
+  "source": "results/replay.json : networks/今天（真实）/avg_km"
+ },
+ "plan_km": {
+  "value": "425",
+  "source": "results/replay.json : networks/推荐方案（全部商品入仓）/avg_km"
+ },
+ "plan_saves_parcel": {
+  "value": "0.1",
+  "source": "results/replay.json : paired_with_today/推荐方案（全部商品入仓）/transport_and_handling_cost/average"
+ },
+ "cost_table": {
+  "value": "（表格或长文字）",
+  "source": "results/replay.json : networks/*/cost_parts"
+ },
+ "parcel_saved": {
+  "value": "2.3",
+  "source": "results/replay.json"
+ },
+ "handling_and_linehaul": {
+  "value": "2.2",
+  "source": "results/replay.json"
+ },
+ "building_and_stock": {
+  "value": "8.9",
+  "source": "results/replay.json"
+ },
+ "southeast_today": {
+  "value": "8.5",
+  "source": "results/replay.json : by_region"
+ },
+ "southeast_plan": {
+  "value": "5.6",
+  "source": "results/replay.json : by_region"
+ },
+ "northeast_today": {
+  "value": "17.3",
+  "source": "results/replay.json : by_region"
+ },
+ "northeast_plan": {
+  "value": "16.0",
+  "source": "results/replay.json : by_region"
+ },
+ "north_today": {
+  "value": "20.2",
+  "source": "results/replay.json : by_region"
+ },
+ "north_plan": {
+  "value": "19.2",
+  "source": "results/replay.json : by_region"
+ },
+ "rio_today_days": {
+  "value": "11.5",
+  "source": "results/replay.json : by_state"
+ },
+ "rio_plan_days": {
+  "value": "5.7",
+  "source": "results/replay.json : by_state"
+ },
+ "rio_today_in_time": {
+  "value": "27%",
+  "source": "results/replay.json : by_state"
+ },
+ "rio_plan_in_time": {
+  "value": "77%",
+  "source": "results/replay.json : by_state"
+ },
+ "four_northeast": {
+  "value": "11.4",
+  "source": "results/replay.json : by_region_and_count"
+ },
+ "four_days": {
+  "value": "7.0",
+  "source": "results/replay.json : by_count/4/avg_days"
+ },
+ "stock_two": {
+  "value": "1.4",
+  "source": "results/network.json : plans/*/cost_parts"
+ },
+ "count_table": {
+  "value": "（表格或长文字）",
+  "source": "results/replay.json : by_count"
+ },
+ "peak_use_sp": {
+  "value": "65%",
+  "source": "results/replay.json : by_count/2"
+ },
+ "calm_today_days": {
+  "value": "10.0",
+  "source": "results/stress.json : results/平常/今天/avg_days/average"
+ },
+ "calm_plan_days": {
+  "value": "7.7",
+  "source": "results/stress.json : results/平常/2 个仓/avg_days/average"
+ },
+ "calm_one_days": {
+  "value": "8.3",
+  "source": "results/stress.json : results/平常/1 个仓/avg_days/average"
+ },
+ "calm_plan_in_time": {
+  "value": "58%",
+  "source": "results/stress.json : results/平常/2 个仓/share_in_time/average"
+ },
+ "calm_today_in_time": {
+  "value": "38%",
+  "source": "results/stress.json : results/平常/今天/share_in_time/average"
+ },
+ "calm_plan_cost": {
+  "value": "32.9",
+  "source": "results/stress.json : results/平常/2 个仓/cost_per_order/average"
+ },
+ "calm_today_cost": {
+  "value": "24.1",
+  "source": "results/stress.json : results/平常/今天/cost_per_order/average"
+ },
+ "calm_gain_range": {
+  "value": "2.3 到 2.4",
+  "source": "results/stress.json : results/平常/2 个仓/against_today"
+ },
+ "growth_today_days": {
+  "value": "10.0",
+  "source": "results/stress.json : results/需求涨三成/今天/avg_days/average"
+ },
+ "growth_plan_days": {
+  "value": "7.7",
+  "source": "results/stress.json : results/需求涨三成/2 个仓/avg_days/average"
+ },
+ "growth_one_days": {
+  "value": "8.4",
+  "source": "results/stress.json : results/需求涨三成/1 个仓/avg_days/average"
+ },
+ "growth_plan_in_time": {
+  "value": "58%",
+  "source": "results/stress.json : results/需求涨三成/2 个仓/share_in_time/average"
+ },
+ "growth_today_in_time": {
+  "value": "38%",
+  "source": "results/stress.json : results/需求涨三成/今天/share_in_time/average"
+ },
+ "growth_plan_cost": {
+  "value": "30.9",
+  "source": "results/stress.json : results/需求涨三成/2 个仓/cost_per_order/average"
+ },
+ "growth_today_cost": {
+  "value": "24.1",
+  "source": "results/stress.json : results/需求涨三成/今天/cost_per_order/average"
+ },
+ "growth_gain_range": {
+  "value": "2.2 到 2.4",
+  "source": "results/stress.json : results/需求涨三成/2 个仓/against_today"
+ },
+ "closed_today_days": {
+  "value": "10.0",
+  "source": "results/stress.json : results/最忙的仓停四周（只看停的四周）/今天/avg_days/average"
+ },
+ "closed_plan_days": {
+  "value": "9.0",
+  "source": "results/stress.json : results/最忙的仓停四周（只看停的四周）/2 个仓/avg_days/average"
+ },
+ "closed_one_days": {
+  "value": "10.0",
+  "source": "results/stress.json : results/最忙的仓停四周（只看停的四周）/1 个仓/avg_days/average"
+ },
+ "closed_plan_in_time": {
+  "value": "46%",
+  "source": "results/stress.json : results/最忙的仓停四周（只看停的四周）/2 个仓/share_in_time/average"
+ },
+ "closed_today_in_time": {
+  "value": "38%",
+  "source": "results/stress.json : results/最忙的仓停四周（只看停的四周）/今天/share_in_time/average"
+ },
+ "closed_plan_cost": {
+  "value": "32.6",
+  "source": "results/stress.json : results/最忙的仓停四周（只看停的四周）/2 个仓/cost_per_order/average"
+ },
+ "closed_today_cost": {
+  "value": "24.1",
+  "source": "results/stress.json : results/最忙的仓停四周（只看停的四周）/今天/cost_per_order/average"
+ },
+ "closed_gain_range": {
+  "value": "0.9 到 1.1",
+  "source": "results/stress.json : results/最忙的仓停四周（只看停的四周）/2 个仓/against_today"
+ },
+ "slow_today_days": {
+  "value": "14.4",
+  "source": "results/stress.json : results/长途运输变慢/今天/avg_days/average"
+ },
+ "slow_plan_days": {
+  "value": "11.6",
+  "source": "results/stress.json : results/长途运输变慢/2 个仓/avg_days/average"
+ },
+ "slow_one_days": {
+  "value": "12.8",
+  "source": "results/stress.json : results/长途运输变慢/1 个仓/avg_days/average"
+ },
+ "slow_plan_in_time": {
+  "value": "40%",
+  "source": "results/stress.json : results/长途运输变慢/2 个仓/share_in_time/average"
+ },
+ "slow_today_in_time": {
+  "value": "23%",
+  "source": "results/stress.json : results/长途运输变慢/今天/share_in_time/average"
+ },
+ "slow_plan_cost": {
+  "value": "32.9",
+  "source": "results/stress.json : results/长途运输变慢/2 个仓/cost_per_order/average"
+ },
+ "slow_today_cost": {
+  "value": "24.1",
+  "source": "results/stress.json : results/长途运输变慢/今天/cost_per_order/average"
+ },
+ "slow_gain_range": {
+  "value": "2.7 到 2.9",
+  "source": "results/stress.json : results/长途运输变慢/2 个仓/against_today"
+ },
+ "futures": {
+  "value": "300",
+  "source": "results/stress.json : futures"
+ },
+ "closed_rio_days": {
+  "value": "8.7",
+  "source": "results/stress.json : closing_each_warehouse/RJ/avg_days/average"
+ },
+ "over_capacity": {
+  "value": "22%",
+  "source": "results/stress.json : results/平常/2 个仓/futures_over_capacity"
+ },
+ "in_stock_slow": {
+  "value": "75% 到 80%",
+  "source": "results/stress.json : in_stock_when_replenishment_is_slow"
+ },
+ "slower_times": {
+  "value": "1.7",
+  "source": "results/stress.json : replenishment_slower"
+ },
+ "hidden_found": {
+  "value": "97%",
+  "source": "results/diagnosis.json : hidden_problem_test/rule/found_share"
+ },
+ "hidden_right": {
+  "value": "93%",
+  "source": "results/diagnosis.json : hidden_problem_test/rule/flags_that_were_right"
+ },
+ "hidden_false": {
+  "value": "1.3",
+  "source": "results/diagnosis.json : hidden_problem_test/rule/false_flags_per_100_clean"
+ },
+ "hidden_cause": {
+  "value": "95%",
+  "source": "results/diagnosis.json : hidden_problem_test/right_cause_share_of_found"
+ },
+ "hidden_count": {
+  "value": "1,215",
+  "source": "results/diagnosis.json : hidden_problem_test/rule/planted"
+ },
+ "naive_found": {
+  "value": "80%",
+  "source": "results/diagnosis.json : hidden_problem_test/naive_rule/found_share"
+ },
+ "naive_right": {
+  "value": "88%",
+  "source": "results/diagnosis.json : hidden_problem_test/naive_rule/flags_that_were_right"
+ },
+ "event_before_checked": {
+  "value": "50",
+  "source": "results/diagnosis.json : weekly_2018/five_weeks_before/checked"
+ },
+ "event_before_flagged": {
+  "value": "0",
+  "source": "results/diagnosis.json : weekly_2018/five_weeks_before/flagged"
+ },
+ "event_after_checked": {
+  "value": "14",
+  "source": "results/diagnosis.json : weekly_2018/weeks_of_28_may_and_4_june/checked"
+ },
+ "event_after_flagged": {
+  "value": "12",
+  "source": "results/diagnosis.json : weekly_2018/weeks_of_28_may_and_4_june/flagged"
+ },
+ "bugs_planted": {
+  "value": "44",
+  "source": "results/planted_bugs.json : planted"
+ },
+ "bugs_caught": {
+  "value": "44",
+  "source": "results/planted_bugs.json : caught"
+ },
+ "tests": {
+  "value": "149",
+  "source": "results/planted_bugs.json : tests"
+ },
+ "rebuild_minutes": {
+  "value": "4",
+  "source": "results/run_time.json"
+ },
+ "assumption_table": {
+  "value": "（表格或长文字）",
+  "source": "config/assumptions.json"
+ }
+}

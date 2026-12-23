@@ -95,6 +95,17 @@ def test_local_check_notices_a_formula_that_promises_too_much():
     assert row.formula_within_5 > row.real_within_5
 
 
+def test_origin_check_by_hand():
+    """Two states; parcels from N need half the days of parcels from U, the formula expects 80%."""
+    formula = formulas.DaysFormula(power=1.0, same_state=1.0, zone_level={"z": 1.0})
+    rows = [(origin, state, km, days) for state, factor in (("A", 1), ("B", 3)) for origin, km, days in (("N", 70, 5 * factor), ("U", 90, 10 * factor))]
+    table = pd.DataFrame([r for r in rows for _ in range(12)], columns=["from_state", "to_state", "km", "transit_days"])
+    few = pd.DataFrame({"from_state": ["N"] * 5 + ["U"] * 30, "to_state": "C", "km": 70, "transit_days": [99.0] * 5 + [1.0] * 30})
+    table = pd.concat([table, few])                                    # five parcels are too few to judge
+    table["same_state"], table["zone"] = False, "z"
+    assert formulas.origin_check(table, formula, "N", "U") == {"states": 2, "parcels": 24, "real_ratio": 0.5, "formula_ratio": 0.8}
+
+
 def test_weighted_summary_by_hand():
     table = pd.DataFrame({"place": ["a", "b"], "local_orders": [1, 3], "real_avg_days": [4.0, 8.0], "formula_avg_days": [2.0, 6.0]})
     assert formulas.weighted_summary(table) == {"local_orders": 4, "real_avg_days": 7.0, "formula_avg_days": 5.0}

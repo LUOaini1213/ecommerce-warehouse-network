@@ -45,7 +45,7 @@ def test_hand_over_before_payment_counts_as_no_preparation(con):
 
 def test_post_code_uses_the_middle_point_and_ignores_far_outliers(con):
     lat, lng = con.execute("SELECT lat, lng FROM zip_points WHERE zip = '01000'").fetchone()
-    assert (lat, lng) == pytest.approx(make_fixture.CAPITALS["AC"], abs=0.011)
+    assert (lat, lng) == pytest.approx(make_fixture.CAPITALS["AC"], abs=1e-6)
 
 
 def test_all_27_capitals_are_found(capitals):
@@ -115,6 +115,17 @@ def test_periods_do_not_overlap_and_learning_orders_were_known(orders, config):
     assert not set(learn.order_id) & set(test.order_id)
     weeks = (pd.Timestamp(config["periods"]["test_until"]) - day).days / 7
     assert weeks == 20 and day.day_of_week == 0
+
+
+def test_an_order_still_on_the_road_on_the_decision_day_is_not_learned_from():
+    periods = {"learn_from": "2018-01-01", "learn_until": "2018-03-01", "decision_day": "2018-04-02", "test_until": "2018-08-20"}
+    orders = pd.DataFrame({
+        "order_id": ["known", "on the road", "too old", "gap", "first test day", "too late"],
+        "bought_at": pd.to_datetime(["2018-02-20", "2018-02-20", "2017-12-31", "2018-03-15", "2018-04-02", "2018-08-20"]),
+        "delivered_at": pd.to_datetime(["2018-03-05", "2018-04-10", "2018-01-05", "2018-03-20", "2018-04-09", "2018-08-25"]),
+    })
+    learn, test = data.split_periods(orders, periods)
+    assert learn.order_id.tolist() == ["known"] and test.order_id.tolist() == ["first test day"]
 
 
 def test_monthly_table_uses_all_orders_for_volume(con):

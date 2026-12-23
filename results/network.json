@@ -1,4 +1,5 @@
 {
+ "km_sao_paulo_to_rio": 352.6,
  "target_share_in_time": 0.438,
  "service_days": 7,
  "monthly_orders_in_sample": 6960.8,
@@ -1089,6 +1090,236 @@
    "meets_target": false
   }
  ],
+ "pairs_against_target": {
+  "pairs_tried": 351,
+  "pairs_that_can": [
+   {
+    "cities": [
+     "RJ",
+     "SP"
+    ],
+    "fastest_share_in_time": 0.44
+   }
+  ]
+ },
+ "borderline_states": [
+  {
+   "state": "PA",
+   "now": "SP",
+   "other": "RJ",
+   "order_share": 0.009,
+   "extra_cost_per_order": 0.274,
+   "change_in_time_share": 0.0
+  },
+  {
+   "state": "MA",
+   "now": "RJ",
+   "other": "SP",
+   "order_share": 0.0076,
+   "extra_cost_per_order": 0.391,
+   "change_in_time_share": -0.0043
+  },
+  {
+   "state": "TO",
+   "now": "SP",
+   "other": "RJ",
+   "order_share": 0.0026,
+   "extra_cost_per_order": 0.423,
+   "change_in_time_share": 0.0
+  },
+  {
+   "state": "AP",
+   "now": "SP",
+   "other": "RJ",
+   "order_share": 0.0009,
+   "extra_cost_per_order": 0.459,
+   "change_in_time_share": 0.0
+  },
+  {
+   "state": "MG",
+   "now": "RJ",
+   "other": "SP",
+   "order_share": 0.1212,
+   "extra_cost_per_order": 0.618,
+   "change_in_time_share": -0.0498
+  },
+  {
+   "state": "DF",
+   "now": "SP",
+   "other": "RJ",
+   "order_share": 0.0209,
+   "extra_cost_per_order": 0.64,
+   "change_in_time_share": -0.0083
+  },
+  {
+   "state": "PI",
+   "now": "RJ",
+   "other": "SP",
+   "order_share": 0.0051,
+   "extra_cost_per_order": 0.851,
+   "change_in_time_share": 0.0
+  },
+  {
+   "state": "RR",
+   "now": "SP",
+   "other": "RJ",
+   "order_share": 0.0008,
+   "extra_cost_per_order": 0.873,
+   "change_in_time_share": 0.0
+  },
+  {
+   "state": "CE",
+   "now": "RJ",
+   "other": "SP",
+   "order_share": 0.014,
+   "extra_cost_per_order": 1.083,
+   "change_in_time_share": -0.0013
+  },
+  {
+   "state": "GO",
+   "now": "SP",
+   "other": "RJ",
+   "order_share": 0.0201,
+   "extra_cost_per_order": 1.317,
+   "change_in_time_share": -0.0092
+  },
+  {
+   "state": "AM",
+   "now": "SP",
+   "other": "RJ",
+   "order_share": 0.0011,
+   "extra_cost_per_order": 1.343,
+   "change_in_time_share": 0.0
+  },
+  {
+   "state": "BA",
+   "now": "RJ",
+   "other": "SP",
+   "order_share": 0.0349,
+   "extra_cost_per_order": 1.477,
+   "change_in_time_share": -0.0047
+  },
+  {
+   "state": "RN",
+   "now": "RJ",
+   "other": "SP",
+   "order_share": 0.0042,
+   "extra_cost_per_order": 1.644,
+   "change_in_time_share": 0.0
+  },
+  {
+   "state": "PE",
+   "now": "RJ",
+   "other": "SP",
+   "order_share": 0.0154,
+   "extra_cost_per_order": 1.701,
+   "change_in_time_share": -0.0073
+  },
+  {
+   "state": "PB",
+   "now": "RJ",
+   "other": "SP",
+   "order_share": 0.0048,
+   "extra_cost_per_order": 2.087,
+   "change_in_time_share": -0.0033
+  },
+  {
+   "state": "MT",
+   "now": "SP",
+   "other": "RJ",
+   "order_share": 0.0072,
+   "extra_cost_per_order": 2.142,
+   "change_in_time_share": -0.0018
+  },
+  {
+   "state": "AL",
+   "now": "RJ",
+   "other": "SP",
+   "order_share": 0.0044,
+   "extra_cost_per_order": 2.145,
+   "change_in_time_share": -0.0039
+  },
+  {
+   "state": "SE",
+   "now": "RJ",
+   "other": "SP",
+   "order_share": 0.0026,
+   "extra_cost_per_order": 2.216,
+   "change_in_time_share": -0.0095
+  },
+  {
+   "state": "ES",
+   "now": "RJ",
+   "other": "SP",
+   "order_share": 0.0191,
+   "extra_cost_per_order": 2.307,
+   "change_in_time_share": -0.0501
+  },
+  {
+   "state": "RS",
+   "now": "SP",
+   "other": "RJ",
+   "order_share": 0.0579,
+   "extra_cost_per_order": 2.473,
+   "change_in_time_share": -0.0145
+  },
+  {
+   "state": "AC",
+   "now": "SP",
+   "other": "RJ",
+   "order_share": 0.0001,
+   "extra_cost_per_order": 2.716,
+   "change_in_time_share": 0.0
+  },
+  {
+   "state": "SC",
+   "now": "SP",
+   "other": "RJ",
+   "order_share": 0.0341,
+   "extra_cost_per_order": 2.717,
+   "change_in_time_share": -0.0298
+  },
+  {
+   "state": "MS",
+   "now": "SP",
+   "other": "RJ",
+   "order_share": 0.0082,
+   "extra_cost_per_order": 2.872,
+   "change_in_time_share": -0.0071
+  },
+  {
+   "state": "RO",
+   "now": "SP",
+   "other": "RJ",
+   "order_share": 0.0016,
+   "extra_cost_per_order": 2.925,
+   "change_in_time_share": 0.0
+  },
+  {
+   "state": "PR",
+   "now": "SP",
+   "other": "RJ",
+   "order_share": 0.052,
+   "extra_cost_per_order": 3.198,
+   "change_in_time_share": -0.0546
+  },
+  {
+   "state": "RJ",
+   "now": "RJ",
+   "other": "SP",
+   "order_share": 0.1226,
+   "extra_cost_per_order": 6.412,
+   "change_in_time_share": -0.4558
+  },
+  {
+   "state": "SP",
+   "now": "SP",
+   "other": "RJ",
+   "order_share": 0.4275,
+   "extra_cost_per_order": 6.675,
+   "change_in_time_share": -0.3186
+  }
+ ],
  "targets": [
   {
    "target": 0.3,
@@ -1477,6 +1708,45 @@
     }
    },
    {
+    "volume": 25,
+    "monthly_orders": 174021,
+    "today_cost": 21.398,
+    "cheapest": {
+     "warehouses": [
+      "BA",
+      "GO",
+      "MG",
+      "PE",
+      "PI",
+      "PR",
+      "RJ",
+      "RS",
+      "SC",
+      "SP"
+     ],
+     "count": 10,
+     "cost_per_order": 21.729,
+     "share_in_time": 0.5843
+    },
+    "cheapest_that_meets_target": {
+     "warehouses": [
+      "BA",
+      "GO",
+      "MG",
+      "PE",
+      "PI",
+      "PR",
+      "RJ",
+      "RS",
+      "SC",
+      "SP"
+     ],
+     "count": 10,
+     "cost_per_order": 21.729,
+     "share_in_time": 0.5843
+    }
+   },
+   {
     "volume": 30,
     "monthly_orders": 208826,
     "today_cost": 21.398,
@@ -1485,30 +1755,79 @@
       "BA",
       "GO",
       "MG",
+      "PE",
       "PI",
       "PR",
       "RJ",
       "RS",
+      "SC",
       "SP"
      ],
-     "count": 8,
-     "cost_per_order": 21.591,
-     "share_in_time": 0.5669
+     "count": 10,
+     "cost_per_order": 21.488,
+     "share_in_time": 0.5843
     },
     "cheapest_that_meets_target": {
      "warehouses": [
       "BA",
       "GO",
       "MG",
+      "PE",
       "PI",
       "PR",
       "RJ",
       "RS",
+      "SC",
       "SP"
      ],
-     "count": 8,
-     "cost_per_order": 21.591,
-     "share_in_time": 0.5669
+     "count": 10,
+     "cost_per_order": 21.488,
+     "share_in_time": 0.5843
+    }
+   },
+   {
+    "volume": 35,
+    "monthly_orders": 243630,
+    "today_cost": 21.398,
+    "cheapest": {
+     "warehouses": [
+      "BA",
+      "CE",
+      "DF",
+      "ES",
+      "GO",
+      "MG",
+      "PA",
+      "PE",
+      "PR",
+      "RJ",
+      "RS",
+      "SC",
+      "SP"
+     ],
+     "count": 13,
+     "cost_per_order": 21.283,
+     "share_in_time": 0.6106
+    },
+    "cheapest_that_meets_target": {
+     "warehouses": [
+      "BA",
+      "CE",
+      "DF",
+      "ES",
+      "GO",
+      "MG",
+      "PA",
+      "PE",
+      "PR",
+      "RJ",
+      "RS",
+      "SC",
+      "SP"
+     ],
+     "count": 13,
+     "cost_per_order": 21.283,
+     "share_in_time": 0.6106
     }
    },
    {
@@ -1518,72 +1837,47 @@
     "cheapest": {
      "warehouses": [
       "BA",
+      "CE",
+      "DF",
+      "ES",
       "GO",
       "MG",
-      "PI",
+      "PA",
+      "PE",
       "PR",
       "RJ",
       "RS",
+      "SC",
       "SP"
      ],
-     "count": 8,
-     "cost_per_order": 21.332,
-     "share_in_time": 0.5669
+     "count": 13,
+     "cost_per_order": 21.112,
+     "share_in_time": 0.6104
     },
     "cheapest_that_meets_target": {
      "warehouses": [
       "BA",
+      "CE",
+      "DF",
+      "ES",
       "GO",
       "MG",
-      "PI",
+      "PA",
+      "PE",
       "PR",
       "RJ",
       "RS",
+      "SC",
       "SP"
      ],
-     "count": 8,
-     "cost_per_order": 21.332,
-     "share_in_time": 0.5669
-    }
-   },
-   {
-    "volume": 50,
-    "monthly_orders": 348042,
-    "today_cost": 21.398,
-    "cheapest": {
-     "warehouses": [
-      "BA",
-      "GO",
-      "MG",
-      "PI",
-      "PR",
-      "RJ",
-      "RS",
-      "SP"
-     ],
-     "count": 8,
-     "cost_per_order": 21.16,
-     "share_in_time": 0.5669
-    },
-    "cheapest_that_meets_target": {
-     "warehouses": [
-      "BA",
-      "GO",
-      "MG",
-      "PI",
-      "PR",
-      "RJ",
-      "RS",
-      "SP"
-     ],
-     "count": 8,
-     "cost_per_order": 21.16,
-     "share_in_time": 0.5669
+     "count": 13,
+     "cost_per_order": 21.112,
+     "share_in_time": 0.6104
     }
    }
   ],
   "orders_per_month_when_second_warehouse_pays": 17402,
-  "orders_per_month_when_network_costs_no_more_than_today": 278434
+  "orders_per_month_when_network_costs_no_more_than_today": 243630
  },
  "one_at_a_time": [
   {
@@ -1857,6 +2151,8 @@
   "share_with_rio": 1.0,
   "share_with_two_warehouses": 0.5,
   "share_dearer_than_today": 0.9444,
+  "sample_volume_cases": 9,
+  "sample_volume_cases_dearer_than_today": 9,
   "rows": [
    {
     "site_fee": 1000,
