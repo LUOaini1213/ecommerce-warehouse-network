@@ -1,0 +1,53 @@
+{
+ "repository": "https://github.com/olist/work-at-olist-data",
+ "commit": "d9e49802f3e92d09ee94ab9ccc5e457f207a8959",
+ "commit_date": "2022-03-04",
+ "licence_in_repository": "MIT (LICENSE file, Copyright (c) 2019 @olist)",
+ "licence_on_kaggle": "CC BY-NC-SA 4.0 (https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce)",
+ "how_we_treat_it": "non-commercial use only; raw rows are never committed",
+ "total_bytes": 105041725,
+ "files": [
+  {
+   "file": "olist_orders_dataset.csv",
+   "bytes": 17654914,
+   "sha256": "8df58ef3d2d7e9944010f7beecd9b75367f5588ec6e3c91cec19ae3345ef9ecf",
+   "git_blob": "8133513ba3bcf576837c47aedd7fd81c5bb110fc",
+   "url": "https://github.com/olist/work-at-olist-data/blob/d9e49802f3e92d09ee94ab9ccc5e457f207a8959/datasets/olist_orders_dataset.csv"
+  },
+  {
+   "file": "olist_order_items_dataset.csv",
+   "bytes": 15007623,
+   "sha256": "4f6abdbbc94036d0df4a76fa0520c072e31a40119d70f7f370fba1e2285d2bcb",
+   "git_blob": "469094c4785f82d594796efe376fd18fdd1596b4",
+   "url": "https://github.com/olist/work-at-olist-data/blob/d9e49802f3e92d09ee94ab9ccc5e457f207a8959/datasets/olist_order_items_dataset.csv"
+  },
+  {
+   "file": "olist_customers_dataset.csv",
+   "bytes": 8562270,
+   "sha256": "c26c17f59f3027a6a0dbeb8f1fa373c38f3323ecc84f225a8f4820e5bb288df8",
+   "git_blob": "247b44f6c4836b354fb90b89f0fb8927a670fa38",
+   "url": "https://github.com/olist/work-at-olist-data/blob/d9e49802f3e92d09ee94ab9ccc5e457f207a8959/datasets/olist_customers_dataset.csv"
+  },
+  {
+   "file": "olist_sellers_dataset.csv",
+   "bytes": 163589,
+   "sha256": "31eb9bd50d684526a78f2389413ce61841e97692de7b828fe7d956b534586312",
+   "git_blob": "173500dec733fff76e2d4ca9eaee8995c481ea34",
+   "url": "https://github.com/olist/work-at-olist-data/blob/d9e49802f3e92d09ee94ab9ccc5e457f207a8959/datasets/olist_sellers_dataset.csv"
+  },
+  {
+   "file": "olist_products_dataset.csv",
+   "bytes": 2379446,
+   "sha256": "3e6569628a17fbc75fd206ee357b59e20364b9afa90f5b6cd5b4d624c58aa9cc",
+   "git_blob": "e5bd67eb7de63126b6b92aded29221303b124ed0",
+   "url": "https://github.com/olist/work-at-olist-data/blob/d9e49802f3e92d09ee94ab9ccc5e457f207a8959/datasets/olist_products_dataset.csv"
+  },
+  {
+   "file": "olist_geolocation_dataset.csv",
+   "bytes": 61273883,
+   "sha256": "b514f6fc991b9566aeba02aa5d67e2c3630f034b60a0e05aa0d082a3b66d88d6",
+   "git_blob": "6d0de13e907ff7a8235ae6b35d7d15c6feaadeca",
+   "url": "https://github.com/olist/work-at-olist-data/blob/d9e49802f3e92d09ee94ab9ccc5e457f207a8959/datasets/olist_geolocation_dataset.csv"
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+# local environment
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# the real order data is never committed (fetch script + SHA-256 manifest instead)
+data/raw/
+data/work/
+# scratch copies made by the planted-bug run
+.planted/
