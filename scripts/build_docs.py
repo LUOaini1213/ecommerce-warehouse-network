@@ -112,6 +112,7 @@ def about_the_warehouses(f, city):
     assert [s["warehouses"] for s in steps] == [["RJ", "BA", "SP", "MG"][:n] for n in (1, 2, 3, 4)], "the documents describe another ladder: rewrite the templates"
     prices = [s["reais_per_day_last_step"] for s in steps]
     assert prices == sorted(prices), "the documents say that every further warehouse is dearer per day"
+    assert [r["count"] for r in f.raw("replay/best_by_price") if r["from"] <= 20][-1] == 1, "the caption of the picture says that at 20 reais only Rio is worth it"
     line = lambda name, r: (name, two(r["avg_days"]), one(r["p90_days"]), share1(r["share_in_time"]), one(r["cost_per_order"]))
     bound = f.raw("replay/upper_bound/4")
     rows = [(*line("今天（真实值）", today), "–", "–", "–"), (*line("第一步：卖家在下一个工作日交货", first), "0", "–", "–")]
@@ -161,6 +162,7 @@ def about_the_pilot(f):
     f.derive("rio_busiest", share(first["busiest_week"]["RJ"]), "replay/steps/0/busiest_week")
 
     parts, before = first["cost_parts"], f.raw("replay/today/cost_parts/parcels")
+    assert parts["building"] > first["extra_cost"] / 2, "the plan says that most of the money goes into the building"
     sign = lambda v: f"{v:+.1f}".replace("-", "−")
     labels = (("trucks", "入仓运输（卖家到仓，拼车）"), ("handling", "仓内处理"), ("building", "场地和固定费"), ("stock", "备货"))
     f.derive("pilot_cost_table", table(["每单多花（全国平均，雷亚尔）", "里约仓"], "lr", [("快递运费", sign(parts["parcels"] - before)), *((label, sign(parts[k])) for k, label in labels),
@@ -221,6 +223,8 @@ def about_how_firm_it_is(f, city):
 
     # why the price of the plan and the price of the held-out weeks differ
     plan, real = f.raw("plan/ladder/0"), f.raw("replay/steps/0")
+    planned_share = sum(plan["planned_orders_week"].values()) * 52 / 12 / net["monthly_orders_forecast"]
+    assert abs(planned_share / real["through_warehouse"] - 1) < 0.1, "the documents say that about as many orders left from the warehouse as planned"
     f.derive("planned_saved_per_parcel", one(plan["days_saved_per_parcel"]), "plan/ladder/0/days_saved_per_parcel")
     f.derive("real_saved_per_parcel", one(real["days_saved_per_parcel"]), "replay/steps/0/days_saved_per_parcel")
     f.derive("stock_dearer", one(real["cost_parts"]["stock"] - plan["extra_cost_parts"]["stock"]), "replay/steps/0/cost_parts/stock")
