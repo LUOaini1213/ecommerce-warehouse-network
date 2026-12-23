@@ -3,17 +3,9 @@
   "value": "99,441",
   "source": "results/data_quality.json : all_orders"
  },
- "all_orders_wan": {
-  "value": "9.9 万",
-  "source": "results/data_quality.json : all_orders"
- },
  "usable_share": {
   "value": "94.1%",
   "source": "usable_orders / all_orders"
- },
- "learning_orders_wan": {
-  "value": "5.3 万",
-  "source": "results/data_quality.json : learning_orders"
  },
  "test_orders": {
   "value": "29,490",
@@ -203,13 +195,17 @@
   "value": "（表格或长文字）",
   "source": "results/demand.json"
  },
- "demand_error": {
-  "value": "16%",
+ "demand_errors_before": {
+  "value": "22.7% 到 23.4%",
   "source": "results/demand.json : result_known_on_decision_day"
  },
- "demand_error_ml": {
-  "value": "22%",
-  "source": "results/demand.json : result_known_on_decision_day"
+ "trees_too_high": {
+  "value": "24%",
+  "source": "results/demand.json : result_known_only_later"
+ },
+ "last_year_starts": {
+  "value": "6",
+  "source": "results/demand.json : result_known_on_decision_day/0/starts"
  },
  "forecast_week": {
   "value": "1,606",
@@ -908,11 +904,11 @@
   "source": "results/diagnosis.json : real_examples"
  },
  "bugs_planted": {
-  "value": "90",
+  "value": "91",
   "source": "results/planted_bugs.json : planted"
  },
  "bugs_caught": {
-  "value": "90",
+  "value": "91",
   "source": "results/planted_bugs.json : caught"
  },
  "tests": {

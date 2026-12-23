@@ -11,7 +11,7 @@
 ## 结论
 
 1. **按样本里的单量，开仓不省钱。** 今天每单运费 {{today_cost}} 雷亚尔（巴西货币）。最省钱的开法是只开圣保罗一个仓，每单也要 {{one_cost}} 雷亚尔。
-2. **开仓买到的是速度，而且很贵。** 要让 7 天送达率翻倍，需要{{plan_cities}}{{plan_zh}}个仓。平均送达从 {{today_days}} 天降到 {{plan_days}} 天，7 天内送达的订单从 {{today_in_time}} 升到 {{plan_in_time}}，每单多花 {{plan_dearer}} 雷亚尔。
+2. **开仓买到的是速度，而且很贵。** 要让 7 天送达率翻倍，需要{{plan_cities}}{{plan_zh}}个仓。平均送达从 {{today_days}} 天降到 {{plan_days}} 天，7 天内送达的订单从 {{today_in_time}} 升到 {{plan_in_time}}，每单多花 {{plan_dearer}} 雷亚尔，贵 {{plan_dearer_share}}。
 3. **这 {{plan_faster}} 天里，有 {{quick_faster}} 天不开仓也能得到。** 只要卖家在付款后的下一个工作日交货就行，检验期里已有 {{quick_sellers}} 的订单做到了。做到这一步以后，{{plan_zh}}个仓只再快 {{plan_after_quick}} 天。
 4. **上面是全部商品都提前入仓的最好情况。** 如果只有畅销品入仓（占 {{popular_share}} 的订单），平均只快 {{popular_faster}} 天，每单多花 {{popular_dearer}} 雷亚尔。
 5. **圣保罗每次都要开，另外两个城市取决于目标和交货速度。** 目标从 {{target}} 降到 {{pair_target}}，{{pair_best_cities}}两个仓就够；仓库备货从 1 天拖到 {{later_ready_days}} 天，就要{{later_ready_zh}}个仓。
@@ -36,7 +36,7 @@
 
 | 问题 | 回答 | 结果文件 |
 |---|---|---|
-| 开几个，开在哪 | 目标是让 7 天送达率翻倍（学习期从 {{learning_in_time}} 到 {{target}}）。最省的达标方案是 {{plan_count}} 个仓：{{plan_cities}}，能到 {{plan_learning_in_time}}。两个仓最多 {{pair_best}}，不够。27 个候选城市每三个一组共 {{trios_tried}} 组，只有这 {{trios_that_can}} 组能达标，第二名是 {{trio_second}}。 | `network.json` |
+| 开几个，开在哪 | 目标是让 7 天送达率翻倍（从学习期的 {{learning_in_time}} 到 {{target}}；算平均时，各州按决策日预测的单量加权）。最省的达标方案是 {{plan_count}} 个仓：{{plan_cities}}，能到 {{plan_learning_in_time}}。两个仓最多 {{pair_best}}，不够。27 个候选城市每三个一组共 {{trios_tried}} 组，只有这 {{trios_that_can}} 组能达标，第二名是 {{trio_second}}。 | `network.json` |
 | 每个仓服务哪些州 | 圣保罗仓 {{sp_state_count}} 个州，占 {{sp_share}} 的订单；贝洛奥里藏特仓 {{mg_state_count}} 个州，占 {{mg_share}}；里约仓只管里约州，占 {{rj_share}}。{{borderline}}换到圣保罗仓，每单只差不到 {{borderline_cost}} 雷亚尔，全部换过去也仍然达标。圣保罗仓平均用掉 {{average_use_sp}} 的处理能力，另外两个仓只用掉 {{average_use_others}}。 | `network.json`，`replay.json` |
 | 快多少，便宜多少 | 平均快 {{plan_faster}} 天，但每单贵 {{plan_dearer}} 雷亚尔。快递费省 {{parcel_saved}}，入仓运输和仓内处理要花 {{handling_and_linehaul}}，场地和备货再花 {{building_and_stock}}。 | `replay.json` |
 | 遇到麻烦怎样 | 需求涨三成：平均仍是 {{growth_plan_days}} 天；按涨后的单量重新规划，选出的还是这{{plan_zh}}个城市。圣保罗仓停四周：那四周平均 {{closed_plan_days}} 天，今天是 {{closed_today_days}} 天，和只做第一步（{{closed_quick_days}} 天）一样。长途运输变慢：方案 {{slow_plan_days}} 天，今天 {{slow_today_days}} 天，只做第一步 {{slow_quick_days}} 天。 | `stress.json` |
@@ -111,11 +111,11 @@
 
 **事后看，三个仓开多了吗。** 开多了。检验期整体变快，原来的 {{target}} 目标，只开圣保罗一个仓就能达到（{{later_one_in_time}}），不开仓、只做第一步也有 {{quick_in_time}}。如果目标跟着翻倍到 {{later_twice}}，8 个仓也做不到，27 个城市全开也只有 {{later_all_open}}。所以方案建议先做第一步，看到效果再决定开不开仓。
 
-**需求预测为什么不用机器学习。** 按未来 8 周各州总量计算误差，选方法只看决策日已经知道结果的起点（`results/demand.json`）：
+**需求预测为什么不用机器学习。** 从 2017 年 9 月起，每一周都当一次起点，预测之后 8 周各州的总量，再求平均误差（`results/demand.json`）：
 
 {{demand_table}}
 
-"去年同一周"要有一年以上的数据，决策日以前只有 1 个起点能用，这个数只供参考。
+决策日以前，后三种方法差不多，误差在 {{demand_errors_before}} 之间，所以选了最简单的"{{demand_method}}"。决策日以后，简单方法明显更准，机器学习平均高估 {{trees_too_high}}。"去年同一周"要有一年以上的数据，决策日以前只有 {{last_year_starts}} 个起点能用，而且平台在长大，去年的单量偏低。
 
 **诊断规则管用吗。** 先把每条线路的包裹在各月之间打乱，再埋进 {{hidden_count}} 个已知的问题：卖家多备 {{hidden_seller_days}} 天，或者运输慢 {{hidden_slower}}。规则找出 {{hidden_found}}，报警里 {{hidden_right}} 是对的，原因说对 {{hidden_cause}}。简单的"比上三个月慢两成就报警"只找出 {{naive_found}}，报警里 {{naive_right}} 是对的。问题小一些（多备 {{mild_seller_days}} 天，或者慢 {{mild_slower}}），就只找出 {{mild_found}}，原因说对 {{mild_cause}}。
 

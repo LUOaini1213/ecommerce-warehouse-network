@@ -73,6 +73,7 @@ BUGS = [
     ("src/ecomnet/network.py", "        found += [p for p in moved if target is None or service(problem, p.serve) >= target - SMALL]\n", "", "局部搜索不会给一个州换仓"),
     # demand
     ("src/ecomnet/demand.py", "method(table.iloc[:t], horizon)", "method(table.iloc[:t + 1], horizon)", "预测时偷看了一周"),
+    ("src/ecomnet/demand.py", "if pd.Timestamp(first) <= week <= last]", "if pd.Timestamp(first) <= week <= last][::4]", "只挑几周当起点来比较预测方法"),
     ("src/ecomnet/demand.py", "values[len(values) - YEAR + h]", "values[len(values) - YEAR + h + 1]", "去年同期错位一周"),
     ("src/ecomnet/demand.py", "level = alpha * row + (1 - alpha) * level", "level = (1 - alpha) * row + alpha * level", "平滑系数用反"),
     # replay

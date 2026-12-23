@@ -101,9 +101,7 @@ def collect():
 
 def about_the_data(f):
     f.add("all_orders", "data_quality", "all_orders", whole)
-    f.derive("all_orders_wan", wan(f.raw("data_quality", "all_orders")), "results/data_quality.json : all_orders")
     f.derive("usable_share", share1(f.raw("data_quality", "usable_orders") / f.raw("data_quality", "all_orders")), "usable_orders / all_orders")
-    f.derive("learning_orders_wan", wan(f.raw("data_quality", "learning_orders")), "results/data_quality.json : learning_orders")
     f.add("test_orders", "data_quality", "test_orders", whole)
     reasons = [r for r in f.raw("data_quality", "reasons") if r["reason"] != "保留"]
     f.derive("quality_table", table(["没有用的原因", "订单数", "占比"], "lrr", [
@@ -176,9 +174,12 @@ def about_demand(f):
         [(m, share1(known[m]["total_error"]), known[m]["starts"], share1(later[m]["total_error"]), later[m]["starts"]) for m in known]),
         "results/demand.json")
     chosen, trees = f.values["demand_method"], "梯度提升树（机器学习）"
-    for name, method in (("demand_error", chosen), ("demand_error_ml", trees)):
-        f.derive(name, share(known[method]["total_error"]), "results/demand.json : result_known_on_decision_day")
-    assert later[chosen]["total_error"] < later[trees]["total_error"], "the documents say that the simple method is also better afterwards"
+    before = [known[m]["total_error"] for m in known if known[m]["starts"] == known[chosen]["starts"]]
+    f.derive("demand_errors_before", f"{share1(min(before))} 到 {share1(max(before))}", "results/demand.json : result_known_on_decision_day")
+    f.derive("trees_too_high", share(later[trees]["country_bias"]), "results/demand.json : result_known_only_later")
+    f.add("last_year_starts", "demand", "result_known_on_decision_day/0/starts", whole)
+    assert len(before) == 3 and max(before) - min(before) < 0.015, "the documents say that three methods are about equally good before the decision day"
+    assert later[chosen]["total_error"] < 0.7 * later[trees]["total_error"], "the documents say that the simple method is clearly better afterwards"
     f.add("forecast_week", "demand", "forecast_total_per_week", whole)
     f.add("actual_week", "demand", "actual_total_per_week_in_test", whole)
     f.derive("peak_times", one(f.raw("demand", "highest_week/orders") / _average_before(f.raw("demand", "national_by_week"), "2017-11-20")),

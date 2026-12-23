@@ -3,105 +3,137 @@
  "horizon_weeks": 8,
  "starts": [
   "2017-09-04",
+  "2017-09-11",
+  "2017-09-18",
+  "2017-09-25",
   "2017-10-02",
+  "2017-10-09",
+  "2017-10-16",
+  "2017-10-23",
   "2017-10-30",
+  "2017-11-06",
+  "2017-11-13",
+  "2017-11-20",
   "2017-11-27",
+  "2017-12-04",
+  "2017-12-11",
+  "2017-12-18",
   "2017-12-25",
+  "2018-01-01",
+  "2018-01-08",
+  "2018-01-15",
   "2018-01-22",
+  "2018-01-29",
+  "2018-02-05",
+  "2018-02-12",
   "2018-02-19",
+  "2018-02-26",
+  "2018-03-05",
+  "2018-03-12",
   "2018-03-19",
+  "2018-03-26",
+  "2018-04-02",
+  "2018-04-09",
   "2018-04-16",
+  "2018-04-23",
+  "2018-04-30",
+  "2018-05-07",
   "2018-05-14",
-  "2018-06-11"
+  "2018-05-21",
+  "2018-05-28",
+  "2018-06-04",
+  "2018-06-11",
+  "2018-06-18",
+  "2018-06-25"
  ],
  "result_known_on_decision_day": [
   {
    "method": "去年同一周",
-   "starts": 1,
-   "week_error": 0.7144,
-   "total_error": 0.7105,
-   "country_bias": -0.7105
+   "starts": 6,
+   "week_error": 0.7404,
+   "total_error": 0.7371,
+   "country_bias": -0.7369
   },
   {
    "method": "最近 4 周平均",
-   "starts": 6,
-   "week_error": 0.2359,
-   "total_error": 0.1604,
-   "country_bias": -0.1122
+   "starts": 23,
+   "week_error": 0.281,
+   "total_error": 0.2342,
+   "country_bias": -0.1081
   },
   {
    "method": "指数平滑",
-   "starts": 6,
-   "week_error": 0.2682,
-   "total_error": 0.2202,
-   "country_bias": -0.0669
+   "starts": 23,
+   "week_error": 0.2783,
+   "total_error": 0.234,
+   "country_bias": -0.0995
   },
   {
    "method": "梯度提升树（机器学习）",
-   "starts": 6,
-   "week_error": 0.2973,
-   "total_error": 0.2243,
-   "country_bias": 0.0749
+   "starts": 23,
+   "week_error": 0.2899,
+   "total_error": 0.2267,
+   "country_bias": 0.0404
   }
  ],
  "result_known_only_later": [
   {
    "method": "去年同一周",
-   "starts": 5,
-   "week_error": 0.5455,
-   "total_error": 0.5283,
-   "country_bias": -0.5272
+   "starts": 20,
+   "week_error": 0.5379,
+   "total_error": 0.5195,
+   "country_bias": -0.5184
   },
   {
    "method": "最近 4 周平均",
-   "starts": 5,
-   "week_error": 0.2099,
-   "total_error": 0.1282,
-   "country_bias": 0.0422
+   "starts": 20,
+   "week_error": 0.2093,
+   "total_error": 0.1277,
+   "country_bias": 0.047
   },
   {
    "method": "指数平滑",
-   "starts": 5,
-   "week_error": 0.2076,
-   "total_error": 0.117,
-   "country_bias": 0.0529
+   "starts": 20,
+   "week_error": 0.2078,
+   "total_error": 0.1182,
+   "country_bias": 0.0508
   },
   {
    "method": "梯度提升树（机器学习）",
-   "starts": 5,
-   "week_error": 0.3275,
-   "total_error": 0.2632,
-   "country_bias": 0.2578
+   "starts": 20,
+   "week_error": 0.3058,
+   "total_error": 0.2432,
+   "country_bias": 0.2357
   }
  ],
  "all_starts_in_2018": [
   {
    "method": "去年同一周",
-   "starts": 6,
-   "week_error": 0.5736,
-   "total_error": 0.5587,
-   "country_bias": -0.5578
+   "starts": 26,
+   "week_error": 0.5847,
+   "total_error": 0.5697,
+   "country_bias": -0.5688
   },
   {
    "method": "最近 4 周平均",
-   "starts": 6,
-   "week_error": 0.2025,
-   "total_error": 0.1301,
-   "country_bias": 0.0136
+   "starts": 26,
+   "week_error": 0.209,
+   "total_error": 0.1401,
+   "country_bias": -0.001
   },
   {
    "method": "指数平滑",
-   "starts": 6,
-   "week_error": 0.1916,
-   "total_error": 0.1099,
-   "country_bias": 0.0408
+   "starts": 26,
+   "week_error": 0.2025,
+   "total_error": 0.1268,
+   "country_bias": 0.0083
   },
   {
    "method": "梯度提升树（机器学习）",
-   "starts": 6,
-   "week_error": 0.3303,
-   "total_error": 0.2734,
-   "country_bias": 0.268
+   "starts": 26,
+   "week_error": 0.2854,
+   "total_error": 0.2266,
+   "country_bias": 0.213
   }
  ],
  "chosen_method": "最近 4 周平均",

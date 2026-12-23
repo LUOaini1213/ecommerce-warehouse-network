@@ -93,6 +93,14 @@ METHODS = {
 }
 
 
+def start_weeks(table, first, horizon=8):
+    """Every week from `first` on that still has `horizon` weeks of orders after it.
+
+    A few hand-picked start weeks would make the error depend on luck: neighbouring starts differ by a factor of six."""
+    last = table.index[len(table) - horizon]
+    return [week for week in table.index if pd.Timestamp(first) <= week <= last]
+
+
 def backtest(table, starts, horizon=8, methods=METHODS):
     """Forecast from several start weeks, each time using only the weeks before the start."""
     out = []

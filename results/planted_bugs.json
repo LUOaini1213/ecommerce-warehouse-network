@@ -1,8 +1,8 @@
 {
  "tests": 228,
- "control_seconds": 17.5,
- "planted": 90,
- "caught": 90,
+ "control_seconds": 19.8,
+ "planted": 91,
+ "caught": 91,
  "bugs": [
   {
    "file": "sql/02_places.sql",
@@ -291,6 +291,12 @@
    "bug": "预测时偷看了一周",
    "caught": true,
    "first_failing_test": "tests/test_demand.py::test_no_method_sees_the_future[\\u53bb\\u5e74\\u540c\\u4e00\\u5468]"
+  },
+  {
+   "file": "src/ecomnet/demand.py",
+   "bug": "只挑几周当起点来比较预测方法",
+   "caught": true,
+   "first_failing_test": "tests/test_demand.py::test_every_week_is_a_start_week"
   },
   {
    "file": "src/ecomnet/demand.py",

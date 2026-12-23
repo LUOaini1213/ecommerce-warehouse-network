@@ -47,6 +47,13 @@ def test_best_alpha_follows_the_kind_of_series():
     assert demand.best_alpha(steady) < demand.best_alpha(jumping)
 
 
+def test_every_week_is_a_start_week():
+    """No start week is skipped, and each one still has the whole horizon after it."""
+    data = table([[week] for week in range(20)])
+    starts = demand.start_weeks(data, data.index[3], horizon=8)
+    assert starts == list(data.index[3:13])
+
+
 @pytest.mark.parametrize("name", list(demand.METHODS))
 def test_no_method_sees_the_future(history, name):
     """Change every week from the start on: the forecast must stay the same."""
