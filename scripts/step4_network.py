@@ -149,18 +149,18 @@ def swap_one_city(problem, plan, target, keep):
     return sorted(out, key=lambda r: r["extra_cost"])
 
 
-def volume_table(case, multiple):
+def volume_table(case, multiple, largest=16):
     """From which volume does another warehouse, or the whole network, pay for itself?"""
     rows = []
-    for volume in (1, 1.3, 1.5, 2, 2.5, 3, 4, 5, 7, 10, 15, 20, 30, 40, 50):
+    for volume in (1, 1.3, 1.5, 2, 2.5, 3, 4, 5, 7, 10, 15, 20, 25, 30, 35, 40):
         problem = case.problem(volume=volume)
         today = problem.detail["today"]
         target = multiple * float((problem.share * today["within"]).sum())
         rows.append({
             "volume": volume, "monthly_orders": round(problem.monthly_orders),
             "today_cost": round(float((problem.share * today["freight"]).sum()), 3),
-            "cheapest": short(problem, net.best_plan(problem, None, LARGEST)),
-            "cheapest_that_meets_target": short(problem, net.best_plan(problem, target, LARGEST)),
+            "cheapest": short(problem, net.best_plan(problem, None, largest)),
+            "cheapest_that_meets_target": short(problem, net.best_plan(problem, target, largest)),
         })
     first = lambda test: next((r["monthly_orders"] for r in rows if test(r)), None)
     return {

@@ -1,0 +1,693 @@
+{
+ "orders": 29490,
+ "weeks": 20,
+ "all_orders_per_month": 6797.9,
+ "networks": {
+  "今天（真实）": {
+   "avg_days": 9.996,
+   "p90_days": 18.41,
+   "share_in_time": 0.3822,
+   "promise_kept": 0.9541,
+   "avg_km": 574.8,
+   "through_warehouse": 0.0,
+   "cost_parts": {
+    "parcel_freight": 24.077,
+    "linehaul": 0.0,
+    "handling": 0.0,
+    "building": 0.0,
+    "safety_stock": 0.0
+   },
+   "cost_per_order": 24.077
+  },
+  "今天 + 卖家 1 天内交货": {
+   "avg_days": 8.467,
+   "p90_days": 15.78,
+   "share_in_time": 0.4889,
+   "promise_kept": 0.9711,
+   "avg_km": 574.8,
+   "through_warehouse": 0.0,
+   "cost_parts": {
+    "parcel_freight": 24.077,
+    "linehaul": 0.0,
+    "handling": 0.0,
+    "building": 0.0,
+    "safety_stock": 0.0
+   },
+   "cost_per_order": 24.077
+  },
+  "圣保罗单仓": {
+   "avg_days": 8.286,
+   "p90_days": 15.89,
+   "share_in_time": 0.5224,
+   "promise_kept": 0.9672,
+   "avg_km": 495.6,
+   "through_warehouse": 0.95,
+   "cost_parts": {
+    "parcel_freight": 23.051,
+    "linehaul": 0.249,
+    "handling": 1.9,
+    "building": 2.207,
+    "safety_stock": 3.233
+   },
+   "cost_per_order": 30.64,
+   "capacity_use": {
+    "SP": {
+     "average": 0.7452,
+     "highest_week": 0.9775
+    }
+   },
+   "warehouses": [
+    "SP"
+   ]
+  },
+  "推荐方案（全部商品入仓）": {
+   "avg_days": 7.677,
+   "p90_days": 14.79,
+   "share_in_time": 0.5798,
+   "promise_kept": 0.9722,
+   "avg_km": 424.8,
+   "through_warehouse": 0.95,
+   "cost_parts": {
+    "parcel_freight": 21.8,
+    "linehaul": 0.323,
+    "handling": 1.9,
+    "building": 4.413,
+    "safety_stock": 4.523
+   },
+   "cost_per_order": 32.959,
+   "capacity_use": {
+    "RJ": {
+     "average": 0.2522,
+     "highest_week": 0.3506
+    },
+    "SP": {
+     "average": 0.493,
+     "highest_week": 0.6479
+    }
+   }
+  },
+  "推荐方案（只有畅销品入仓）": {
+   "avg_days": 9.056,
+   "p90_days": 17.02,
+   "share_in_time": 0.4583,
+   "promise_kept": 0.961,
+   "avg_km": 512.0,
+   "through_warehouse": 0.3621,
+   "cost_parts": {
+    "parcel_freight": 23.237,
+    "linehaul": 0.109,
+    "handling": 0.724,
+    "building": 4.413,
+    "safety_stock": 1.504
+   },
+   "cost_per_order": 29.987,
+   "capacity_use": {
+    "RJ": {
+     "average": 0.0961,
+     "highest_week": 0.1336
+    },
+    "SP": {
+     "average": 0.1879,
+     "highest_week": 0.2469
+    }
+   }
+  },
+  "推荐方案（只有畅销品入仓）+ 其余 1 天内交货": {
+   "avg_days": 8.113,
+   "p90_days": 15.28,
+   "share_in_time": 0.5283,
+   "promise_kept": 0.9721,
+   "avg_km": 512.0,
+   "through_warehouse": 0.3621,
+   "cost_parts": {
+    "parcel_freight": 23.237,
+    "linehaul": 0.109,
+    "handling": 0.724,
+    "building": 4.413,
+    "safety_stock": 1.504
+   },
+   "cost_per_order": 29.987,
+   "capacity_use": {
+    "RJ": {
+     "average": 0.0961,
+     "highest_week": 0.1336
+    },
+    "SP": {
+     "average": 0.1879,
+     "highest_week": 0.2469
+    }
+   }
+  }
+ },
+ "paired_with_today": {
+  "推荐方案（全部商品入仓）": {
+   "avg_days": {
+    "average": -2.3194,
+    "low": -2.493,
+    "high": -2.1585
+   },
+   "share_in_time": {
+    "average": 0.1976,
+    "low": 0.1811,
+    "high": 0.2131
+   },
+   "transport_and_handling_cost": {
+    "average": -0.054,
+    "low": -0.1461,
+    "high": 0.0302
+   }
+  },
+  "推荐方案（只有畅销品入仓）": {
+   "avg_days": {
+    "average": -0.9399,
+    "low": -1.0539,
+    "high": -0.8274
+   },
+   "share_in_time": {
+    "average": 0.0761,
+    "low": 0.0687,
+    "high": 0.0835
+   },
+   "transport_and_handling_cost": {
+    "average": -0.0066,
+    "low": -0.0629,
+    "high": 0.0481
+   }
+  },
+  "推荐方案（只有畅销品入仓）+ 其余 1 天内交货": {
+   "avg_days": {
+    "average": -1.8835,
+    "low": -2.0255,
+    "high": -1.7539
+   },
+   "share_in_time": {
+    "average": 0.1461,
+    "low": 0.1335,
+    "high": 0.158
+   },
+   "transport_and_handling_cost": {
+    "average": -0.0066,
+    "low": -0.0629,
+    "high": 0.0481
+   }
+  },
+  "今天 + 卖家 1 天内交货": {
+   "avg_days": {
+    "average": -1.5294,
+    "low": -1.6628,
+    "high": -1.4223
+   },
+   "share_in_time": {
+    "average": 0.1067,
+    "low": 0.096,
+    "high": 0.1175
+   },
+   "transport_and_handling_cost": {
+    "average": 0.0,
+    "low": 0.0,
+    "high": 0.0
+   }
+  }
+ },
+ "plan_against_fast_sellers": {
+  "avg_days": {
+   "average": -0.79,
+   "low": -0.9157,
+   "high": -0.6776
+  },
+  "share_in_time": {
+   "average": 0.0909,
+   "low": 0.0811,
+   "high": 0.1016
+  },
+  "transport_and_handling_cost": {
+   "average": -0.054,
+   "low": -0.1461,
+   "high": 0.0302
+  }
+ },
+ "by_count": {
+  "1": {
+   "avg_days": 8.286,
+   "p90_days": 15.89,
+   "share_in_time": 0.5224,
+   "promise_kept": 0.9672,
+   "avg_km": 495.6,
+   "through_warehouse": 0.95,
+   "cost_parts": {
+    "parcel_freight": 23.051,
+    "linehaul": 0.249,
+    "handling": 1.9,
+    "building": 2.207,
+    "safety_stock": 3.233
+   },
+   "cost_per_order": 30.64,
+   "capacity_use": {
+    "SP": {
+     "average": 0.7452,
+     "highest_week": 0.9775
+    }
+   },
+   "warehouses": [
+    "SP"
+   ]
+  },
+  "2": {
+   "avg_days": 7.677,
+   "p90_days": 14.79,
+   "share_in_time": 0.5798,
+   "promise_kept": 0.9722,
+   "avg_km": 424.8,
+   "through_warehouse": 0.95,
+   "cost_parts": {
+    "parcel_freight": 21.8,
+    "linehaul": 0.323,
+    "handling": 1.9,
+    "building": 4.413,
+    "safety_stock": 4.523
+   },
+   "cost_per_order": 32.959,
+   "capacity_use": {
+    "RJ": {
+     "average": 0.2522,
+     "highest_week": 0.3506
+    },
+    "SP": {
+     "average": 0.493,
+     "highest_week": 0.6479
+    }
+   },
+   "warehouses": [
+    "RJ",
+    "SP"
+   ]
+  },
+  "3": {
+   "avg_days": 7.314,
+   "p90_days": 14.14,
+   "share_in_time": 0.6136,
+   "promise_kept": 0.9755,
+   "avg_km": 366.0,
+   "through_warehouse": 0.95,
+   "cost_parts": {
+    "parcel_freight": 20.706,
+    "linehaul": 0.35,
+    "handling": 1.9,
+    "building": 6.62,
+    "safety_stock": 5.35
+   },
+   "cost_per_order": 34.925,
+   "capacity_use": {
+    "MG": {
+     "average": 0.2059,
+     "highest_week": 0.2807
+    },
+    "RJ": {
+     "average": 0.088,
+     "highest_week": 0.1244
+    },
+    "SP": {
+     "average": 0.4512,
+     "highest_week": 0.5914
+    }
+   },
+   "warehouses": [
+    "MG",
+    "RJ",
+    "SP"
+   ]
+  },
+  "4": {
+   "avg_days": 6.953,
+   "p90_days": 13.11,
+   "share_in_time": 0.634,
+   "promise_kept": 0.9793,
+   "avg_km": 292.8,
+   "through_warehouse": 0.95,
+   "cost_parts": {
+    "parcel_freight": 19.788,
+    "linehaul": 0.434,
+    "handling": 1.9,
+    "building": 8.826,
+    "safety_stock": 6.044
+   },
+   "cost_per_order": 36.993,
+   "capacity_use": {
+    "BA": {
+     "average": 0.0741,
+     "highest_week": 0.1021
+    },
+    "MG": {
+     "average": 0.1318,
+     "highest_week": 0.1815
+    },
+    "RJ": {
+     "average": 0.088,
+     "highest_week": 0.1244
+    },
+    "SP": {
+     "average": 0.4512,
+     "highest_week": 0.5914
+    }
+   },
+   "warehouses": [
+    "BA",
+    "MG",
+    "RJ",
+    "SP"
+   ]
+  },
+  "5": {
+   "avg_days": 6.713,
+   "p90_days": 12.56,
+   "share_in_time": 0.6622,
+   "promise_kept": 0.9813,
+   "avg_km": 254.9,
+   "through_warehouse": 0.95,
+   "cost_parts": {
+    "parcel_freight": 19.148,
+    "linehaul": 0.454,
+    "handling": 1.9,
+    "building": 11.033,
+    "safety_stock": 6.964
+   },
+   "cost_per_order": 39.499,
+   "capacity_use": {
+    "BA": {
+     "average": 0.0741,
+     "highest_week": 0.1021
+    },
+    "MG": {
+     "average": 0.1318,
+     "highest_week": 0.1815
+    },
+    "PR": {
+     "average": 0.1072,
+     "highest_week": 0.1506
+    },
+    "RJ": {
+     "average": 0.088,
+     "highest_week": 0.1244
+    },
+    "SP": {
+     "average": 0.344,
+     "highest_week": 0.4774
+    }
+   },
+   "warehouses": [
+    "BA",
+    "MG",
+    "PR",
+    "RJ",
+    "SP"
+   ]
+  },
+  "6": {
+   "avg_days": 6.513,
+   "p90_days": 12.1,
+   "share_in_time": 0.6862,
+   "promise_kept": 0.9822,
+   "avg_km": 234.4,
+   "through_warehouse": 0.95,
+   "cost_parts": {
+    "parcel_freight": 18.744,
+    "linehaul": 0.476,
+    "handling": 1.9,
+    "building": 13.239,
+    "safety_stock": 7.475
+   },
+   "cost_per_order": 41.834,
+   "capacity_use": {
+    "BA": {
+     "average": 0.0741,
+     "highest_week": 0.1021
+    },
+    "MG": {
+     "average": 0.1318,
+     "highest_week": 0.1815
+    },
+    "PR": {
+     "average": 0.0698,
+     "highest_week": 0.0974
+    },
+    "RJ": {
+     "average": 0.088,
+     "highest_week": 0.1244
+    },
+    "RS": {
+     "average": 0.0375,
+     "highest_week": 0.0532
+    },
+    "SP": {
+     "average": 0.344,
+     "highest_week": 0.4774
+    }
+   },
+   "warehouses": [
+    "BA",
+    "MG",
+    "PR",
+    "RJ",
+    "RS",
+    "SP"
+   ]
+  },
+  "7": {
+   "avg_days": 6.349,
+   "p90_days": 11.77,
+   "share_in_time": 0.7021,
+   "promise_kept": 0.9833,
+   "avg_km": 204.1,
+   "through_warehouse": 0.95,
+   "cost_parts": {
+    "parcel_freight": 18.352,
+    "linehaul": 0.49,
+    "handling": 1.9,
+    "building": 15.446,
+    "safety_stock": 8.033
+   },
+   "cost_per_order": 44.221,
+   "capacity_use": {
+    "BA": {
+     "average": 0.0671,
+     "highest_week": 0.0907
+    },
+    "DF": {
+     "average": 0.0501,
+     "highest_week": 0.0674
+    },
+    "MG": {
+     "average": 0.0971,
+     "highest_week": 0.1354
+    },
+    "PR": {
+     "average": 0.0679,
+     "highest_week": 0.095
+    },
+    "RJ": {
+     "average": 0.088,
+     "highest_week": 0.1244
+    },
+    "RS": {
+     "average": 0.0375,
+     "highest_week": 0.0532
+    },
+    "SP": {
+     "average": 0.3375,
+     "highest_week": 0.4688
+    }
+   },
+   "warehouses": [
+    "BA",
+    "DF",
+    "MG",
+    "PR",
+    "RJ",
+    "RS",
+    "SP"
+   ]
+  },
+  "8": {
+   "avg_days": 6.246,
+   "p90_days": 11.33,
+   "share_in_time": 0.7081,
+   "promise_kept": 0.9846,
+   "avg_km": 182.8,
+   "through_warehouse": 0.95,
+   "cost_parts": {
+    "parcel_freight": 18.097,
+    "linehaul": 0.511,
+    "handling": 1.9,
+    "building": 17.652,
+    "safety_stock": 8.441
+   },
+   "cost_per_order": 46.601,
+   "capacity_use": {
+    "BA": {
+     "average": 0.0468,
+     "highest_week": 0.0641
+    },
+    "GO": {
+     "average": 0.0431,
+     "highest_week": 0.0589
+    },
+    "MG": {
+     "average": 0.0971,
+     "highest_week": 0.1354
+    },
+    "PI": {
+     "average": 0.0273,
+     "highest_week": 0.038
+    },
+    "PR": {
+     "average": 0.0679,
+     "highest_week": 0.095
+    },
+    "RJ": {
+     "average": 0.088,
+     "highest_week": 0.1244
+    },
+    "RS": {
+     "average": 0.0375,
+     "highest_week": 0.0532
+    },
+    "SP": {
+     "average": 0.3375,
+     "highest_week": 0.4688
+    }
+   },
+   "warehouses": [
+    "BA",
+    "GO",
+    "MG",
+    "PI",
+    "PR",
+    "RJ",
+    "RS",
+    "SP"
+   ]
+  }
+ },
+ "by_region": [
+  {
+   "group": "东南部",
+   "orders": 20755,
+   "today_days": 8.4556,
+   "plan_days": 5.6189,
+   "today_in_time": 0.4852,
+   "plan_in_time": 0.7575,
+   "today_freight": 20.5299,
+   "plan_freight": 17.2518
+  },
+  {
+   "group": "中西部",
+   "orders": 1650,
+   "today_days": 12.4217,
+   "plan_days": 11.3617,
+   "today_in_time": 0.1218,
+   "plan_in_time": 0.1466,
+   "today_freight": 28.9852,
+   "plan_freight": 29.3314
+  },
+  {
+   "group": "东北部",
+   "orders": 2630,
+   "today_days": 17.3359,
+   "plan_days": 16.036,
+   "today_in_time": 0.0388,
+   "plan_in_time": 0.0428,
+   "today_freight": 39.563,
+   "plan_freight": 38.8415
+  },
+  {
+   "group": "南部",
+   "orders": 3970,
+   "today_days": 10.938,
+   "plan_days": 9.9635,
+   "today_in_time": 0.2239,
+   "plan_in_time": 0.255,
+   "today_freight": 27.6345,
+   "plan_freight": 28.0678
+  },
+  {
+   "group": "北部",
+   "orders": 485,
+   "today_days": 20.1715,
+   "plan_days": 19.1665,
+   "today_in_time": 0.0165,
+   "plan_in_time": 0.0224,
+   "today_freight": 46.0543,
+   "plan_freight": 47.1005
+  }
+ ],
+ "by_month": [
+  {
+   "group": "2018-04",
+   "orders": 6274,
+   "today_days": 11.5135,
+   "plan_days": 9.0488,
+   "today_in_time": 0.3135,
+   "plan_in_time": 0.5067,
+   "today_freight": 23.4435,
+   "plan_freight": 21.2976
+  },
+  {
+   "group": "2018-05",
+   "orders": 6367,
+   "today_days": 11.4184,
+   "plan_days": 8.7972,
+   "today_in_time": 0.348,
+   "plan_in_time": 0.5272,
+   "today_freight": 22.716,
+   "plan_freight": 20.5751
+  },
+  {
+   "group": "2018-06",
+   "orders": 5889,
+   "today_days": 9.2594,
+   "plan_days": 7.1384,
+   "today_in_time": 0.4023,
+   "plan_in_time": 0.6021,
+   "today_freight": 25.0914,
+   "plan_freight": 22.7759
+  },
+  {
+   "group": "2018-07",
+   "orders": 5964,
+   "today_days": 8.9942,
+   "plan_days": 6.8288,
+   "today_in_time": 0.4256,
+   "plan_in_time": 0.6186,
+   "today_freight": 25.5981,
+   "plan_freight": 23.1997
+  },
+  {
+   "group": "2018-08",
+   "orders": 4996,
+   "today_days": 8.3438,
+   "plan_days": 6.1737,
+   "today_in_time": 0.4365,
+   "plan_in_time": 0.6661,
+   "today_freight": 23.5934,
+   "plan_freight": 21.1713
+  }
+ ],
+ "popular_coverage": {
+  "1": 0.5687,
+  "2": 0.451,
+  "3": 0.3811,
+  "5": 0.294
+ },
+ "popular_products": 2038,
+ "all_products": 9209,
+ "hindsight": {
+  "question": "知道后 20 周的真实订单以后，同样多的仓、同样快的前提下，最便宜的选法是什么？",
+  "warehouses": [
+   "RJ",
+   "SP"
+  ],
+  "same_cities_as_frozen_plan": true,
+  "states_served_differently": [],
+  "cost_saved_per_order": 0.0
+ }
+}
