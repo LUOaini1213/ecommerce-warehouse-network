@@ -35,7 +35,7 @@
  },
  "freight_errors": [
   {
-   "method": "一个数打天下（学习期中位数）",
+   "method": "所有线路用同一个中位数",
    "average_error": 11.316,
    "average_error_share": 0.47,
    "bias": -7.687,
@@ -92,7 +92,7 @@
  },
  "days_errors": [
   {
-   "method": "一个数打天下（学习期中位数）",
+   "method": "所有线路用同一个中位数",
    "average_error": 4.486,
    "average_error_share": 0.6203,
    "bias": 0.693,

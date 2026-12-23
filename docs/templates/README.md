@@ -6,13 +6,15 @@
 
 ![网页截图：两个仓时每个州由哪个仓发货](docs/img/page_desktop.png)
 
+手机上也能看，见 [手机截图](docs/img/page_mobile.png)。
+
 ## 结论
 
 1. **按样本里的单量，开仓不省钱。** 今天每单运费 {{today_cost}} 雷亚尔（巴西货币）。最省钱的开法是只开圣保罗一个仓，每单也要 {{one_cost}} 雷亚尔。
 2. **开仓买到的是速度。** 开圣保罗和里约热内卢两个仓，平均送达从 {{today_days}} 天降到 {{plan_days}} 天，7 天内送达的订单从 {{today_in_time}} 升到 {{plan_in_time}}，每单多花 {{plan_dearer}} 雷亚尔。
-3. **这 {{plan_faster}} 天里，有 {{fast_faster}} 天不开仓也能得到。** 只要卖家在付款确认后 1 天内交货就行。
+3. **这 {{plan_faster}} 天里，有 {{fast_faster}} 天不开仓也能得到。** 只要卖家在付款确认后 1 天内交货就行，检验期里已有 {{quick_sellers}} 的订单做到了。
 4. **上面是全部商品都提前入仓的最好情况。** 如果只有畅销品入仓（占 {{popular_share}} 的订单），平均只快 {{popular_faster}} 天。
-5. **单量大了才值得多开。** 每月约 {{second_from_plan}} 到 {{second_from_test}}单起，第二个仓开始省钱；每月约 {{pays_from_test}} 到 {{pays_from_plan}}单，整个网络才和今天一样便宜。样本现在每月约 {{sample_month}} 单。
+5. **单量大了才值得多开。** 每月约 {{second_from_plan}}到 {{second_from_test}}单起，开两个仓比只开一个便宜；每月约 {{pays_from_test}}到 {{pays_from_plan}}单，整个网络才和今天一样便宜。样本现在每月约 {{sample_month}} 单。
 
 检验期结果：方案在 2018 年 4 月 2 日定死，再用后面 20 周的 {{test_orders}} 个真实订单重放（`results/replay.json`）。
 
@@ -25,14 +27,14 @@
 | 圣保罗 + 里约热内卢，只有畅销品入仓 | {{popular_days}} | {{popular_p90}} | {{popular_in_time}} | {{popular_cost}} |
 | 上一行，再加其余卖家 1 天内交货 | {{both_days}} | {{both_p90}} | {{both_in_time}} | {{both_cost}} |
 
-两个仓比今天平均快 {{plan_faster}} 天；按周重新抽样，95% 的结果落在 {{plan_interval}} 天之间。
+两个仓比今天平均快 {{plan_faster}} 天；按周重新抽样，95% 的结果落在 {{plan_interval}} 天之间。选方案时的目标是让 7 天送达率翻倍；到了检验期，今天的网络自己也变快了，所以没有再翻倍，而是多出 {{plan_points}} 个百分点。
 
 ## 四个问题的回答
 
 | 问题 | 回答 | 结果文件 |
 |---|---|---|
 | 开几个，开在哪 | 目标是让 7 天送达率翻倍（学习期从 {{learning_in_time}} 到 {{target}}）。最省的达标方案是 2 个仓：圣保罗和里约热内卢。27 个候选城市两两组合有 {{pairs_tried}} 对，只有这 {{pairs_that_can}} 对能达标。 | `network.json` |
-| 每个仓服务哪些州 | 圣保罗仓 {{sp_state_count}} 个州，占 {{sp_share}} 的订单；里约仓 {{rj_state_count}} 个州，占 {{rj_share}}。{{borderline}}换到另一个仓，每单只差 {{borderline_cost}} 雷亚尔以内。 | `network.json` |
+| 每个仓服务哪些州 | 圣保罗仓 {{sp_state_count}} 个州，占 {{sp_share}} 的订单；里约仓 {{rj_state_count}} 个州，占 {{rj_share}}。{{borderline}}换到另一个仓，每单只差不到 {{borderline_cost}} 雷亚尔。圣保罗仓平均用掉 {{average_use_sp}} 的处理能力，最忙的一周 {{peak_use_sp}}。 | `network.json` |
 | 快多少，便宜多少 | 平均快 {{plan_faster}} 天，但每单贵 {{plan_dearer}} 雷亚尔。省下的快递费（{{parcel_saved}}）刚好被干线和仓内处理用掉（{{handling_and_linehaul}}），多出来的是场地和备用库存（{{building_and_stock}}）。 | `replay.json` |
 | 遇到麻烦怎样 | 需求涨三成：平均仍是 {{growth_plan_days}} 天。圣保罗仓停四周：那四周平均 {{closed_plan_days}} 天，今天是 {{closed_today_days}} 天。长途运输变慢：方案 {{slow_plan_days}} 天，今天 {{slow_today_days}} 天。 | `stress.json` |
 
@@ -81,7 +83,9 @@
 
 {{demand_table}}
 
-**诊断规则管用吗。** 先把每条线路的包裹在各月之间打乱，再埋进 {{hidden_count}} 个已知的问题：规则找出 {{hidden_found}}，报警里 {{hidden_right}} 是对的，原因说对 {{hidden_cause}}。简单的"比上三个月慢两成就报警"只找出 {{naive_found}}，报警里 {{naive_right}} 是对的。再看一件真事：2018 年 5 月 21 日起全国货车司机停运，之前五周检查 {{event_before_checked}} 次，报警 {{event_before_flagged}} 次；之后两周检查 {{event_after_checked}} 次，报警 {{event_after_flagged}} 次。
+**诊断规则管用吗。** 先把每条线路的包裹在各月之间打乱，再埋进 {{hidden_count}} 个已知的问题：规则找出 {{hidden_found}}，报警里 {{hidden_right}} 是对的，原因说对 {{hidden_cause}}。简单的"比上三个月慢两成就报警"只找出 {{naive_found}}，报警里 {{naive_right}} 是对的。再看一件真事：2018 年 5 月 21 日起全国货车司机停运，之前五周检查 {{event_before_checked}} 次，报警 {{event_before_flagged}} 次；之后两周检查 {{event_after_checked}} 次，报警 {{event_after_flagged}} 次。用在真实月份上，2017 年 12 月（黑色星期五大促之后）检查 {{december_checked}} 条线路，{{december_flagged}} 条报警。报警的写法是这样：
+
+> {{diagnosis_example}}
 
 **测试本身靠得住吗。** 共 {{tests}} 个测试，全部离线，用虚构的小数据。另外故意往核心代码里逐个埋入 {{bugs_planted}} 个错误，测试抓到 {{bugs_caught}} 个（`results/planted_bugs.json`）。
 
@@ -118,7 +122,7 @@ python -m venv .venv
 .venv/Scripts/python -m pip install -r requirements.txt    # Linux 和 macOS 用 .venv/bin/python
 .venv/Scripts/python -m pytest                             # 离线测试，几秒钟
 .venv/Scripts/python scripts/fetch_data.py                 # 下载 6 个数据文件，约 105 MB
-.venv/Scripts/python scripts/run_all.py                    # 全部重算，约 {{rebuild_minutes}} 分钟
+.venv/Scripts/python scripts/run_all.py                    # 全部重算，几分钟
 ```
 
 文档里描述结果的数字由 `scripts/build_docs.py` 从 `results/` 填入，出处列在 `results/facts.json`。

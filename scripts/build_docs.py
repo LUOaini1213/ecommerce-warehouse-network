@@ -3,6 +3,7 @@
 Every number in README.md and docs/*.md that describes a result is a {{name}} in the template and
 is defined here once, with the results file and the path inside it. results/facts.json lists them all.
 """
+import math
 import re
 
 import _path  # noqa: F401
@@ -22,6 +23,7 @@ one, two, whole, share = "{:.1f}".format, "{:.2f}".format, "{:,.0f}".format, "{:
 share1, plain = "{:.1%}".format, "{}".format
 wan = lambda v: f"{v / 10000:.1f} 万"
 wan0 = lambda v: f"{v / 10000:.0f} 万"
+ceil1 = lambda v: f"{math.ceil(v * 10) / 10:.1f}"
 minus = lambda v: f"{abs(v):.1f}"
 
 
@@ -50,7 +52,8 @@ class Facts:
 
 def collect():
     f = Facts()
-    city = {s["state"]: s["capital_zh"] for s in load_states()}
+    size = f.raw("demand", "forecast_per_week")
+    city = Cities({s["state"]: s["capital_zh"] for s in load_states()}, size)
     state = {s["state"]: s["state_zh"] for s in load_states()}
 
     # data
@@ -173,7 +176,7 @@ def collect():
         f.derive(f"{name}_share", share(two_plan["order_share"][code]), "results/network.json : plans/1/order_share")
     easy = [r for r in n("borderline_states") if r["extra_cost_per_order"] < 0.7]
     f.derive("borderline", "、".join(state[r["state"]] for r in easy), "results/network.json : borderline_states")
-    f.derive("borderline_cost", one(max(r["extra_cost_per_order"] for r in easy)), "results/network.json : borderline_states")
+    f.derive("borderline_cost", ceil1(max(r["extra_cost_per_order"] for r in easy)), "results/network.json : borderline_states")
 
     # held-out replay
     r = lambda path: f.raw("replay", path)
@@ -197,6 +200,9 @@ def collect():
     f.add("active_products", "replay", "all_products", whole)
     f.derive("slow_products", share(1 - r("popular_products") / r("all_products")), "results/replay.json")
     f.add("today_prep", "replay", "today_time_parts/prep_days", one)
+    f.add("quick_sellers", "replay", "handed_over_within_one_day/held_out", share)
+    f.derive("plan_points", round(100 * (r(f"networks/{PLAN}/share_in_time") - r(f"networks/{TODAY}/share_in_time"))), "results/replay.json : networks")
+    f.add("average_use_sp", "replay", "by_count/2/capacity_use/SP/average", share)
     f.add("today_transit", "replay", "today_time_parts/transit_days", one)
     f.derive("sample_month", whole(round(r("all_orders_per_month"), -2)), "results/replay.json : all_orders_per_month")
     f.add("today_km", "replay", f"networks/{TODAY}/avg_km", whole)
@@ -255,16 +261,31 @@ def collect():
         f.add(f"event_{name}_checked", "diagnosis", f"weekly_2018/{path}/checked", plain)
         f.add(f"event_{name}_flagged", "diagnosis", f"weekly_2018/{path}/flagged", plain)
 
+    december = next(m for m in f.raw("diagnosis", "real_by_month") if m["month_name"] == "2017-12")
+    f.derive("december_checked", december["checked"], "results/diagnosis.json : real_by_month")
+    f.derive("december_flagged", december["flagged"], "results/diagnosis.json : real_by_month")
+    example = next(x for x in f.raw("diagnosis", "real_examples") if x["route"] == "SP→RJ" and x["month"] == "2018-03")
+    f.derive("diagnosis_example", example["text"], "results/diagnosis.json : real_examples")
+
     # tests and planted bugs
     for name, key in (("bugs_planted", "planted"), ("bugs_caught", "caught"), ("tests", "tests")):
         if (RESULTS / "planted_bugs.json").exists():
             f.add(name, "planted_bugs", key, plain)
         else:
             f.derive(name, "（还没有运行）", "results/planted_bugs.json")
-    f.derive("rebuild_minutes", whole(max(1, round(f.raw("run_time", "seconds/total") / 60))) if (RESULTS / "run_time.json").exists() else "5",
-             "results/run_time.json")
     f.derive("assumption_table", _assumptions(), "config/assumptions.json")
     return f
+
+
+class Cities(dict):
+    """Chinese names of the capitals; `list` puts the cities with the most customers first."""
+
+    def __init__(self, names, size):
+        super().__init__(names)
+        self.size = size
+
+    def list(self, codes):
+        return "、".join(self[c] for c in sorted(codes, key=lambda c: -self.size[c]))
 
 
 def _average_before(weeks, week, window=8):
@@ -277,7 +298,7 @@ def _count_table(by_count, today, city):
     lines = ["| 仓数 | 城市 | 平均天数 | 7 天内送达 | 每单费用（雷亚尔） |", "|---:|---|---:|---:|---:|",
              f"| 0（今天） | – | {today['avg_days']:.1f} | {today['share_in_time']:.0%} | {today['cost_per_order']:.1f} |"]
     for count, p in by_count.items():
-        lines.append(f"| {count} | {'、'.join(city[w] for w in p['warehouses'])} | {p['avg_days']:.1f} | {p['share_in_time']:.0%} | {p['cost_per_order']:.1f} |")
+        lines.append(f"| {count} | {city.list(p['warehouses'])} | {p['avg_days']:.1f} | {p['share_in_time']:.0%} | {p['cost_per_order']:.1f} |")
     return "\n".join(lines)
 
 
@@ -286,7 +307,7 @@ def _sensitivity(rows, city):
     for r in rows:
         value = f"{r['value']:.0%}" if r["unit"].startswith("比例") else f"{r['value']:,.6g}"
         unit = "" if r["unit"].startswith("比例") else f" {r['unit']}"
-        lines.append(f"| {r['assumption']} | {value}{unit} | {'、'.join(city[w] for w in r['warehouses'])} | {r['cost_per_order']:.1f} |")
+        lines.append(f"| {r['assumption']} | {value}{unit} | {city.list(r['warehouses'])} | {r['cost_per_order']:.1f} |")
     return "\n".join(lines)
 
 

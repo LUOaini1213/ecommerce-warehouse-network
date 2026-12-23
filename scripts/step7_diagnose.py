@@ -5,7 +5,7 @@ import pandas as pd
 
 import _path  # noqa: F401
 from ecomnet import data, diagnose
-from ecomnet.settings import WORK, save_json
+from ecomnet.settings import WORK, load_states, save_json
 
 ROUNDS = 20
 
@@ -79,11 +79,16 @@ def weekly_check(by_week):
             "weeks_of_28_may_and_4_june": {"checked": int(after.checked.sum()), "flagged": int(after.flagged.sum())}}
 
 
+NAMES = {s["state"]: s["state_zh"] for s in load_states()}
+
+
 def sentence(r):
+    """One line a planner can read: where, how many, how much slower, and why."""
+    route = " → ".join(NAMES[code] for code in r.route.split("→"))
     seller = r.cause == diagnose.SELLER
     part, share, limit = (("卖家备货", r.seller_slow_share, r.seller_limit_days) if seller
                           else ("运输途中", r.road_slow_share, r.road_limit_days))
-    return (f"{r.route} {r.month_name}：签收 {r.orders} 单，{part}超过 {limit:.1f} 天的占 {share:.0%}（平时约 20%）；"
+    return (f"{route}，{r.month_name}：签收 {r.orders} 单，{part}超过 {limit:.1f} 天的占 {share:.0%}（平时约 20%）；"
             f"全程中位数 {r.median_days:.1f} 天，平时 {r.past_median_days:.1f} 天。可能原因：{r.cause}。")
 
 

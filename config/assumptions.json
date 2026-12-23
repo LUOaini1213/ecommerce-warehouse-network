@@ -63,7 +63,7 @@
    "base": 1.0,
    "low": 0.5,
    "high": 2.0,
-   "why": "次日出库。学习期里约四分之一的卖家订单已经能做到 1 天以内。",
+   "why": "次日出库。已有不少卖家能做到 1 天以内，比例见 results/replay.json。",
    "source": null
   },
   "capacity_headroom": {

@@ -131,6 +131,8 @@ def main():
     save_json("replay.json", {
         "orders": len(test), "weeks": WEEKS, "all_orders_per_month": round(monthly_orders, 1),
         "today_time_parts": {k: round(float(test[k].mean()), 3) for k in ("pay_days", "prep_days", "transit_days")},
+        "handed_over_within_one_day": {"learning": round(float((case.learn.prep_days <= 1).mean()), 4),
+                                       "held_out": round(float((test.prep_days <= 1).mean()), 4)},
         "networks": networks,
         "paired_with_today": {"推荐方案（全部商品入仓）": paired(plan_result), "推荐方案（只有畅销品入仓）": paired(popular_result),
                               "推荐方案（只有畅销品入仓）+ 其余 1 天内交货": paired(both_result), "今天 + 卖家 1 天内交货": paired(fast_result)},

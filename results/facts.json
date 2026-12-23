@@ -352,7 +352,7 @@
   "source": "results/network.json : borderline_states"
  },
  "borderline_cost": {
-  "value": "0.6",
+  "value": "0.7",
   "source": "results/network.json : borderline_states"
  },
  "today_days": {
@@ -550,6 +550,18 @@
  "today_prep": {
   "value": "2.3",
   "source": "results/replay.json : today_time_parts/prep_days"
+ },
+ "quick_sellers": {
+  "value": "42%",
+  "source": "results/replay.json : handed_over_within_one_day/held_out"
+ },
+ "plan_points": {
+  "value": "20",
+  "source": "results/replay.json : networks"
+ },
+ "average_use_sp": {
+  "value": "49%",
+  "source": "results/replay.json : by_count/2/capacity_use/SP/average"
  },
  "today_transit": {
   "value": "7.2",
@@ -839,6 +851,18 @@
   "value": "12",
   "source": "results/diagnosis.json : weekly_2018/weeks_of_28_may_and_4_june/flagged"
  },
+ "december_checked": {
+  "value": "29",
+  "source": "results/diagnosis.json : real_by_month"
+ },
+ "december_flagged": {
+  "value": "24",
+  "source": "results/diagnosis.json : real_by_month"
+ },
+ "diagnosis_example": {
+  "value": "（表格或长文字）",
+  "source": "results/diagnosis.json : real_examples"
+ },
  "bugs_planted": {
   "value": "44",
   "source": "results/planted_bugs.json : planted"
@@ -850,10 +874,6 @@
  "tests": {
   "value": "149",
   "source": "results/planted_bugs.json : tests"
- },
- "rebuild_minutes": {
-  "value": "4",
-  "source": "results/run_time.json"
  },
  "assumption_table": {
   "value": "（表格或长文字）",

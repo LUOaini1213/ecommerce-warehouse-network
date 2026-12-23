@@ -7,6 +7,10 @@
   "prep_days": 2.328,
   "transit_days": 7.233
  },
+ "handed_over_within_one_day": {
+  "learning": 0.2417,
+  "held_out": 0.4187
+ },
  "networks": {
   "今天（真实）": {
    "avg_days": 9.996,

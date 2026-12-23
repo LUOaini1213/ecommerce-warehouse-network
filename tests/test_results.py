@@ -15,11 +15,12 @@ TEMPLATES = sorted((ROOT / "docs" / "templates").glob("*.md"))
 @pytest.fixture(scope="module")
 def tracked():
     """Files that git knows about (everything except .venv, raw data and work files)."""
-    listing = subprocess.run(["git", "ls-files", "-co", "--exclude-standard"], cwd=ROOT, capture_output=True, text=True)
+    command = ["git", "-c", "core.quotepath=off", "ls-files", "-co", "--exclude-standard"]
+    listing = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
     names = [n for n in listing.stdout.split("\n") if n] if listing.returncode == 0 else []
     if not names:                                          # a plain copy without git
         names = [p.relative_to(ROOT).as_posix() for p in ROOT.rglob("*") if p.is_file() and not {".venv", "raw", "work", "__pycache__"} & set(p.parts)]
-    return [ROOT / n.encode("latin1").decode("unicode_escape").encode("latin1").decode("utf-8").strip('"') if "\\" in n else ROOT / n for n in names]
+    return [ROOT / n for n in names]
 
 
 def test_documents_match_the_results():
