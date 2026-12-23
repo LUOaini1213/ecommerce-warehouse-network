@@ -11,7 +11,7 @@ that serves the most extra orders per reais lying on the shelf, until enough ord
 product. Most products here sell a few units in 90 days, so fractions of a unit would be misleading.
 
 This is only the plan. It assumes that every product keeps selling as it did. How many real orders
-find their goods on these shelves is counted in shelf_replay.py.
+find their goods on these shelves, and how many units have to be moved in, is counted in shelf_replay.py.
 """
 import numpy as np
 from scipy.special import gammaln
@@ -73,10 +73,15 @@ class Shelves:
         on_shelf = np.cumsum(np.column_stack([np.zeros(len(up_to)), up_to]), axis=1)
         return float((on_shelf[self.speed, levels] * self.price).sum())
 
-    def straight_line(self, sizes=np.geomspace(0.05, 1.0, 13)):
-        """The same value as a fixed part per warehouse plus a part that grows with its size, for the
-        integer programme. Returns both parts and the largest error as a share of the exact value."""
-        exact = np.array([self.value(size) for size in sizes])
-        columns = np.column_stack([np.ones(len(sizes)), sizes]) / exact[:, None]        # errors count as shares, not in reais
-        (fixed, growing), *_ = np.linalg.lstsq(columns, np.ones(len(sizes)), rcond=None)
-        return float(fixed), float(growing), float(np.abs((fixed + growing * sizes) / exact - 1).max())
+
+def straight_line(cost, sizes=np.geomspace(0.05, 1.0, 13)):
+    """The integer programme needs the costs of the goods as a fixed part per warehouse plus a part that
+    grows with its size. `cost(size)` gives the exact reais, one number per possible place. Returns both
+    parts per place and the largest error as a share of the exact costs."""
+    exact = np.array([cost(size) for size in sizes])
+    parts = []
+    for values in exact.T:                                       # one place after the other; errors count as shares, not in reais
+        columns = np.column_stack([np.ones(len(sizes)), sizes]) / values[:, None]
+        parts.append(np.linalg.lstsq(columns, np.ones(len(sizes)), rcond=None)[0])
+    fixed, growing = np.array(parts).T
+    return fixed, growing, float(np.abs((fixed + growing * sizes[:, None]) / exact - 1).max())

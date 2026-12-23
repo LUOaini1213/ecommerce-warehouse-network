@@ -124,23 +124,23 @@
   "source": "results/replay.json : steps"
  },
  "one_price": {
-  "value": "16.3",
+  "value": "18.3",
   "source": "results/replay.json : steps"
  },
  "two_price": {
-  "value": "20.3",
+  "value": "29.2",
   "source": "results/replay.json : steps"
  },
  "three_price": {
-  "value": "26.8",
+  "value": "34.5",
   "source": "results/replay.json : steps"
  },
  "four_price": {
-  "value": "31.9",
+  "value": "43.0",
   "source": "results/replay.json : steps"
  },
  "one_extra": {
-  "value": "3.1",
+  "value": "3.5",
   "source": "results/replay.json : steps"
  },
  "one_faster": {
@@ -148,7 +148,7 @@
   "source": "results/replay.json : steps"
  },
  "one_price_range": {
-  "value": "14.1 到 18.9",
+  "value": "15.7 到 21.3",
   "source": "results/replay.json : steps/0/reais_per_day_95"
  },
  "one_faster_range": {
@@ -160,23 +160,27 @@
   "source": "results/replay.json : steps"
  },
  "trucks_per_order": {
-  "value": "0.1",
+  "value": "0.3",
   "source": "results/replay.json : steps/0/cost_parts/trucks"
  },
  "one_warehouse_per_order": {
-  "value": "3.2",
+  "value": "3.8",
   "source": "results/replay.json : steps/0/cost_parts"
+ },
+ "one_building_per_order": {
+  "value": "2.2",
+  "source": "results/replay.json : steps/0/cost_parts/building"
  },
  "month_table": {
   "value": "（表格或长文字）",
   "source": "results/replay.json : by_month"
  },
  "april_price": {
-  "value": "11.7",
+  "value": "13.0",
   "source": "results/replay.json : by_month"
  },
  "august_price": {
-  "value": "26.9",
+  "value": "30.6",
   "source": "results/replay.json : by_month"
  },
  "customer_table": {
@@ -215,12 +219,24 @@
   "value": "4%",
   "source": "results/replay.json : steps/0/busiest_week"
  },
+ "rio_moved_in": {
+  "value": "4,131",
+  "source": "results/replay.json : steps/0/goods"
+ },
+ "rio_sold": {
+  "value": "1,574",
+  "source": "results/replay.json : steps/0/goods"
+ },
+ "rio_opening": {
+  "value": "1.4 万",
+  "source": "results/replay.json : steps/0/goods"
+ },
  "pilot_cost_table": {
   "value": "（表格或长文字）",
   "source": "results/replay.json : steps/0/cost_parts"
  },
  "own_per_parcel": {
-  "value": "49",
+  "value": "47",
   "source": "results/replay.json : third_party/own_building_per_parcel"
  },
  "fee_table": {
@@ -228,11 +244,11 @@
   "source": "results/replay.json : third_party/by_fee"
  },
  "stops_month": {
-  "value": "228",
+  "value": "454",
   "source": "results/replay.json : pick_ups/stops_per_month"
  },
  "stop_price": {
-  "value": "1.8",
+  "value": "3.5",
   "source": "results/replay.json : pick_ups/extra_reais_per_day_if_a_stop_costs_10"
  },
  "alone_table": {
@@ -244,56 +260,68 @@
   "source": "results/network.json"
  },
  "planned_price": {
-  "value": "9.9",
-  "source": "results/plan.json : ladder/0/reais_per_day"
+  "value": "11.3",
+  "source": "results/plan.json : ladder/0/worth_it_from_price"
  },
  "cases_tried": {
   "value": "134",
   "source": "results/network.json"
  },
- "redrawn_trio": {
-  "value": "67",
-  "source": "results/network.json : redrawn_weeks/cities_3"
- },
- "redrawn_other_trio": {
-  "value": "33",
-  "source": "results/network.json : redrawn_weeks/cities_3"
- },
- "fourth_second_city": {
-  "value": "阿雷格里港",
-  "source": "results/network.json : opening_second"
- },
- "fourth_second_price": {
-  "value": "19.8",
-  "source": "results/network.json : opening_second"
- },
  "second_table": {
   "value": "（表格或长文字）",
-  "source": "results/replay.json : choices_for_the_second"
+  "source": "results/replay.json : second_cities"
+ },
+ "second_sp_transit": {
+  "value": "6.2 天降到 4.4 天",
+  "source": "results/replay.json : second_cities"
+ },
+ "second_sp_faster": {
+  "value": "29%",
+  "source": "results/replay.json : second_cities"
+ },
+ "second_ba_transit": {
+  "value": "17.1 天降到 14.9 天",
+  "source": "results/replay.json : second_cities"
+ },
+ "second_ba_faster": {
+  "value": "13%",
+  "source": "results/replay.json : second_cities"
  },
  "second_sp_planned": {
-  "value": "16.6",
-  "source": "results/replay.json : choices_for_the_second"
+  "value": "18.7",
+  "source": "results/replay.json : second_cities"
  },
  "second_sp_real": {
-  "value": "27.0",
-  "source": "results/replay.json : choices_for_the_second"
+  "value": "29.2",
+  "source": "results/replay.json : second_cities"
  },
- "second_ba_planned": {
-  "value": "16.9",
-  "source": "results/replay.json : choices_for_the_second"
- },
- "second_ba_real": {
-  "value": "20.3",
-  "source": "results/replay.json : choices_for_the_second"
+ "second_sp_lost": {
+  "value": "27%",
+  "source": "results/replay.json : second_cities and results/plan.json"
  },
  "second_mg_planned": {
-  "value": "17.1",
-  "source": "results/replay.json : choices_for_the_second"
+  "value": "19.9",
+  "source": "results/replay.json : second_cities"
  },
  "second_mg_real": {
-  "value": "30.4",
-  "source": "results/replay.json : choices_for_the_second"
+  "value": "34.5",
+  "source": "results/replay.json : second_cities"
+ },
+ "second_mg_lost": {
+  "value": "36%",
+  "source": "results/replay.json : second_cities and results/plan.json"
+ },
+ "second_ba_planned": {
+  "value": "21.8",
+  "source": "results/replay.json : second_cities"
+ },
+ "second_ba_real": {
+  "value": "25.3",
+  "source": "results/replay.json : second_cities"
+ },
+ "second_ba_lost": {
+  "value": "10%",
+  "source": "results/replay.json : second_cities and results/plan.json"
  },
  "change_table": {
   "value": "（表格或长文字）",
@@ -304,19 +332,19 @@
   "source": "results/network.json : decision_days"
  },
  "fee_low_price": {
-  "value": "7.3",
+  "value": "8.7",
   "source": "results/network.json : one_at_a_time"
  },
  "fee_high_price": {
-  "value": "37.6",
+  "value": "39.1",
   "source": "results/network.json : one_at_a_time"
  },
  "ready_half": {
-  "value": "9.0",
+  "value": "10.3",
   "source": "results/network.json : one_at_a_time"
  },
  "ready_two": {
-  "value": "11.8",
+  "value": "13.5",
   "source": "results/network.json : one_at_a_time"
  },
  "planned_saved_per_parcel": {
@@ -327,9 +355,9 @@
   "value": "4.1",
   "source": "results/replay.json : steps/0/days_saved_per_parcel"
  },
- "stock_dearer": {
+ "goods_dearer": {
   "value": "0.3",
-  "source": "results/replay.json : steps/0/cost_parts/stock"
+  "source": "results/replay.json : steps/0/cost_parts"
  },
  "learning_step_days": {
   "value": "11.4",
@@ -356,15 +384,15 @@
   "source": "results/network.json : greedy_under_random_assumptions"
  },
  "rule_most": {
-  "value": "13",
+  "value": "12",
   "source": "results/network.json : greedy_under_random_assumptions"
  },
- "stock_line_error": {
+ "goods_line_error": {
   "value": "8%",
-  "source": "results/network.json : stock_line_largest_error"
+  "source": "results/network.json : goods_line_largest_error"
  },
- "stock_line_reais": {
-  "value": "0.08",
+ "goods_line_reais": {
+  "value": "0.13",
   "source": "results/plan.json : ladder"
  },
  "highest_price": {
@@ -372,11 +400,11 @@
   "source": "config/assumptions.json : price_of_speed"
  },
  "fifth_price": {
-  "value": "19.8",
+  "value": "24.4",
   "source": "results/network.json : all_prices"
  },
  "fifth_city": {
-  "value": "阿雷格里港",
+  "value": "萨尔瓦多",
   "source": "results/network.json : all_prices"
  },
  "in_stock": {
@@ -404,7 +432,7 @@
   "source": "results/network.json : trial_of_the_shelves/weeks"
  },
  "trial_orders": {
-  "value": "7,107",
+  "value": "7,872",
   "source": "results/network.json : trial_of_the_shelves/orders_on_the_list"
  },
  "leaving": {
@@ -413,7 +441,7 @@
  },
  "stock_left": {
   "value": "48%",
-  "source": "results/replay.json : steps/0/stock_value"
+  "source": "results/replay.json : steps/0/goods"
  },
  "list_table": {
   "value": "（表格或长文字）",
@@ -431,9 +459,9 @@
   "value": "31,290",
   "source": "results/replay.json : orders_on_the_shelves_test"
  },
- "heaviest_lane": {
-  "value": "0.3",
-  "source": "results/replay.json : heaviest_lane_tonnes_per_week"
+ "tonnes_week": {
+  "value": "0.7",
+  "source": "results/replay.json : steps/3/goods"
  },
  "trouble_table": {
   "value": "（表格或长文字）",
@@ -472,11 +500,11 @@
   "source": "results/stress.json : results/1"
  },
  "closed_range": {
-  "value": "0.20 到 0.51",
+  "value": "0.20 到 0.44",
   "source": "results/stress.json : results/3"
  },
  "growth_price": {
-  "value": "14.0",
+  "value": "15.8",
   "source": "results/stress.json : results/1"
  },
  "freight_start": {

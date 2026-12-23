@@ -8,9 +8,9 @@ import time
 
 import numpy as np
 
-from common import Shop, frozen_plans, load_case
+from common import Shop, ladder, load_case
 from ecomnet import data, replay, reroute
-from ecomnet.settings import QUICK, read_json, save_json
+from ecomnet.settings import QUICK, save_json
 from step5_replay import WEEKS, HeldOut
 
 MORE, REPEATS = 0.3, 4 if QUICK else 50
@@ -24,11 +24,11 @@ def slowdown(case):
     return table, float((far.times * far.slow_orders).sum() / far.slow_orders.sum())
 
 
-def judge(held, step, route, rows, leaves, direct_days, building, stock):
+def judge(held, route, rows, leaves, direct_days, costs):
     """Step one against step one plus warehouses for the usable orders in `rows` (an order can count twice)."""
     part, limit = held.test.iloc[rows], held.assume["service_days"]
-    result = replay.outcome(part, direct_days[rows], leaves, {k: v[rows] for k, v in route.items()}, held.assume)
-    extra = float((result.parcels + result.trucks + result.handling - part.freight.to_numpy()).mean()) + building + stock
+    result = replay.outcome(part, direct_days[rows], leaves, {k: v[rows] for k, v in route.items()})
+    extra = float((result.parcels - part.freight.to_numpy()).mean()) + sum(costs.values())
     return {"step_one_days": float(direct_days[rows].mean()), "step_one_in_time": float((direct_days[rows] <= limit).mean()),
             "avg_days": float(result.days.mean()), "share_in_time": float((result.days <= limit).mean()), "extra_cost": extra}
 
@@ -40,13 +40,12 @@ def run(held, step, table, slower):
     row_of[held.place] = np.arange(len(test))
     route = replay.from_warehouses(test, serve, case.capitals, case.freight, case.days, a)
     shop = Shop(case.world, a, serve, case.share, held.first, held.end)
-    building = shop.monthly_building(step["blocks"]) / held.monthly_orders
+    cost = lambda shop, goods, more=1.0: shop.costs(goods, step["blocks"], held.monthly_orders * more)
     everyone = np.arange(len(test))
 
     # normal weeks
-    found, _, value = shop.play(held.states, held.orders)
-    stock = shop.monthly_stock(value) / held.monthly_orders
-    out = {"平常": [judge(held, step, route, everyone, found[held.place], held.step_one, building, stock)]}
+    found, _, goods = shop.play(held.states, held.orders)
+    out = {"平常": [judge(held, route, everyone, found[held.place], held.step_one, cost(shop, goods))]}
 
     # growth: 30% more orders of the same kind
     larger, out["需求涨三成"] = Shop(case.world, a, serve, case.share, held.first, held.end, times=1 + MORE), []
@@ -56,19 +55,17 @@ def run(held, step, table, slower):
         again = np.flatnonzero(rng.random(len(day)) < MORE)
         when = np.r_[day, 7 * (day[again] // 7) + rng.uniform(0, 7, len(again))]
         number = np.r_[np.arange(len(day)), again][np.argsort(when, kind="stable")]
-        found, _, value = larger.play(held.states[number], [(t, held.orders[i][1]) for t, i in zip(np.sort(when, kind="stable"), number)])
+        found, _, goods = larger.play(held.states[number], [(t, held.orders[i][1]) for t, i in zip(np.sort(when, kind="stable"), number)])
         usable = row_of[number] >= 0
-        out["需求涨三成"].append(judge(held, step, route, row_of[number][usable], found[usable], held.step_one,
-                                      building / (1 + MORE), larger.monthly_stock(value) / held.monthly_orders / (1 + MORE)))
+        out["需求涨三成"].append(judge(held, route, row_of[number][usable], found[usable], held.step_one, cost(larger, goods, 1 + MORE)))
 
     # the busiest warehouse closes: every possible four weeks in turn
     busiest = max(shop.sizes, key=lambda w: step["planned_orders_week"][w])
     out["最忙的仓停四周（只看这四周）"] = []
     for first in range(0, 7 * WEEKS - CLOSED_DAYS + 1, 7):
-        found, _, value = shop.play(held.states, held.orders, (busiest, first, first + CLOSED_DAYS))
+        found, _, goods = shop.play(held.states, held.orders, (busiest, first, first + CLOSED_DAYS))
         inside = (day[held.place] >= first) & (day[held.place] < first + CLOSED_DAYS)
-        out["最忙的仓停四周（只看这四周）"].append(judge(held, step, route, everyone[inside], found[held.place][inside], held.step_one,
-                                                      building, shop.monthly_stock(value) / held.monthly_orders))
+        out["最忙的仓停四周（只看这四周）"].append(judge(held, route, everyone[inside], found[held.place][inside], held.step_one, cost(shop, goods)))
 
     # slow transport, for parcels and for new stock
     longer = lambda km: replay.slow_factor(km, table.km_from, table.times)
@@ -76,8 +73,8 @@ def run(held, step, table, slower):
     before = test.pay_days.to_numpy() + reroute.warehouse_wait(test, a)
     slow_route = {**route, "days": before + (route["days"] - before) * longer(np.nan_to_num(route["km"]))}
     late = Shop(case.world, a, serve, case.share, held.first, held.end, slower=slower)
-    found, listed, value = late.play(held.states, held.orders)
-    out["长途运输变慢"] = [judge(held, step, slow_route, everyone, found[held.place], wait + test.transit_days.to_numpy() * longer(test.km), building, late.monthly_stock(value) / held.monthly_orders)]
+    found, listed, goods = late.play(held.states, held.orders)
+    out["长途运输变慢"] = [judge(held, slow_route, everyone, found[held.place], wait + test.transit_days.to_numpy() * longer(test.km), cost(late, goods))]
     return out, busiest, float(found[listed].mean())
 
 
@@ -97,10 +94,10 @@ def shorten(cases):
 def main():
     began, case = time.time(), load_case()
     held, (table, slower) = HeldOut(case), slowdown(case)
-    results, busiest, in_stock, plans = {}, {}, {}, frozen_plans()
-    for row in read_json("replay.json")["steps"]:
-        count = str(row["count"])
-        cases, busiest[count], in_stock[count] = run(held, plans[row["name"]], table, slower)
+    results, busiest, in_stock = {}, {}, {}
+    for step in ladder():
+        count = str(step["count"])
+        cases, busiest[count], in_stock[count] = run(held, step, table, slower)
         results[count] = shorten(cases)
     save_json("stress.json", {
         "repeats": REPEATS, "busiest": busiest,

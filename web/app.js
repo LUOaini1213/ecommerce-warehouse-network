@@ -1,7 +1,7 @@
 "use strict";
 /* The page only shows numbers computed in Python (web/data.js). No library, no network request. */
 const D = window.DATA;
-const COLOR = { SP: 1, RJ: 2, BA: 3 };                               // a city keeps its colour
+const COLOR = { SP: 1, RJ: 2, MG: 3 };                               // a city keeps its colour
 const color = (code) => (COLOR[code] ? `var(--s${COLOR[code]})` : "var(--rest)");
 const place = Object.fromEntries(D.states.map((s) => [s.code, s]));
 const $ = (id) => document.getElementById(id);
@@ -49,8 +49,8 @@ const tile = (name, value, unit, note, better) => html("div", { class: "tile" },
 function drawFirst() {
   const now = D.today, then = D.step_one;
   $("first-tiles").replaceChildren(
-    tile("平均送达", one(then.avg_days), "天", `▼ 今天是 ${one(now.avg_days)} 天`, true),
-    tile(`${D.service_days} 天内送达`, percent(then.share_in_time), "的订单", `▲ 今天是 ${percent(now.share_in_time)}`, true),
+    tile("平均送达", one(then.avg_days), "天", `▼ 今天 ${one(now.avg_days)} 天`, true),
+    tile(`${D.service_days} 天内送达`, percent(then.share_in_time), "的订单", `▲ 今天 ${percent(now.share_in_time)}`, true),
     tile("每单运费", one(then.cost_per_order), "雷亚尔", "和今天一样", false));
   $("first-text").textContent = `从付款确认算起，下一个工作日就把货交给承运商，不用开仓。已有 ${percent(D.already_quick)} 的订单做到了；其余的如果只有一半改过来，平均是 ${one(D.half.avg_days)} 天，`
     + `${D.service_days} 天内送达 ${percent(D.half.share_in_time)}。管理卖家要花的力气没有数据，没有算。`;
@@ -77,9 +77,12 @@ function drawAnswer() {
   fillTable($("ladder"), ["愿意付", wide("开哪些仓"), num("平均送达")], D.by_price.map((r) => ({ now: r === choice(),
     cells: [r.from ? `${one(r.from)} 起` : "不到 " + one(D.by_price[1].from), wide(r.count ? names(D.plans[r.count].warehouses) : "不开仓，只做第一步"), num(`${two(D.plans[r.count].avg_days)} 天`)] })));
 
-  const f = D.first_warehouse, first = place[D.plans[1].warehouses[0]].city;
-  $("third-party").textContent = `只有先开${first}是有把握的，后面几个城市谁先谁后，换一批数据就会变。这里按自己租场地算。样本里${first}仓每月只发约 ${Math.round(f.parcels_per_month)} 单，场地、人工和处理摊到每个包裹要 ${Math.round(f.own_building_per_parcel)} 雷亚尔。`
-    + `所以建议先用按件收费的第三方仓试点：如果每件收 ${f.fee} 雷亚尔，每快一天只要 ${one(f.reais_per_day)} 雷亚尔。`;
+  const f = D.first_warehouse, first = place[D.plans[1].warehouses[0]].city, [planned] = D.second_cities;
+  const better = D.second_cities.reduce((a, b) => (b.reais_per_day_last_step < a.reais_per_day_last_step ? b : a));
+  $("third-party").textContent = `这里按自己租场地算。样本里${first}仓每月只发约 ${Math.round(f.parcels_per_month)} 单，场地和固定费摊到每个包裹要 ${Math.round(f.own_building_per_parcel)} 雷亚尔。`
+    + `所以建议先用第三方仓试点：如果每发一件收 ${f.fee} 雷亚尔，每快一天只要 ${one(f.reais_per_day)} 雷亚尔。`;
+  $("second-city").textContent = `先开${first}，把握很大。第二个仓开在哪，把握不大：按当时的数据是${place[planned.city].city}，每快一天要 ${one(planned.reais_per_day_last_step)}；`
+    + (better === planned ? "检验下来也是它最划算。" : `检验下来却是${place[better.city].city}更划算，只要 ${one(better.reais_per_day_last_step)}。`);
 
   $("serve-card").hidden = same;
   if (!same) {
@@ -115,7 +118,7 @@ function drawMap(p) {
       svg("circle", { cx: MAP.x(s.lng), cy: MAP.y(s.lat), r: 2.6 * unit, fill: color(w.code) }));
   }
   for (const code of p.warehouses) {
-    const w = place[code], left = code === "SP";                     // Sao Paulo's label goes to the left, away from Rio
+    const w = place[code], left = code !== "RJ";                     // Rio's label stands over the sea, the others on land
     root.append(svg("circle", { cx: MAP.x(w.lng), cy: MAP.y(w.lat), r: 7 * unit, fill: color(code), stroke: "var(--surface)", "stroke-width": 2 * unit }),
       svg("text", { class: "halo", x: MAP.x(w.lng) + (left ? -11 : 11) * unit, y: MAP.y(w.lat) + 5 * unit, "text-anchor": left ? "end" : "start", "font-size": 13 * unit, "font-weight": 700, "stroke-width": 4 * unit, text: w.city }));
   }
@@ -167,7 +170,7 @@ function drawStress(p) {
 function start() {
   $("test-orders").textContent = D.test_orders.toLocaleString("en-US");
   $("price").max = D.highest_price;
-  $("ticks").replaceChildren(...[0, 1, 2, 3].map((i) => html("span", { text: (i * D.highest_price) / 3 })));
+  $("ticks").replaceChildren(...Array.from({ length: D.highest_price / 10 + 1 }, (_, i) => html("span", { text: i * 10 })));
   $("price").addEventListener("input", (e) => { price = Number(e.target.value); drawAnswer(); });
   drawFirst();
   drawAnswer();

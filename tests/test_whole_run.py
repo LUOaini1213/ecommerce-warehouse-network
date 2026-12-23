@@ -76,7 +76,7 @@ def test_today_and_step_one_from_plain_sql(run, database):
 def test_orders_on_the_list_from_plain_sql(run, database):
     """How many orders of the first warehouse contain listed products only? The list of 2 April counts until
     the end of April, then a new one starts on the first day of every month."""
-    states = [s for s, w in run.frozen[run.replay["steps"][0]["name"]]["serve_by_state"].items() if w]
+    states = [s for s, w in run.plan["ladder"][0]["serve_by_state"].items() if w]
     lines = database.execute("""SELECT o.order_id, o.bought_at, c.state, i.product_id FROM raw_orders o JOIN raw_customers c USING (customer_id)
                                 JOIN raw_items i USING (order_id)""").df()
     test = lines[(lines.bought_at >= "2018-04-02") & (lines.bought_at < "2018-08-20") & lines.state.isin(states)]

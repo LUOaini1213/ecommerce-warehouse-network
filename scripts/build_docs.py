@@ -109,7 +109,7 @@ def about_step_one(f):
 def about_the_warehouses(f, city):
     """The main table and the ladder, always against step one."""
     steps, today, first = f.raw("replay/steps"), f.raw("replay/today"), f.raw("replay/step_one")
-    assert [s["warehouses"] for s in steps] == [["RJ", "BA", "SP", "MG"][:n] for n in (1, 2, 3, 4)], "the documents describe another ladder: rewrite the templates"
+    assert [s["warehouses"] for s in steps] == [["RJ", "SP", "MG", "RS"][:n] for n in (1, 2, 3, 4)], "the documents describe another ladder: rewrite the templates"
     prices = [s["reais_per_day_last_step"] for s in steps]
     assert prices == sorted(prices), "the documents say that every further warehouse is dearer per day"
     assert [r["count"] for r in f.raw("replay/best_by_price") if r["from"] <= 20][-1] == 1, "the caption of the picture says that at 20 reais only Rio is worth it"
@@ -130,7 +130,8 @@ def about_the_warehouses(f, city):
     f.derive("price_table", table(["开几个仓", "加的城市", "每单多花", "平均快几天", "加这个仓，每快一天多花"], "rlrrr", [
         (s["count"], city[s["warehouses"][-1]], one(s["extra_cost"]), two(s["days_saved"]), one(s["reais_per_day_last_step"])) for s in steps]), "replay/steps")
     f.derive("trucks_per_order", one(steps[0]["cost_parts"]["trucks"]), "replay/steps/0/cost_parts/trucks")
-    f.derive("one_warehouse_per_order", one(steps[0]["cost_parts"]["building"] + steps[0]["cost_parts"]["stock"]), "replay/steps/0/cost_parts")
+    f.derive("one_warehouse_per_order", one(sum(v for k, v in steps[0]["cost_parts"].items() if k != "parcels")), "replay/steps/0/cost_parts")
+    f.derive("one_building_per_order", one(steps[0]["cost_parts"]["building"]), "replay/steps/0/cost_parts/building")
 
     months = f.raw("replay/by_month")
     assert [m["steps"]["1"]["days_saved"] for m in months] == sorted((m["steps"]["1"]["days_saved"] for m in months), reverse=True), "the documents say that the gain gets smaller every month"
@@ -163,13 +164,17 @@ def about_the_pilot(f):
 
     parts, before = first["cost_parts"], f.raw("replay/today/cost_parts/parcels")
     assert parts["building"] > first["extra_cost"] / 2, "the plan says that most of the money goes into the building"
+    goods = first["goods"]["RJ"]
+    f.derive("rio_moved_in", whole(goods["units_moved_in"]), "replay/steps/0/goods")
+    f.derive("rio_sold", whole(goods["units_sold"]), "replay/steps/0/goods")
+    f.derive("rio_opening", f"{goods['opening'] / 10000:.1f} 万", "replay/steps/0/goods")
     sign = lambda v: f"{v:+.1f}".replace("-", "−")
-    labels = (("trucks", "入仓运输（卖家到仓，拼车）"), ("handling", "仓内处理"), ("building", "场地和固定费"), ("stock", "备货"))
+    labels = (("trucks", "入仓运输（卖家到仓，拼车）"), ("handling", "收货和上架"), ("building", "场地和固定费"), ("stock", "货压在架上占用的钱"))
     f.derive("pilot_cost_table", table(["每单多花（全国平均，雷亚尔）", "里约仓"], "lr", [("快递运费", sign(parts["parcels"] - before)), *((label, sign(parts[k])) for k, label in labels),
                                                                      ("**合计**", f"**{sign(first['extra_cost'])}**")]), "replay/steps/0/cost_parts")
     f.add("own_per_parcel", "replay/third_party/own_building_per_parcel", whole)
     fees = f.raw("replay/third_party/by_fee")
-    f.derive("fee_table", table(["第三方仓每件收费", *(f"{r['fee']} 雷亚尔" for r in fees), "自己租场地"], "l" + "r" * (len(fees) + 1), [
+    f.derive("fee_table", table(["第三方仓每发一件收费", *(f"{r['fee']} 雷亚尔" for r in fees), "自己租场地"], "l" + "r" * (len(fees) + 1), [
         ("每快一天多花", *(one(r["reais_per_day"]) for r in fees), one(first["reais_per_day"]))]), "replay/third_party/by_fee")
     f.add("stops_month", "replay/pick_ups/stops_per_month", whole)
     f.add("stop_price", "replay/pick_ups/extra_reais_per_day_if_a_stop_costs_10", one)
@@ -189,27 +194,28 @@ def about_how_firm_it_is(f, city):
         ("畅销品的门槛：90 天卖出 1、2、3、5 件", len(net["thresholds"]), "都是里约", between([s["price"] for s in groups["thresholds"]])),
         (f"决策日：{net['decision_days'][0]['day'][:7]} 到 {net['decision_days'][-1]['day'][:7]}，每月一个", len(net["decision_days"]), "都是里约", between([s["price"] for s in groups["days"]])),
         ("逐个改假设（见第三节）", len(groups["changes"]), "都是里约", between([s["price"] for s in groups["changes"]])),
-        ("把学习期的 53 周重新抽样", redrawn["draws"], "都是里约", f"95% 在 {between(redrawn['first_price'].values())}")]), "network")
-    f.add("planned_price", "plan/ladder/0/reais_per_day", one)
+        (f"把学习期的 {redrawn['learning_weeks']} 周重新抽样", redrawn["draws"], "都是里约", f"95% 在 {between(redrawn['first_price'].values())}")]), "network")
+    f.add("planned_price", "plan/ladder/0/worth_it_from_price", one)
     f.derive("cases_tried", len(net["thresholds"]) + len(net["decision_days"]) + len(groups["changes"]) + redrawn["draws"] - 1, "network")
 
-    assert set(redrawn["cities_3"]) == {"BA+RJ+SP", "MG+RJ+SP"}, "the documents name the only two trios of the redrawn weeks"
-    f.derive("redrawn_trio", redrawn["cities_3"]["BA+RJ+SP"], "network/redrawn_weeks/cities_3")
-    f.derive("redrawn_other_trio", redrawn["cities_3"]["MG+RJ+SP"], "network/redrawn_weeks/cities_3")
-    choices = {r["city"]: r for r in f.raw("replay/choices_for_the_second")}
+    choices = {r["city"]: r for r in f.raw("replay/second_cities")}
+    assert list(choices) == ["SP", "MG", "BA"] and min(choices, key=lambda c: choices[c]["reais_per_day_last_step"]) == "BA", "the documents say: Sao Paulo first on the decision day, Salvador best afterwards"
     second = {c: sum(n for pair, n in redrawn["cities_2"].items() if c in pair.split("+")) for c in choices}
-    planned = [r["planned_from_price"] for r in choices.values()]
-    assert set(choices) == {"SP", "BA", "MG"} and max(planned) - min(planned) < 1, "the documents say that three cities are a close call"
-    assert min(choices, key=lambda c: choices[c]["reais_per_day_last_step"]) == "BA", "the documents say that Salvador did best afterwards"
-    fourth = net["opening_second"][3]
-    assert fourth["price"] > max(planned) + 2, "the documents say that the fourth city is clearly behind"
-    f.derive("fourth_second_city", city[fourth["city"]], "network/opening_second")
-    f.derive("fourth_second_price", one(fourth["price"]), "network/opening_second")
     f.derive("second_table", table(["第二个仓开在", "决策日算：从多少钱起", "重新抽样里排第二的次数", "检验期：每快一天多花"], "lrrr", [
-        (city[c], one(r["planned_from_price"]), second[c], one(r["reais_per_day_last_step"])) for c, r in choices.items()]), "replay/choices_for_the_second")
+        (city[c], one(r["planned_from_price"]), second[c], one(r["reais_per_day_last_step"])) for c, r in choices.items()]), "replay/second_cities")
+    pairs = {step["warehouses"][-1]: step for step in f.raw("plan/ladder") + f.raw("plan/other_second_cities") if step["count"] == 2}
+    alone, real_alone = f.raw("plan/ladder/0/days_saved"), f.raw("replay/steps/0/days_saved")
+    lost = {c: 1 - (choices[c]["days_saved"] - real_alone) / (pairs[c]["days_saved"] - alone) for c in choices}
+    assert 0 < lost["BA"] < 0.6 * min(lost["SP"], lost["MG"]), "the documents say that Salvador lost much less of its gain"
+    faster = {c: 1 - r["transit_days"]["held_out"] / r["transit_days"]["learning"] for c, r in choices.items()}
+    assert faster["BA"] < faster["MG"] < faster["SP"], "the documents say that near places became faster by more than far ones"
+    for code in ("SP", "BA"):
+        f.derive(f"second_{code.lower()}_transit", f"{one(choices[code]['transit_days']['learning'])} 天降到 {one(choices[code]['transit_days']['held_out'])} 天", "replay/second_cities")
+        f.derive(f"second_{code.lower()}_faster", share(faster[code]), "replay/second_cities")
     for code in choices:
-        f.derive(f"second_{code.lower()}_planned", one(choices[code]["planned_from_price"]), "replay/choices_for_the_second")
-        f.derive(f"second_{code.lower()}_real", one(choices[code]["reais_per_day_last_step"]), "replay/choices_for_the_second")
+        f.derive(f"second_{code.lower()}_planned", one(choices[code]["planned_from_price"]), "replay/second_cities")
+        f.derive(f"second_{code.lower()}_real", one(choices[code]["reais_per_day_last_step"]), "replay/second_cities")
+        f.derive(f"second_{code.lower()}_lost", share(lost[code]), "replay/second_cities and results/plan.json")
 
     f.derive("change_table", _changes(net["one_at_a_time"], city), "network/one_at_a_time")
     f.derive("day_table", table(["决策日", "学习用的订单", "第一个仓", "从多少钱起", "第二、第三个仓"], "lrlrl", [
@@ -225,9 +231,12 @@ def about_how_firm_it_is(f, city):
     plan, real = f.raw("plan/ladder/0"), f.raw("replay/steps/0")
     planned_share = sum(plan["planned_orders_week"].values()) * 52 / 12 / net["monthly_orders_forecast"]
     assert abs(planned_share / real["through_warehouse"] - 1) < 0.1, "the documents say that about as many orders left from the warehouse as planned"
+    planned_price, same_days = plan["extra_cost"] / plan["days_saved"], real["extra_cost"] / plan["days_saved"]
+    assert same_days - planned_price < 0.5 * (real["reais_per_day"] - planned_price), "the documents say that the days explain most of the higher price, not the goods"
     f.derive("planned_saved_per_parcel", one(plan["days_saved_per_parcel"]), "plan/ladder/0/days_saved_per_parcel")
     f.derive("real_saved_per_parcel", one(real["days_saved_per_parcel"]), "replay/steps/0/days_saved_per_parcel")
-    f.derive("stock_dearer", one(real["cost_parts"]["stock"] - plan["extra_cost_parts"]["stock"]), "replay/steps/0/cost_parts/stock")
+    goods_cost = lambda parts, names: sum(parts[k] for k in names)
+    f.derive("goods_dearer", one(goods_cost(real["cost_parts"], ("trucks", "handling", "stock")) - goods_cost(plan["extra_cost_parts"], ("trucks", "handling", "goods"))), "replay/steps/0/cost_parts")
     f.add("learning_step_days", "network/step_one_days_in_the_learning_months", one)
     f.add("learning_orders", "network/learning_orders", whole)
 
@@ -239,8 +248,9 @@ def about_how_firm_it_is(f, city):
     f.derive("prices_tried", check["prices"], "network/solver_check")
     f.derive("rule_cases", rules["cases"], "network/greedy_under_random_assumptions")
     f.derive("rule_most", rules["most_warehouses"], "network/greedy_under_random_assumptions")
-    f.derive("stock_line_error", share(net["stock_line_largest_error"]), "network/stock_line_largest_error")
-    f.derive("stock_line_reais", two(max(abs(s["extra_cost"] - s["extra_cost_with_the_straight_line"]) for s in f.raw("plan/ladder"))), "plan/ladder")
+    assert net["goods_line_largest_error"] < 0.1, "the documents call the straight line a close fit"
+    f.derive("goods_line_error", share(net["goods_line_largest_error"]), "network/goods_line_largest_error")
+    f.derive("goods_line_reais", two(max(abs(s["extra_cost"] - s["extra_cost_with_the_straight_line"]) for s in f.raw("plan/ladder"))), "plan/ladder")
     f.derive("highest_price", load_config()["price_of_speed"]["highest"], "config/assumptions.json : price_of_speed")
     f.derive("fifth_price", one(next(r["price"] for r in net["all_prices"] if len(r["warehouses"]) == 5)), "network/all_prices")
     f.derive("fifth_city", city[next(r["warehouses"][-1] for r in net["all_prices"] if len(r["warehouses"]) == 5)], "network/all_prices")
@@ -267,21 +277,23 @@ def about_the_shelves(f, city):
     assert 1 - first["in_stock"] < STOP_AT - 0.04, "the pilot must not stop if everything goes as in the replay"
     f.derive("stop_at", share(STOP_AT), "scripts/build_docs.py : STOP_AT, a judgement that must stay above the missing share in results/replay.json")
     f.add("trial_in_stock", "network/trial_of_the_shelves/in_stock", share)
+    base, trial = (f.raw(f"network/one_at_a_time/{row}/steps") for row in (0, len(f.raw("network/one_at_a_time")) - 1))
+    assert [s["warehouses"] for s in base] == [s["warehouses"] for s in trial] and trial[0]["price"] > base[0]["price"], "the documents say: same cities, higher prices"
     f.add("trial_weeks", "network/trial_of_the_shelves/weeks")
     f.add("trial_orders", "network/trial_of_the_shelves/orders_on_the_list", whole)
     f.add("leaving", "replay/steps/0/products_leaving_the_list_per_month", share)
-    assert {r["min_units"] for r in sorted(lists, key=lambda r: r["reais_per_day"])[:2]} == {2, 3}, "the documents say that 2 or 3 units are the best thresholds"
-    value = first["stock_value"]["RJ"]
-    f.derive("stock_left", share(value["not_on_the_list"] / value["last_day"]), "replay/steps/0/stock_value")
+    price = {r["min_units"]: r["reais_per_day"] for r in lists}
+    assert price[3] == min(price.values()) and price[1] == max(price.values()) and max(price[2], price[5]) < 1.1 * price[3], "the documents say: 3 units best, 2 and 5 close, 1 clearly worst"
+    f.derive("stock_left", share(first["goods"]["RJ"]["value_not_on_the_list"] / first["goods"]["RJ"]["value_on_the_last_day"]), "replay/steps/0/goods")
     f.derive("list_table", table(["90 天卖出几件才算畅销品", "清单上几种商品", "整单都是畅销品的订单", "其中当时有货", "平均快几天", "每单多花", "每快一天多花"], "lrrrrrr", [
         (f"{r['min_units']} 件" + ("（本项目）" if r["min_units"] == load_config()["assumptions"]["popular_min_units"]["base"] else ""), f"{r['products']:,}", share(r["on_the_list"]), share(r["in_stock"]),
          two(r["days_saved"]), one(r["extra_cost"]), one(r["reais_per_day"])) for r in lists]), "replay/lists_for_the_first_warehouse")
     f.derive("products_listed", whole(next(r["products"] for r in lists if r["min_units"] == 3)), "replay/lists_for_the_first_warehouse")
     f.derive("slow_products", share(1 - next(r["products"] for r in lists if r["min_units"] == 3) / next(r["products"] for r in lists if r["min_units"] == 1)), "replay/lists_for_the_first_warehouse")
     f.add("shelf_orders", "replay/orders_on_the_shelves_test", whole)
-    lane = f.raw("replay/heaviest_lane_tonnes_per_week")
-    assert lane < 1, "the documents say that no lane fills one tonne a week"
-    f.derive("heaviest_lane", one(lane), "replay/heaviest_lane_tonnes_per_week")
+    tonnes = max(g["kg_moved_in"] for s in f.raw("replay/steps") for g in s["goods"].values()) / 1000 / f.raw("replay/weeks")
+    assert tonnes < 1.5, "the documents say that not even the busiest warehouse gets a full truck a week"
+    f.derive("tonnes_week", one(tonnes), "replay/steps/3/goods")
 
 
 def about_trouble(f, city):

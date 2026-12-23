@@ -58,22 +58,17 @@ def test_money_goes_where_it_serves_most_orders():
     assert cheap > dear
 
 
-class Curve(stock.Shelves):
-    """Shelves with a known value for every size."""
-    def __init__(self, value):
-        self.value = value
-
-
-def test_the_straight_line_finds_a_straight_line():
-    assert Curve(lambda size: 300 + 700 * size).straight_line() == pytest.approx((300, 700, 0), abs=1e-6)
+def test_the_straight_line_finds_a_straight_line_for_every_place():
+    fixed, growing, error = stock.straight_line(lambda size: np.array([300 + 700 * size, 20 + 5 * size]))
+    assert fixed == pytest.approx([300, 20]) and growing == pytest.approx([700, 5]) and error == pytest.approx(0, abs=1e-9)
 
 
 def test_the_error_of_the_straight_line_by_hand():
     """Values 100, 210 and 300 at sizes 0, 1 and 2. In shares of the values the best line misses the
     middle by a little less than 5% and the ends by a little more than 2%."""
     values = {0.0: 100.0, 1.0: 210.0, 2.0: 300.0}
-    fixed, growing, error = Curve(lambda size: values[float(size)]).straight_line(np.array([0.0, 1.0, 2.0]))
-    gaps = [(fixed + growing * size) / value - 1 for size, value in values.items()]
+    fixed, growing, error = stock.straight_line(lambda size: np.array([values[float(size)], 50.0]), np.array([0.0, 1.0, 2.0]))
+    gaps = [(fixed[0] + growing[0] * size) / value - 1 for size, value in values.items()]
     assert error == pytest.approx(max(abs(g) for g in gaps)) and 0.01 < error < 0.05
     assert gaps[0] > 0 > gaps[1] and gaps[2] > 0
 
@@ -81,7 +76,7 @@ def test_the_error_of_the_straight_line_by_hand():
 def test_the_line_fits_the_real_shape_of_the_stock_curve():
     rng = np.random.default_rng(3)
     s = shelves(rng.integers(3, 60, 400), rng.uniform(5, 300, 400), weeks=2.0)
-    fixed, growing, error = s.straight_line()
+    (fixed,), (growing,), error = stock.straight_line(lambda size: np.array([s.value(size)]))
     assert fixed > 0 and growing > 0 and error < 0.2
     for size in (0.05, 0.3, 1.0):
         assert abs((fixed + growing * size) / s.value(size) - 1) <= error + 1e-9

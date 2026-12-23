@@ -6,7 +6,6 @@ import pandas as pd
 import pytest
 
 from ecomnet import network as net
-from ecomnet import stock
 
 DIRECT = net.DIRECT
 
@@ -23,7 +22,7 @@ def problem(cost, saved, orders=None, **changes):
 def random_problem(rng, states=5, places=4, **changes):
     return problem(rng.uniform(-3, 12, (states, places)), rng.uniform(-1, 4, (states, places)), rng.uniform(10, 100, states), through=rng.uniform(0.3, 1, states),
                    site_fee=rng.uniform(20, 1500), block_rent=rng.uniform(20, 900), headroom=rng.uniform(1.0, 1.4),
-                   stock_fixed=rng.uniform(0, 300), stock_growing=rng.uniform(0, 900), **{"block_orders": rng.uniform(40, 150), **changes})
+                   goods_fixed=rng.uniform(0, 300, places), goods_growing=rng.uniform(0, 900, places), **{"block_orders": rng.uniform(40, 150), **changes})
 
 
 def brute_force(p, price):
@@ -66,12 +65,12 @@ def test_a_warehouse_can_open_because_it_is_cheaper():
 
 def test_costs_and_days_by_hand():
     """State 0 has three quarters of 400 orders a month and uses warehouse 1, state 1 ships directly."""
-    p = problem([[9.0, 2.0], [9.0, 9.0]], [[0.0, 1.5], [0.0, 0.0]], np.array([300, 100]) * 12 / 52, stock_fixed=80.0, stock_growing=40.0)
+    p = problem([[9.0, 2.0], [9.0, 9.0]], [[0.0, 1.5], [0.0, 0.0]], np.array([300, 100]) * 12 / 52, goods_fixed=[5.0, 80.0], goods_growing=[5.0, 40.0])
     plan = net.Plan((1, DIRECT))
     assert net.days_saved(p, plan) == pytest.approx(0.75 * 1.5)
     assert net.warehouse_sizes(p, plan) == {1: pytest.approx(0.75)}
     parts = net.cost_parts(p, plan, exact=False)
-    assert parts == pytest.approx({"parcels": 0.75 * 2.0, "building": 100 / 400, "stock": (80 + 0.75 * 40) / 400})
+    assert parts == pytest.approx({"parcels": 0.75 * 2.0, "building": 100 / 400, "goods": (80 + 0.75 * 40) / 400})
     assert net.net_cost(p, plan, 10.0) == pytest.approx(sum(parts.values()) - 10 * 0.75 * 1.5)
 
 
@@ -81,6 +80,15 @@ def test_space_is_one_block_or_in_proportion():
     plan = net.Plan((0, 1, 0))
     assert net.blocks(p, plan) == {0: 1.0, 1: pytest.approx(3.0)}
     assert net.building_month(p, plan) == pytest.approx(2 * 60 + 4 * 40)
+
+
+def test_the_solver_rents_space_with_a_margin():
+    """1,000 orders a month fill one block for 1,000 reais: a day is worth it from 1 real on. With half a
+    block as a margin it is 1.5 reais."""
+    p = problem([[0.0]], [[1.0]], [1000 * 12 / 52], site_fee=0.0, block_rent=1000.0, block_orders=1000 * 12 / 52, headroom=1.5)
+    assert net.solve(p, 1.4).open == [] and net.solve(p, 1.6).open == [0]
+    p.headroom = 1.0
+    assert net.solve(p, 1.4).open == [0]
 
 
 @pytest.mark.parametrize("seed", range(24))
@@ -93,22 +101,30 @@ def test_solver_equals_brute_force(seed):
     assert seed or max(net.blocks(p, net.Plan((0,) * 5)).values()) > 1
 
 
-# ---------- the stock inside the programme and afterwards ----------
+# ---------- the goods inside the programme and afterwards ----------
 
-def test_the_fixed_part_of_the_stock_counts_for_every_warehouse():
-    """Without stock the second warehouse is worth it from 2 reais per day. A fixed stock of 50 reais a
-    month makes it 2.5, stock that only grows with the orders of the warehouse 2.25."""
-    opens = lambda **stock_: [round(price, 6) for price, plan in net.ladder(problem(**TWO, **stock_), 20, 2)]
+def test_the_fixed_part_of_the_goods_counts_for_every_warehouse():
+    """Without costs for the goods the second warehouse is worth it from 2 reais per day. A fixed 50 reais a
+    month makes it 2.5, costs that only grow with the orders of the warehouse 2.25."""
+    opens = lambda **goods: [round(price, 6) for price, plan in net.ladder(problem(**TWO, **goods), 20, 2)]
     assert opens() == [1.0, 2.0]
-    assert opens(stock_fixed=50.0) == [1.25, 2.5]
-    assert opens(stock_growing=50.0) == [1.125, 2.25]
+    assert opens(goods_fixed=50.0) == [1.25, 2.5]
+    assert opens(goods_growing=50.0) == [1.125, 2.25]
+
+
+def test_goods_can_cost_more_in_a_far_place():
+    """Bringing goods to warehouse 0 costs 150 reais a month more: now warehouse 1 is worth it first."""
+    steps = net.ladder(problem(**TWO, goods_fixed=[150.0, 0.0]), 20, 2)
+    assert [(round(price, 6), plan.open) for price, plan in steps] == [(1.75, [0]), (2.0, [0, 1])]
+    steps = net.ladder(problem(**TWO, goods_fixed=[250.0, 0.0]), 20, 2)
+    assert [(round(price, 6), plan.open) for price, plan in steps] == [(2.0, [1]), (2.25, [0, 1])]
 
 
 def test_the_curve_is_used_afterwards_and_the_line_inside():
-    p = problem(**TWO, stock_fixed=50.0, stock_growing=100.0, stock_curve=lambda size: 1000 * size ** 2)
+    p = problem(**TWO, goods_fixed=50.0, goods_growing=100.0, goods_curve=lambda size: np.array([1000.0, 5.0]) * size ** 2)
     plan = net.Plan((0, DIRECT))
-    assert net.cost_parts(p, plan, exact=False)["stock"] == pytest.approx((50 + 100 * 0.5) / 200)
-    assert net.cost_parts(p, plan)["stock"] == pytest.approx(1000 * 0.25 / 200)
+    assert net.cost_parts(p, plan, exact=False)["goods"] == pytest.approx((50 + 100 * 0.5) / 200)
+    assert net.cost_parts(p, plan)["goods"] == pytest.approx(1000 * 0.25 / 200)
     assert net.net_cost(p, plan, 0.0) == pytest.approx(net.extra_cost(p, plan, exact=False))
 
 
@@ -139,7 +155,8 @@ def test_between_two_turning_points_nothing_is_better(seed):
 
 
 def test_only_some_cities_may_be_used():
-    p = net.only(problem(**TWO), [1])
+    p = net.only(problem(**TWO, goods_curve=lambda size: np.array([7.0, 11.0]) * size), [1])
+    assert net.cost_parts(p, net.Plan((DIRECT, 0)))["goods"] == pytest.approx(11 * 0.5 / 200)
     assert p.places == ["w1"] and [(round(price, 9), plan.serve) for price, plan in net.ladder(p, 10, 2)] == [(2.0, (DIRECT, 0))]
 
 
@@ -183,14 +200,13 @@ def test_greedy_is_never_better_than_the_solver():
 
 # ---------- from orders to the tables of the programme ----------
 
-ASSUME = {"service_days": 7, "warehouse_dispatch_days": 1.0, "pickup_days_per_week": 5, "in_stock_rate": 0.8, "shared_truck_tonne_km": 2.0, "handling_per_order": 1.5,
-          "holding_rate_year": 0.24, "site_fee_month": 100.0, "block_rent_month": 50.0, "block_orders_week": 500, "capacity_headroom": 1.2}
+ASSUME = {"service_days": 7, "warehouse_dispatch_days": 1.0, "pickup_days_per_week": 5, "in_stock_rate": 0.8, "shared_truck_tonne_km": 2.0, "handling_per_unit": 1.5, "site_fee_month": 100.0, "block_rent_month": 50.0, "block_orders_week": 500, "capacity_headroom": 1.2}
 
 
 @pytest.fixture()
 def few_orders():
     """Three orders to A and one to B, all from sellers in B, paid on a Monday. The sellers need 3, 0.5, 1 and 1 days."""
-    orders = pd.DataFrame({"to_state": ["A", "A", "A", "B"], "from_state": "B", "freight": [20.0, 30.0, 40.0, 10.0], "kg": [1.0, 2.0, 3.0, 4.0],
+    orders = pd.DataFrame({"to_state": ["A", "A", "A", "B"], "from_state": "B", "freight": [20.0, 30.0, 40.0, 10.0], "kg": [1.0, 2.0, 3.0, 4.0], "items": [1, 2, 1, 1],
                            "pay_days": 0.0, "prep_days": [3.0, 0.5, 1.0, 1.0], "transit_days": [8.0, 6.0, 7.0, 1.0], "bought_at": pd.Timestamp("2018-05-07")})
     moved = {"transit": np.array([[2.0, 8], [3, 6], [1, 7], [4, 1]]), "freight": np.array([[15.0, 20], [24, 30], [25, 40], [12, 10]]), "seller_km": np.array([[100.0, 0]] * 4)}
     return orders, moved
@@ -206,6 +222,7 @@ def test_only_stocked_orders_can_leave_from_a_warehouse(few_orders):
     assert t["days_saved"][0] == pytest.approx([0.8 * (6 + 2.5) / 3, 0.8 * (0 - 0.5) / 3])
     assert t["parcels"][0] == pytest.approx([0.8 * (-5 - 6) / 3, 0])
     assert t["tonne_km"][0] == pytest.approx([0.8 * (0.1 + 0.2) / 3, 0])
+    assert t["units"][0] == pytest.approx([0.8 * (1 + 2) / 3] * 2)      # the second order has two units
 
 
 def test_weights_count_an_order_several_times(few_orders):
@@ -223,10 +240,8 @@ def test_a_state_without_past_orders_is_reported(few_orders):
 def test_the_assumptions_reach_the_programme(few_orders):
     orders, moved = few_orders
     tables = net.averages(orders, [True] * 4, moved, ["A", "B"], ASSUME)
-    shelves = stock.Shelves([90, 30, 9], [50.0, 80.0, 120.0], 0.95, 2.0)
-    p = net.build_problem(tables, ["A", "B"], [30.0, 10.0], ASSUME, shelves)
-    assert p.parts["trucks"] == pytest.approx(2.0 * tables["tonne_km"]) and p.parts["handling"][0] == pytest.approx([0.8 * 1.5] * 2)
-    fixed, growing, _ = shelves.straight_line()
-    assert (p.stock_fixed, p.stock_growing) == pytest.approx((fixed * 0.02, growing * 0.02))      # 24% a year is 2% a month
-    assert p.stock_month(0.3) == pytest.approx(shelves.value(0.3) * 0.02) and p.stock_month(0.3, exact=False) == pytest.approx((fixed + 0.3 * growing) * 0.02)
+    curve = lambda size: np.array([100.0, 300.0]) + 50 * size ** 2
+    p = net.build_problem(tables, ["A", "B"], [30.0, 10.0], ASSUME, curve, (np.array([90.0, 290.0]), np.array([55.0, 65.0]), 0.1))
+    assert p.parts["trucks"] == pytest.approx(2.0 * tables["tonne_km"]) and p.parts["handling"][0] == pytest.approx([0.8 * (1 + 2 + 1) / 3 * 1.5] * 2)
+    assert p.goods_month(1, 0.4) == pytest.approx(300 + 50 * 0.16) and p.goods_month(1, 0.4, exact=False) == pytest.approx(290 + 65 * 0.4)
     assert (p.site_fee, p.block_rent, p.block_orders, p.headroom) == (100.0, 50.0, 500, 1.2)

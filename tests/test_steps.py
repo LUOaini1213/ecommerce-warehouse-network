@@ -13,7 +13,10 @@ from ecomnet import data, replay, reroute, stock
 from ecomnet import network as net
 from test_network import DIRECT, TWO, problem
 
-ASSUME = {"popular_min_units": 3, "in_stock_rate": 0.95, "replenish_weeks": 2.0, "site_fee_month": 100.0, "block_rent_month": 10.0, "holding_rate_year": 0.24}
+ASSUME = {"popular_min_units": 3, "in_stock_rate": 0.95, "replenish_weeks": 2.0, "site_fee_month": 100.0, "block_rent_month": 10.0, "holding_rate_year": 0.24,
+          "shared_truck_tonne_km": 3.0, "handling_per_unit": 1.5}
+CAPITALS = [{"state": "A", "lat": -20.0, "lng": -40.0}, {"state": "C", "lat": -10.0, "lng": -40.0}, {"state": "B", "lat": 0.0, "lng": 0.0}, {"state": "D", "lat": 0.0, "lng": 0.0}]
+TRUCK = 0.002 * 1111.95 * 3          # 2 kg over 10 degrees of latitude at 3 reais per tonne and kilometre
 
 
 # ---------- one decision day ----------
@@ -28,14 +31,16 @@ def test_the_rule_for_other_decision_days_gives_the_periods_of_the_project(confi
 # ---------- the shelves of a plan ----------
 
 class SmallWorld:
-    """p sells well until May, q from May on. Both cost 10 reais."""
+    """p sells well until May, q from May on. Both cost 10 reais and weigh 2 kg; their sellers are next to warehouse A."""
+    capitals = CAPITALS
+
     def __init__(self):
         self.asked = []
 
     def list_of(self, day, assume):
         self.asked.append(str(day))
-        products = ["p"] if day.month < 5 else ["q"]
-        return pd.DataFrame({"product_id": products, "price": [10.0]}), stock.Shelves([90.0], [10.0], assume["in_stock_rate"], assume["replenish_weeks"])
+        goods = pd.DataFrame({"product_id": ["p"] if day.month < 5 else ["q"], "price": 10.0, "kg": 2.0, "lat": -20.0, "lng": -40.0, "seller_id": "x"})
+        return goods, stock.Shelves([90.0], goods.price, assume["in_stock_rate"], assume["replenish_weeks"])
 
 
 SERVE, SHARE = {"A": "A", "B": "A", "C": "C", "D": None}, {"A": 0.3, "B": 0.2, "C": 0.1, "D": 0.4}
@@ -65,9 +70,9 @@ def test_orders_go_to_the_shelves_of_their_own_warehouse():
     s = shop()
     few = s.lists["C"][0][1]["p"]
     orders = [(1.0, {"p": few}), (2.0, {"p": 1}), (3.0, {"p": 1}), (4.0, {"p": 1}), (5.0, {"q": 1})]
-    found, listed, value = s.play(np.array(["C", "C", "A", "D", "B"]), orders)
+    found, listed, goods = s.play(np.array(["C", "C", "A", "D", "B"]), orders)
     assert found.tolist() == [True, False, True, False, False] and listed.tolist() == [True, True, True, False, False]
-    assert set(value) == {"A", "C"} and value["A"]["last_day"] > value["A"]["not_on_the_list"] > 0
+    assert (goods["C"]["units_sold"], goods["A"]["units_sold"]) == (few, 1)
 
 
 def test_only_the_closed_warehouse_stops():
@@ -77,24 +82,58 @@ def test_only_the_closed_warehouse_stops():
     assert s.play(np.array(["A", "C"]), orders)[0].tolist() == [True, True]
 
 
-def test_the_value_of_the_stock_by_hand():
-    """Nobody buys anything. p stays on the shelf for all 70 days, q arrives 14 days after 1 May and stays for 27."""
+def test_goods_that_nobody_buys_cost_money_as_well():
+    """p stays on the shelf for all 70 days, q arrives 14 days after 1 May and stays for 27. The goods of the
+    opening day are counted apart. Warehouse C is 1,112 km from the seller, warehouse A next to him."""
     s = shop()
     p, q = s.lists["C"][0][1]["p"], s.lists["C"][1][1]["q"]
-    value = s.play(np.array([]), [])[2]["C"]
-    assert value == pytest.approx({"average": 10 * (p * 70 + q * 27) / 70, "last_day": 10 * (p + q), "not_on_the_list": 10 * p})
-    assert s.monthly_stock({"C": value}) == pytest.approx(0.02 * value["average"])
-    assert s.monthly_building({"A": 1.5, "C": 1.0}) == 2 * 100 + 2.5 * 10
+    goods = s.play(np.array([]), [])[2]
+    assert goods["C"] == pytest.approx({
+        "value": 10 * (p * 70 + q * 27) / 70, "value_on_the_last_day": 10 * (p + q), "value_not_on_the_list": 10 * p, "units_sold": 0,
+        "units_moved_in": q, "kg_moved_in": 2 * q, "trucks": q * TRUCK, "pick_ups": 1, "opening": p * (TRUCK + 1.5)}, abs=1e-3)
+    assert goods["A"]["trucks"] == 0 and goods["A"]["units_moved_in"] == s.lists["A"][1][1]["q"]
+
+
+def test_what_the_warehouses_cost_per_order():
+    """70 days are 2.3 months. 1,000 orders a month pay for everything."""
+    goods = {"A": {"trucks": 0.0, "units_moved_in": 30, "value": 5000.0}, "C": {"trucks": 700.0, "units_moved_in": 10, "value": 1000.0}}
+    months = 10 / (52 / 12)
+    assert shop().costs(goods, {"A": 1.5, "C": 1.0}, 1000.0) == pytest.approx({
+        "trucks": 700 / months / 1000, "handling": 40 * 1.5 / months / 1000, "building": (2 * 100 + 2.5 * 10) / 1000, "stock": 6000 * 0.02 / 1000})
+
+
+def test_a_seller_is_visited_once_a_week():
+    """Goods of x and y arrive on day 24, more of y on day 26 (the same week) and on day 34 (a later week)."""
+    s = shop()
+    s.goods = pd.DataFrame({"price": 1.0, "kg": 1.0, "seller_id": ["x", "y", "y"]}, index=["p", "q", "r"])
+    s.lists = {"A": [(0, {}), (10, {"p": 1, "q": 1, "r": 2}), (12, {"p": 1, "q": 2, "r": 2}), (20, {"q": 3})]}
+    s.truck, s.sizes = {"A": dict.fromkeys("pqr", 0.0)}, {"A": 1.0}
+    goods = s.play(np.array([]), [])[2]["A"]
+    assert goods["pick_ups"] == 3 and goods["units_moved_in"] == 6
+
+
+def test_new_products_have_to_be_moved_in_every_month():
+    """On 2 May q is new on the list: the plan pays for one filling of its shelf a month, at the price of the place."""
+    case = object.__new__(common.Case)
+    case.world, case.day, case.capitals, case.kept = SmallWorld(), pd.Timestamp("2018-05-02"), CAPITALS, {}
+    curve, (fixed, growing, error) = case.goods(ASSUME)
+    shelves = stock.Shelves([90.0], [10.0], 0.95, 2.0)
+    units = shelves.cheapest_levels(0.5)[0]
+    assert curve(0.5)[:2] == pytest.approx([shelves.value(0.5) * 0.02 + units * 1.5, shelves.value(0.5) * 0.02 + units * (1.5 + TRUCK)], abs=1e-3)
+    assert len(fixed) == len(growing) == 4 and fixed[1] + growing[1] > fixed[0] + growing[0] and error < 0.5
+    case.day = pd.Timestamp("2018-07-02")                                  # q was already listed in June
+    case.kept = {}
+    assert case.goods(ASSUME)[0](0.5) == pytest.approx([shelves.value(0.5) * 0.02] * 4)
 
 
 # ---------- step 4 ----------
 
 def test_the_description_of_a_ladder_by_hand():
-    """The two-state case of test_network: 200 orders a month, 100 reais per warehouse."""
-    p = problem(**TWO, stock_curve=lambda size: 20.0)
+    """The two-state case of test_network: 200 orders a month, 100 reais per warehouse, 20 more for the goods."""
+    p = problem(**TWO, goods_curve=lambda size: np.array([20.0, 20.0]))
     one, two = step4.describe(p, net.ladder(p, 10, 2))
     assert (one["name"], one["serve_by_state"], one["worth_it_from_price"]) == ("w0", {"s0": "w0", "s1": None}, 1.0)
-    assert (one["extra_cost"], one["days_saved"], one["reais_per_day"]) == (1.1, 1.0, 1.1)              # 0.5 parcels, 0.5 building, 0.1 stock
+    assert (one["extra_cost"], one["days_saved"], one["reais_per_day"]) == (1.1, 1.0, 1.1)              # 0.5 parcels, 0.5 building, 0.1 goods
     assert one["extra_cost_with_the_straight_line"] == 1.0 and one["planned_orders_week"] == {"w0": pytest.approx(23.1)}
     assert (two["name"], two["extra_cost"], two["days_saved"], two["reais_per_day_last_step"]) == ("w0+w1", 2.2, 1.5, 2.2)
 
@@ -121,45 +160,33 @@ def test_counting_the_cities_of_the_redrawn_weeks():
 
 # ---------- step 5 ----------
 
-def report(name, cost, saved):
-    return {"name": name, "count": len(name), "warehouses": list(name), "extra_cost": cost, "days_saved": saved, "reais_per_day": cost / saved}
-
-
-def test_one_row_for_every_number_of_warehouses():
-    """AC costs less per day than AB. The third plan was frozen as A, B, C, but C comes in before B now."""
-    reports = [report("A", 2.0, 0.2), report("AB", 6.0, 0.3), report("ABC", 9.0, 0.6), report("AC", 5.0, 0.4)]
-    rows = step5.one_row_per_count(reports)
-    assert [(r["name"], r["warehouses"], r["reais_per_day_last_step"]) for r in rows] == [("A", ["A"], 10.0), ("AC", ["A", "C"], 15.0), ("ABC", ["A", "C", "B"], 20.0)]
-    plans = {r["name"]: {"worth_it_from_price": 7.0 + r["count"]} for r in reports}
-    assert [(c["city"], c["planned_from_price"], c["reais_per_day_last_step"]) for c in step5.second_choices(plans, reports, rows[0])] == [("B", 9.0, 40.0), ("C", 9.0, 15.0)]
+def test_candidates_for_the_second_warehouse_are_compared_with_the_first():
+    """The first warehouse costs 2 reais for 0.2 days. B adds 4 reais for 0.1 days, C 3 reais for 0.2 days.
+    B would serve the states b and d, C the state c; a belongs to the first warehouse."""
+    result = {"B": {"extra_cost": 6.0, "days_saved": 0.3}, "C": {"extra_cost": 5.0, "days_saved": 0.4}}
+    orders = lambda *days: pd.DataFrame({"to_state": list("abcd"), "transit_days": days})
+    held = SimpleNamespace(play=lambda step: step["warehouses"][-1], report=lambda step, played: result[played],
+                           case=SimpleNamespace(learn=orders(1.0, 10.0, 7.0, 20.0)), test=orders(1.0, 8.0, 6.0, 12.0))
+    plans = [{"warehouses": ["A", "B"], "worth_it_from_price": 7.0, "serve_by_state": {"a": "A", "b": "B", "c": None, "d": "B"}},
+             {"warehouses": ["A", "C"], "worth_it_from_price": 9.0, "serve_by_state": {"a": "A", "b": None, "c": "C", "d": None}}]
+    out = step5.second_cities(held, {"extra_cost": 2.0, "days_saved": 0.2}, plans)
+    assert [(r["city"], r["planned_from_price"], r["reais_per_day_last_step"]) for r in out] == [("B", 7.0, 40.0), ("C", 9.0, 15.0)]
+    assert [r["transit_days"] for r in out] == [{"learning": 15.0, "held_out": 10.0}, {"learning": 7.0, "held_out": 6.0}]
+    assert step5.last_step({"extra_cost": 2.0, "days_saved": 0.2}) == 10.0
 
 
 def test_a_third_party_by_hand():
-    """5% of the orders leave from the warehouse. Own building and handling cost 2.5 per order of the country,
-    or 50 per parcel. Everything else costs 1 more, and 0.2 days are saved."""
-    first = {"cost_parts": {"building": 2.4, "handling": 0.1}, "through_warehouse": 0.05, "extra_cost": 3.5, "days_saved": 0.2}
+    """5% of the orders leave from the warehouse. The own building costs 2.5 per order of the country, or 50 per
+    parcel. Everything else costs 1 more and stays the same, and 0.2 days are saved."""
+    first = {"cost_parts": {"building": 2.5, "handling": 0.1}, "through_warehouse": 0.05, "extra_cost": 3.5, "days_saved": 0.2}
     out = step5.third_party(first)
     assert out["own_building_per_parcel"] == 50.0
     assert [(r["fee"], r["extra_cost"], r["reais_per_day"]) for r in out["by_fee"]] == [(10, 1.5, 7.5), (20, 2.0, 10.0), (30, 2.5, 12.5), (40, 3.0, 15.0)]
 
 
 def test_pick_ups_by_hand():
-    """Four orders leave from the warehouse: seller x twice in week 1 and once in week 2, seller y once. Three
-    stops in 20 weeks. Orders that ship directly need no stop, and one of ten orders could not be measured."""
-    test = pd.DataFrame({"to_state": ["A"] * 6, "seller_id": list("xxyxzz"), "x": 0})
-    leaves = np.array([True, True, True, True, False, False])
-    held = SimpleNamespace(test=test, week=np.array([1, 1, 1, 2, 1, 2]), ids=range(12), monthly_orders=100.0)
-    out = step5.pick_ups(held, {"serve_by_state": {"A": "W"}}, {"leaves": leaves}, {"days_saved": 0.1})
-    month = 3 / 20 * 52 / 12 * 12 / 6
-    assert out == {"stops_per_month": round(month), "extra_reais_per_day_if_a_stop_costs_10": round(10 * month / 100 / 0.1, 2)}
-
-
-def test_the_heaviest_lane_by_hand():
-    """A sends 3 kg to warehouse W for two customer states, B 2 kg. The heavy parcel to D is shipped directly,
-    the one that found an empty shelf as well. One of six orders could not be measured."""
-    test = pd.DataFrame({"from_state": ["A", "A", "B", "A", "A"], "to_state": ["C", "E", "C", "D", "C"], "kg": [1000.0, 2000.0, 2000.0, 9000.0, 9000.0]})
-    held = SimpleNamespace(test=test, ids=range(6))
-    assert step5.heaviest_lane(held, {"serve_by_state": {"C": "W", "E": "W", "D": None}}, np.array([True, True, True, False, False])) == round(3 / 20 * 6 / 5, 3)
+    """600 stops in 20 weeks are 130 a month. At 10 reais they cost 1.30 per order of 1,000 a month, or 6.50 per day saved."""
+    assert step5.pick_ups({"goods": {"A": {"pick_ups": 600}}, "days_saved": 0.2}, 1000.0) == {"stops_per_month": 130, "extra_reais_per_day_if_a_stop_costs_10": 6.5}
 
 
 # ---------- step 6 ----------
@@ -174,12 +201,11 @@ def test_averages_and_ranges_of_repeated_cases():
 
 def test_an_order_can_count_twice_in_a_stress_case():
     """Order 0 is played twice: once from the warehouse, once directly."""
-    test = pd.DataFrame({"kg": [1000.0, 1.0], "freight": [20.0, 30.0]})
-    held = SimpleNamespace(test=test, assume={"service_days": 7, "shared_truck_tonne_km": 2.0, "handling_per_order": 1.0})
-    route = {"days": np.array([3.0, 4.0]), "freight": np.array([10.0, 10.0]), "seller_km": np.array([1.0, 1.0]), "km": np.array([1.0, 1.0])}
-    out = step6.judge(held, None, route, np.array([0, 1, 0]), np.array([True, False, False]), np.array([9.0, 6.0]), 0.5, 0.25)
+    held = SimpleNamespace(test=pd.DataFrame({"freight": [20.0, 30.0]}), assume={"service_days": 7})
+    route = {"days": np.array([3.0, 4.0]), "freight": np.array([10.0, 10.0]), "km": np.array([1.0, 1.0])}
+    out = step6.judge(held, route, np.array([0, 1, 0]), np.array([True, False, False]), np.array([9.0, 6.0]), {"building": 0.5, "stock": 0.25})
     assert out["step_one_days"] == 8.0 and out["avg_days"] == 6.0 and out["share_in_time"] == pytest.approx(2 / 3)
-    assert out["extra_cost"] == pytest.approx((10 - 20 + 2 + 1) / 3 + 0.75)
+    assert out["extra_cost"] == pytest.approx((10 - 20) / 3 + 0.75)
 
 
 STEP = {"serve_by_state": {"SP": "SP", "RJ": "SP", "MG": "SP"}, "blocks": {"SP": 1.0}, "planned_orders_week": {"SP": 9.0}}
@@ -191,8 +217,8 @@ def held(orders, capitals, learned, assume, config, monkeypatch):
     fast; three states use a warehouse in Sao Paulo."""
     monkeypatch.setattr(step6, "REPEATS", 2)
     test = data.split_periods(orders, config["periods"])[1]
-    sold = pd.DataFrame({"product_id": [f"p{i}" for i in range(12)], "price": 20.0})
-    world = SimpleNamespace(list_of=lambda day, a: (sold, stock.Shelves(np.full(12, 40.0), sold.price, a["in_stock_rate"], a["replenish_weeks"])))
+    sold = pd.DataFrame({"product_id": [f"p{i}" for i in range(12)], "price": 20.0, "kg": 1.0, "lat": -23.5, "lng": -46.6, "seller_id": "x"})
+    world = SimpleNamespace(capitals=capitals, list_of=lambda day, a: (sold, stock.Shelves(np.full(12, 40.0), sold.price, a["in_stock_rate"], a["replenish_weeks"])))
     first = pd.Timestamp(config["periods"]["decision_day"])
     days = (test.bought_at - first).dt.total_seconds() / 86400
     case = SimpleNamespace(world=world, capitals=capitals, freight=learned[0], days=learned[1], share=test.to_state.value_counts(normalize=True).to_dict())

@@ -1,5 +1,5 @@
 {
- "note": "决策日定死的方案，后面只检验，不再改动。ladder 是从低价到高价依次出现的方案；close_calls 是第二个仓的另外两种开法，价格几乎一样，所以也留下来检验。费用和天数都和第一步比，是全国所有订单的平均。",
+ "note": "决策日定死的方案，后面只检验，不再改动。ladder 是价格从低到高时依次出现的方案；other_second_cities 是第二个仓的另外两个候选，也拿去检验。费用和天数都和第一步比，是全国所有订单的平均。",
  "decision_day": "2018-04-02",
  "ladder": [
   {
@@ -8,7 +8,7 @@
    "warehouses": [
     "RJ"
    ],
-   "worth_it_from_price": 9.881,
+   "worth_it_from_price": 11.297,
    "serve_by_state": {
     "AC": null,
     "AL": null,
@@ -44,19 +44,19 @@
    "planned_orders_week": {
     "RJ": 74.1
    },
-   "extra_cost": 2.7686,
+   "extra_cost": 3.1753,
    "extra_cost_parts": {
     "parcels": -0.3329,
     "trucks": 0.1783,
-    "handling": 0.0923,
+    "handling": 0.1029,
     "building": 2.1549,
-    "stock": 0.6761
+    "goods": 1.0722
    },
-   "extra_cost_with_the_straight_line": 2.75,
+   "extra_cost_with_the_straight_line": 3.1441,
    "days_saved": 0.2783,
    "days_saved_per_parcel": 6.033,
-   "reais_per_day": 9.948,
-   "reais_per_day_last_step": 9.948
+   "reais_per_day": 11.41,
+   "reais_per_day_last_step": 11.41
   },
   {
    "name": "RJ+SP",
@@ -65,7 +65,7 @@
     "RJ",
     "SP"
    ],
-   "worth_it_from_price": 16.568,
+   "worth_it_from_price": 18.686,
    "serve_by_state": {
     "AC": null,
     "AL": null,
@@ -81,7 +81,7 @@
     "MS": null,
     "MT": null,
     "PA": null,
-    "PB": "RJ",
+    "PB": null,
     "PE": null,
     "PI": null,
     "PR": null,
@@ -100,152 +100,211 @@
     "SP": 1.0
    },
    "planned_orders_week": {
-    "RJ": 76.7,
+    "RJ": 74.1,
     "SP": 219.5
    },
-   "extra_cost": 6.0397,
+   "extra_cost": 6.8612,
    "extra_cost_parts": {
-    "parcels": -0.6346,
-    "trucks": 0.3982,
-    "handling": 0.3689,
+    "parcels": -0.6312,
+    "trucks": 0.3929,
+    "handling": 0.4093,
     "building": 4.3098,
-    "stock": 1.5974
+    "goods": 2.3804
    },
-   "extra_cost_with_the_straight_line": 5.9779,
-   "days_saved": 0.4732,
-   "days_saved_per_parcel": 2.565,
-   "reais_per_day": 12.764,
-   "reais_per_day_last_step": 16.787
+   "extra_cost_with_the_straight_line": 6.7747,
+   "days_saved": 0.4726,
+   "days_saved_per_parcel": 2.585,
+   "reais_per_day": 14.518,
+   "reais_per_day_last_step": 18.97
   },
   {
-   "name": "RJ+SP+BA",
+   "name": "RJ+SP+MG",
    "count": 3,
    "warehouses": [
     "RJ",
     "SP",
-    "BA"
-   ],
-   "worth_it_from_price": 16.913,
-   "serve_by_state": {
-    "AC": null,
-    "AL": "BA",
-    "AM": null,
-    "AP": "BA",
-    "BA": "BA",
-    "CE": "BA",
-    "DF": null,
-    "ES": "RJ",
-    "GO": null,
-    "MA": "BA",
-    "MG": null,
-    "MS": null,
-    "MT": null,
-    "PA": "BA",
-    "PB": "BA",
-    "PE": "BA",
-    "PI": "BA",
-    "PR": null,
-    "RJ": "RJ",
-    "RN": "BA",
-    "RO": null,
-    "RR": "BA",
-    "RS": null,
-    "SC": null,
-    "SE": "BA",
-    "SP": "SP",
-    "TO": "BA"
-   },
-   "blocks": {
-    "BA": 1.0,
-    "RJ": 1.0,
-    "SP": 1.0
-   },
-   "planned_orders_week": {
-    "BA": 57.5,
-    "RJ": 74.1,
-    "SP": 219.5
-   },
-   "extra_cost": 8.8878,
-   "extra_cost_parts": {
-    "parcels": -0.9954,
-    "trucks": 0.7579,
-    "handling": 0.4372,
-    "building": 6.4647,
-    "stock": 2.2235
-   },
-   "extra_cost_with_the_straight_line": 8.8269,
-   "days_saved": 0.6416,
-   "days_saved_per_parcel": 2.935,
-   "reais_per_day": 13.852,
-   "reais_per_day_last_step": 16.908
-  },
-  {
-   "name": "RJ+SP+BA+MG",
-   "count": 4,
-   "warehouses": [
-    "RJ",
-    "SP",
-    "BA",
     "MG"
    ],
-   "worth_it_from_price": 19.163,
+   "worth_it_from_price": 19.91,
    "serve_by_state": {
     "AC": null,
-    "AL": "BA",
+    "AL": "MG",
     "AM": null,
-    "AP": "BA",
-    "BA": "BA",
-    "CE": "BA",
+    "AP": null,
+    "BA": "MG",
+    "CE": "MG",
     "DF": "MG",
     "ES": "MG",
     "GO": null,
-    "MA": "BA",
+    "MA": "MG",
     "MG": "MG",
     "MS": null,
     "MT": null,
-    "PA": "BA",
-    "PB": "BA",
-    "PE": "BA",
-    "PI": "BA",
+    "PA": null,
+    "PB": "MG",
+    "PE": "MG",
+    "PI": "MG",
     "PR": null,
     "RJ": "RJ",
-    "RN": "BA",
+    "RN": null,
     "RO": null,
-    "RR": "BA",
+    "RR": null,
     "RS": null,
     "SC": null,
-    "SE": "BA",
+    "SE": "MG",
     "SP": "SP",
     "TO": "MG"
    },
    "blocks": {
-    "BA": 1.0,
     "MG": 1.0,
     "RJ": 1.0,
     "SP": 1.0
    },
    "planned_orders_week": {
-    "BA": 55.8,
-    "MG": 87.2,
+    "MG": 134.9,
     "RJ": 64.3,
     "SP": 219.5
    },
-   "extra_cost": 11.729,
+   "extra_cost": 10.3852,
    "extra_cost_parts": {
-    "parcels": -1.2611,
-    "trucks": 0.9404,
-    "handling": 0.5315,
-    "building": 8.6196,
-    "stock": 2.8986
+    "parcels": -0.9959,
+    "trucks": 0.6996,
+    "handling": 0.5826,
+    "building": 6.4647,
+    "goods": 3.6342
    },
-   "extra_cost_with_the_straight_line": 11.6507,
-   "days_saved": 0.789,
-   "days_saved_per_parcel": 2.969,
-   "reais_per_day": 14.866,
-   "reais_per_day_last_step": 19.28
+   "extra_cost_with_the_straight_line": 10.2507,
+   "days_saved": 0.6472,
+   "days_saved_per_parcel": 2.483,
+   "reais_per_day": 16.047,
+   "reais_per_day_last_step": 20.185
+  },
+  {
+   "name": "RJ+SP+MG+RS",
+   "count": 4,
+   "warehouses": [
+    "RJ",
+    "SP",
+    "MG",
+    "RS"
+   ],
+   "worth_it_from_price": 23.709,
+   "serve_by_state": {
+    "AC": null,
+    "AL": "MG",
+    "AM": null,
+    "AP": null,
+    "BA": "MG",
+    "CE": "MG",
+    "DF": "MG",
+    "ES": "MG",
+    "GO": null,
+    "MA": "MG",
+    "MG": "MG",
+    "MS": null,
+    "MT": null,
+    "PA": "MG",
+    "PB": "MG",
+    "PE": "MG",
+    "PI": "MG",
+    "PR": null,
+    "RJ": "RJ",
+    "RN": null,
+    "RO": null,
+    "RR": "MG",
+    "RS": "RS",
+    "SC": "RS",
+    "SE": "MG",
+    "SP": "SP",
+    "TO": "MG"
+   },
+   "blocks": {
+    "MG": 1.0,
+    "RJ": 1.0,
+    "RS": 1.0,
+    "SP": 1.0
+   },
+   "planned_orders_week": {
+    "MG": 140.2,
+    "RJ": 64.3,
+    "RS": 48.7,
+    "SP": 219.5
+   },
+   "extra_cost": 13.7935,
+   "extra_cost_parts": {
+    "parcels": -1.1875,
+    "trucks": 0.9009,
+    "handling": 0.6578,
+    "building": 8.6196,
+    "goods": 4.8027
+   },
+   "extra_cost_with_the_straight_line": 13.6782,
+   "days_saved": 0.7918,
+   "days_saved_per_parcel": 2.691,
+   "reais_per_day": 17.421,
+   "reais_per_day_last_step": 23.572
   }
  ],
- "close_calls": [
+ "other_second_cities": [
+  {
+   "name": "RJ+MG",
+   "count": 2,
+   "warehouses": [
+    "RJ",
+    "MG"
+   ],
+   "worth_it_from_price": 19.91,
+   "serve_by_state": {
+    "AC": null,
+    "AL": "MG",
+    "AM": null,
+    "AP": null,
+    "BA": "MG",
+    "CE": "MG",
+    "DF": "MG",
+    "ES": "MG",
+    "GO": null,
+    "MA": "MG",
+    "MG": "MG",
+    "MS": null,
+    "MT": null,
+    "PA": null,
+    "PB": "MG",
+    "PE": "MG",
+    "PI": "MG",
+    "PR": null,
+    "RJ": "RJ",
+    "RN": null,
+    "RO": null,
+    "RR": null,
+    "RS": null,
+    "SC": null,
+    "SE": "MG",
+    "SP": null,
+    "TO": "MG"
+   },
+   "blocks": {
+    "MG": 1.0,
+    "RJ": 1.0
+   },
+   "planned_orders_week": {
+    "MG": 134.9,
+    "RJ": 64.3
+   },
+   "extra_cost": 6.6994,
+   "extra_cost_parts": {
+    "parcels": -0.6976,
+    "trucks": 0.485,
+    "handling": 0.2762,
+    "building": 4.3098,
+    "goods": 2.326
+   },
+   "extra_cost_with_the_straight_line": 6.6201,
+   "days_saved": 0.4529,
+   "days_saved_per_parcel": 3.653,
+   "reais_per_day": 14.792,
+   "reais_per_day_last_step": 20.185
+  },
   {
    "name": "RJ+BA",
    "count": 2,
@@ -253,7 +312,7 @@
     "RJ",
     "BA"
    ],
-   "worth_it_from_price": 16.913,
+   "worth_it_from_price": 21.75,
    "serve_by_state": {
     "AC": null,
     "AL": "BA",
@@ -291,78 +350,19 @@
     "BA": 57.5,
     "RJ": 74.1
    },
-   "extra_cost": 5.6275,
+   "extra_cost": 6.8563,
    "extra_cost_parts": {
     "parcels": -0.6971,
     "trucks": 0.5432,
-    "handling": 0.1638,
+    "handling": 0.1822,
     "building": 4.3098,
-    "stock": 1.3078
+    "goods": 2.5182
    },
-   "extra_cost_with_the_straight_line": 5.6079,
+   "extra_cost_with_the_straight_line": 6.8198,
    "days_saved": 0.4473,
    "days_saved_per_parcel": 5.461,
-   "reais_per_day": 12.58,
-   "reais_per_day_last_step": 16.915
-  },
-  {
-   "name": "RJ+MG",
-   "count": 2,
-   "warehouses": [
-    "RJ",
-    "MG"
-   ],
-   "worth_it_from_price": 17.072,
-   "serve_by_state": {
-    "AC": null,
-    "AL": "MG",
-    "AM": null,
-    "AP": null,
-    "BA": "MG",
-    "CE": "MG",
-    "DF": "MG",
-    "ES": "MG",
-    "GO": null,
-    "MA": "MG",
-    "MG": "MG",
-    "MS": null,
-    "MT": null,
-    "PA": null,
-    "PB": "MG",
-    "PE": "MG",
-    "PI": "MG",
-    "PR": null,
-    "RJ": "RJ",
-    "RN": null,
-    "RO": null,
-    "RR": "MG",
-    "RS": null,
-    "SC": null,
-    "SE": "MG",
-    "SP": null,
-    "TO": "MG"
-   },
-   "blocks": {
-    "MG": 1.0,
-    "RJ": 1.0
-   },
-   "planned_orders_week": {
-    "MG": 135.3,
-    "RJ": 64.3
-   },
-   "extra_cost": 5.7854,
-   "extra_cost_parts": {
-    "parcels": -0.6978,
-    "trucks": 0.4851,
-    "handling": 0.2485,
-    "building": 4.3098,
-    "stock": 1.4397
-   },
-   "extra_cost_with_the_straight_line": 5.7309,
-   "days_saved": 0.453,
-   "days_saved_per_parcel": 3.646,
-   "reais_per_day": 12.772,
-   "reais_per_day_last_step": 17.273
+   "reais_per_day": 15.328,
+   "reais_per_day_last_step": 21.779
   }
  ]
 }

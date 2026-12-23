@@ -70,6 +70,13 @@ def test_unit_days_by_hand():
     assert result.unit_days == pytest.approx({"p": 30 + 28 + 48, "q": 12}) and result.left == {"p": 3, "q": 2}
 
 
+def test_everything_that_is_moved_in_after_the_opening_is_recorded():
+    """The two units of the opening day are no arrivals. One is sold on day 5 and replaced on day 19. The list of
+    day 30 asks for q, which arrives on day 44 and is never sold. What is ordered on day 95 arrives too late."""
+    result = play([(5, {"p": 1}), (95, {"q": 1})], [(0, {"p": 2}), (30, {"q": 3})], 14, 100)
+    assert result.arrivals == [(19, "p", 1), (44, "q", 3)]
+
+
 def test_the_last_day_ends_the_count_even_without_orders():
     assert play([], [(0, {"p": 2})], 14, 50).unit_days == {"p": 100}
 
@@ -77,9 +84,11 @@ def test_the_last_day_ends_the_count_even_without_orders():
 def simple_bookkeeping(orders, lists, lead, end, closed):
     """The same rules, written a second time: every unit is one entry with the day on which it reaches the
     shelf. Slow, but without heaps, counters and running totals."""
-    units, level, found, listed, unit_days = {}, {}, [], [], {}
+    units, level, found, listed, unit_days, arrivals = {}, {}, [], [], {}, []
     def fill(product, now, days):
-        units.setdefault(product, []).extend([now + days] * max(0, level.get(product, 0) - len(units.get(product, []))))
+        new = max(0, level.get(product, 0) - len(units.get(product, [])))
+        units.setdefault(product, []).extend([now + days] * new)
+        arrivals.extend([(now + days, product)] * (new if days and now + days <= end else 0))
     events = sorted([(day, 0, i) for i, (day, _) in enumerate(lists)] + [(day, 1, i) for i, (day, _) in enumerate(orders)])
     for now, kind, i in events:
         if kind == 0:
@@ -100,7 +109,7 @@ def simple_bookkeeping(orders, lists, lead, end, closed):
     left = {p: sum(u <= end for u in us) for p, us in units.items()}
     for p, us in units.items():
         unit_days[p] = unit_days.get(p, 0) + sum(end - u for u in us if u <= end)
-    return found, listed, unit_days, left
+    return found, listed, unit_days, left, arrivals
 
 
 @pytest.mark.parametrize("seed", range(20))
@@ -115,6 +124,7 @@ def test_two_ways_of_keeping_the_books_agree(seed):
     assert (fast.found.tolist(), fast.listed.tolist()) == slow[:2] and 0.05 < fast.found.mean() < 0.95
     assert {p: v for p, v in fast.unit_days.items() if v > 1e-9} == pytest.approx({p: v for p, v in slow[2].items() if v > 1e-9})
     assert {p: n for p, n in fast.left.items() if n} == {p: n for p, n in slow[3].items() if n}
+    assert sorted((day, p) for day, p, n in fast.arrivals for _ in range(n)) == sorted(slow[4])
 
 
 def test_steady_demand_reaches_the_planned_rate():

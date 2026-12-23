@@ -2,7 +2,7 @@
  "repeats": 50,
  "busiest": {
   "1": "RJ",
-  "2": "RJ",
+  "2": "SP",
   "3": "SP",
   "4": "SP"
  },
@@ -31,9 +31,9 @@
  "new_stock_slower": 1.701,
  "in_stock_when_new_stock_is_late": {
   "1": 0.7351,
-  "2": 0.7186,
-  "3": 0.7122,
-  "4": 0.7124
+  "2": 0.7149,
+  "3": 0.7085,
+  "4": 0.7106
  },
  "results": {
   "1": {
@@ -47,7 +47,7 @@
      "share_in_time": 0.4865
     },
     "days_saved": 0.1894,
-    "extra_cost": 3.0906
+    "extra_cost": 3.4602
    },
    "需求涨三成": {
     "step_one": {
@@ -59,7 +59,7 @@
      "share_in_time": 0.4851
     },
     "days_saved": 0.1738,
-    "extra_cost": 2.4267,
+    "extra_cost": 2.7375,
     "days_saved_lowest": 0.1667,
     "days_saved_highest": 0.1786
    },
@@ -73,7 +73,7 @@
      "share_in_time": 0.4643
     },
     "days_saved": 0.0,
-    "extra_cost": 3.2414,
+    "extra_cost": 3.7948,
     "days_saved_lowest": 0.0,
     "days_saved_highest": 0.0
    },
@@ -87,7 +87,7 @@
      "share_in_time": 0.2937
     },
     "days_saved": 0.3769,
-    "extra_cost": 3.0327
+    "extra_cost": 3.3125
    }
   },
   "2": {
@@ -97,11 +97,11 @@
      "share_in_time": 0.4689
     },
     "with_warehouses": {
-     "avg_days": 8.414,
-     "share_in_time": 0.4925
+     "avg_days": 8.424,
+     "share_in_time": 0.5044
     },
-    "days_saved": 0.3423,
-    "extra_cost": 6.1975
+    "days_saved": 0.3322,
+    "extra_cost": 7.628
    },
    "需求涨三成": {
     "step_one": {
@@ -109,13 +109,13 @@
      "share_in_time": 0.4689
     },
     "with_warehouses": {
-     "avg_days": 8.444,
-     "share_in_time": 0.4906
+     "avg_days": 8.446,
+     "share_in_time": 0.5022
     },
-    "days_saved": 0.312,
-    "extra_cost": 4.869,
-    "days_saved_lowest": 0.3062,
-    "days_saved_highest": 0.3184
+    "days_saved": 0.3102,
+    "extra_cost": 6.1355,
+    "days_saved_lowest": 0.3024,
+    "days_saved_highest": 0.3168
    },
    "最忙的仓停四周（只看这四周）": {
     "step_one": {
@@ -123,13 +123,13 @@
      "share_in_time": 0.4643
     },
     "with_warehouses": {
-     "avg_days": 8.632,
-     "share_in_time": 0.4707
+     "avg_days": 8.599,
+     "share_in_time": 0.4824
     },
-    "days_saved": 0.1557,
-    "extra_cost": 6.334,
-    "days_saved_lowest": 0.0773,
-    "days_saved_highest": 0.244
+    "days_saved": 0.1882,
+    "extra_cost": 7.9462,
+    "days_saved_lowest": 0.1252,
+    "days_saved_highest": 0.2675
    },
    "长途运输变慢": {
     "step_one": {
@@ -137,11 +137,11 @@
      "share_in_time": 0.2734
     },
     "with_warehouses": {
-     "avg_days": 12.667,
-     "share_in_time": 0.2968
+     "avg_days": 12.512,
+     "share_in_time": 0.3239
     },
-    "days_saved": 0.5413,
-    "extra_cost": 6.0771
+    "days_saved": 0.6966,
+    "extra_cost": 7.2311
    }
   },
   "3": {
@@ -151,11 +151,11 @@
      "share_in_time": 0.4689
     },
     "with_warehouses": {
-     "avg_days": 8.271,
-     "share_in_time": 0.5104
+     "avg_days": 8.311,
+     "share_in_time": 0.5154
     },
-    "days_saved": 0.4851,
-    "extra_cost": 10.0178
+    "days_saved": 0.4446,
+    "extra_cost": 11.5078
    },
    "需求涨三成": {
     "step_one": {
@@ -163,13 +163,13 @@
      "share_in_time": 0.4689
     },
     "with_warehouses": {
-     "avg_days": 8.308,
-     "share_in_time": 0.5076
+     "avg_days": 8.339,
+     "share_in_time": 0.5123
     },
-    "days_saved": 0.4485,
-    "extra_cost": 7.9755,
-    "days_saved_lowest": 0.4428,
-    "days_saved_highest": 0.4559
+    "days_saved": 0.4168,
+    "extra_cost": 9.2571,
+    "days_saved_lowest": 0.4096,
+    "days_saved_highest": 0.4243
    },
    "最忙的仓停四周（只看这四周）": {
     "step_one": {
@@ -177,13 +177,13 @@
      "share_in_time": 0.4643
     },
     "with_warehouses": {
-     "avg_days": 8.443,
-     "share_in_time": 0.4888
+     "avg_days": 8.49,
+     "share_in_time": 0.4932
     },
-    "days_saved": 0.3439,
-    "extra_cost": 9.9306,
-    "days_saved_lowest": 0.2026,
-    "days_saved_highest": 0.5115
+    "days_saved": 0.2971,
+    "extra_cost": 11.8282,
+    "days_saved_lowest": 0.197,
+    "days_saved_highest": 0.4447
    },
    "长途运输变慢": {
     "step_one": {
@@ -191,11 +191,11 @@
      "share_in_time": 0.2734
     },
     "with_warehouses": {
-     "avg_days": 12.347,
-     "share_in_time": 0.3271
+     "avg_days": 12.321,
+     "share_in_time": 0.3355
     },
-    "days_saved": 0.861,
-    "extra_cost": 9.7639
+    "days_saved": 0.8875,
+    "extra_cost": 10.8808
    }
   },
   "4": {
@@ -205,11 +205,11 @@
      "share_in_time": 0.4689
     },
     "with_warehouses": {
-     "avg_days": 8.171,
-     "share_in_time": 0.5216
+     "avg_days": 8.226,
+     "share_in_time": 0.5232
     },
-    "days_saved": 0.5847,
-    "extra_cost": 13.1919
+    "days_saved": 0.5296,
+    "extra_cost": 15.1639
    },
    "需求涨三成": {
     "step_one": {
@@ -217,13 +217,13 @@
      "share_in_time": 0.4689
     },
     "with_warehouses": {
-     "avg_days": 8.214,
-     "share_in_time": 0.518
+     "avg_days": 8.261,
+     "share_in_time": 0.5195
     },
-    "days_saved": 0.5425,
-    "extra_cost": 10.4765,
-    "days_saved_lowest": 0.5359,
-    "days_saved_highest": 0.5517
+    "days_saved": 0.4949,
+    "extra_cost": 12.1521,
+    "days_saved_lowest": 0.4875,
+    "days_saved_highest": 0.5033
    },
    "最忙的仓停四周（只看这四周）": {
     "step_one": {
@@ -231,13 +231,13 @@
      "share_in_time": 0.4643
     },
     "with_warehouses": {
-     "avg_days": 8.346,
-     "share_in_time": 0.4999
+     "avg_days": 8.408,
+     "share_in_time": 0.5008
     },
-    "days_saved": 0.4412,
-    "extra_cost": 13.1095,
-    "days_saved_lowest": 0.2704,
-    "days_saved_highest": 0.6536
+    "days_saved": 0.3796,
+    "extra_cost": 15.4864,
+    "days_saved_lowest": 0.2575,
+    "days_saved_highest": 0.5505
    },
    "长途运输变慢": {
     "step_one": {
@@ -245,11 +245,11 @@
      "share_in_time": 0.2734
     },
     "with_warehouses": {
-     "avg_days": 12.165,
-     "share_in_time": 0.3388
+     "avg_days": 12.176,
+     "share_in_time": 0.3412
     },
-    "days_saved": 1.0435,
-    "extra_cost": 12.875
+    "days_saved": 1.0321,
+    "extra_cost": 14.3675
    }
   }
  }

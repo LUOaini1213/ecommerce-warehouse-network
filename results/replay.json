@@ -8,11 +8,7 @@
   "p90_days": 18.407,
   "share_in_time": 0.3822,
   "cost_parts": {
-   "parcels": 24.0766,
-   "trucks": 0.0,
-   "handling": 0.0,
-   "building": 0.0,
-   "stock": 0.0
+   "parcels": 24.0766
   },
   "cost_per_order": 24.0766,
   "prep_days": 2.328,
@@ -24,11 +20,7 @@
   "p90_days": 16.054,
   "share_in_time": 0.46894,
   "cost_parts": {
-   "parcels": 24.0766,
-   "trucks": 0.0,
-   "handling": 0.0,
-   "building": 0.0,
-   "stock": 0.0
+   "parcels": 24.0766
   },
   "cost_per_order": 24.0766
  },
@@ -56,22 +48,22 @@
    "share_in_time": 0.48647,
    "cost_parts": {
     "parcels": 23.7138,
-    "trucks": 0.1303,
-    "handling": 0.0933,
+    "trucks": 0.3298,
+    "handling": 0.2633,
     "building": 2.2066,
     "stock": 1.0234
    },
-   "cost_per_order": 27.1672,
-   "extra_cost": 3.0906,
+   "cost_per_order": 27.5369,
+   "extra_cost": 3.4602,
    "days_saved": 0.1894,
    "days_saved_95": {
     "low": 0.163,
     "high": 0.22
    },
-   "reais_per_day": 16.319,
+   "reais_per_day": 18.271,
    "reais_per_day_95": {
-    "low": 14.069,
-    "high": 18.939
+    "low": 15.703,
+    "high": 21.304
    },
    "through_warehouse": 0.0466,
    "parcels_per_month": 319.4,
@@ -79,197 +71,257 @@
    "on_the_list": 0.3898,
    "days_saved_per_parcel": 4.062,
    "products_leaving_the_list_per_month": 0.29,
-   "stock_value": {
+   "goods": {
     "RJ": {
-     "average": 333924,
-     "last_day": 471141,
-     "not_on_the_list": 225972
+     "value": 333924,
+     "value_on_the_last_day": 471141,
+     "value_not_on_the_list": 225972,
+     "units_sold": 1574,
+     "units_moved_in": 4131,
+     "kg_moved_in": 6890,
+     "trucks": 10349,
+     "pick_ups": 2097,
+     "opening": 14075
     }
    },
    "busiest_week": {
     "RJ": 0.0445
    },
-   "reais_per_day_last_step": 16.318
+   "reais_per_day_last_step": 18.269
   },
   {
-   "name": "RJ+BA",
+   "name": "RJ+SP",
    "count": 2,
    "warehouses": [
     "RJ",
-    "BA"
-   ],
-   "avg_days": 8.4136,
-   "p90_days": 15.274,
-   "share_in_time": 0.49247,
-   "cost_parts": {
-    "parcels": 23.3027,
-    "trucks": 0.4316,
-    "handling": 0.1646,
-    "building": 4.4131,
-    "stock": 1.9621
-   },
-   "cost_per_order": 30.2742,
-   "extra_cost": 6.1975,
-   "days_saved": 0.3423,
-   "days_saved_95": {
-    "low": 0.289,
-    "high": 0.402
-   },
-   "reais_per_day": 18.106,
-   "reais_per_day_95": {
-    "low": 15.495,
-    "high": 21.373
-   },
-   "through_warehouse": 0.0823,
-   "parcels_per_month": 561.6,
-   "in_stock": 0.7952,
-   "on_the_list": 0.3998,
-   "days_saved_per_parcel": 4.159,
-   "products_leaving_the_list_per_month": 0.29,
-   "stock_value": {
-    "BA": {
-     "average": 306325,
-     "last_day": 436029,
-     "not_on_the_list": 208696
-    },
-    "RJ": {
-     "average": 333924,
-     "last_day": 471141,
-     "not_on_the_list": 225972
-    }
-   },
-   "busiest_week": {
-    "BA": 0.0395,
-    "RJ": 0.0445
-   },
-   "reais_per_day_last_step": 20.32
-  },
-  {
-   "name": "RJ+SP+BA",
-   "count": 3,
-   "warehouses": [
-    "RJ",
-    "BA",
     "SP"
    ],
-   "avg_days": 8.2708,
-   "p90_days": 15.18,
-   "share_in_time": 0.51041,
+   "avg_days": 8.4237,
+   "p90_days": 15.541,
+   "share_in_time": 0.50441,
    "cost_parts": {
-    "parcels": 22.9312,
-    "trucks": 0.5994,
-    "handling": 0.4695,
-    "building": 6.6197,
-    "stock": 3.4747
+    "parcels": 23.3423,
+    "trucks": 0.6148,
+    "handling": 0.7985,
+    "building": 4.4131,
+    "stock": 2.5359
    },
-   "cost_per_order": 34.0944,
-   "extra_cost": 10.0178,
-   "days_saved": 0.4851,
+   "cost_per_order": 31.7047,
+   "extra_cost": 7.628,
+   "days_saved": 0.3322,
    "days_saved_95": {
-    "low": 0.419,
-    "high": 0.558
+    "low": 0.291,
+    "high": 0.382
    },
-   "reais_per_day": 20.651,
+   "reais_per_day": 22.964,
    "reais_per_day_95": {
-    "low": 18.067,
-    "high": 23.783
+    "low": 19.97,
+    "high": 26.153
    },
-   "through_warehouse": 0.2348,
-   "parcels_per_month": 1574.4,
-   "in_stock": 0.8048,
-   "on_the_list": 0.3811,
-   "days_saved_per_parcel": 2.066,
+   "through_warehouse": 0.1991,
+   "parcels_per_month": 1332.2,
+   "in_stock": 0.8095,
+   "on_the_list": 0.3755,
+   "days_saved_per_parcel": 1.669,
    "products_leaving_the_list_per_month": 0.29,
-   "stock_value": {
-    "BA": {
-     "average": 306325,
-     "last_day": 436029,
-     "not_on_the_list": 208696
-    },
+   "goods": {
     "RJ": {
-     "average": 333924,
-     "last_day": 471141,
-     "not_on_the_list": 225972
+     "value": 333924,
+     "value_on_the_last_day": 471141,
+     "value_not_on_the_list": 225972,
+     "units_sold": 1574,
+     "units_moved_in": 4131,
+     "kg_moved_in": 6890,
+     "trucks": 10349,
+     "pick_ups": 2097,
+     "opening": 14075
     },
     "SP": {
-     "average": 493532,
-     "last_day": 682377,
-     "not_on_the_list": 322465
+     "value": 493532,
+     "value_on_the_last_day": 682377,
+     "value_not_on_the_list": 322465,
+     "units_sold": 5098,
+     "units_moved_in": 8396,
+     "kg_moved_in": 13687,
+     "trucks": 8942,
+     "pick_ups": 3044,
+     "opening": 14785
     }
    },
    "busiest_week": {
-    "BA": 0.0395,
     "RJ": 0.0445,
     "SP": 0.1555
    },
-   "reais_per_day_last_step": 26.753
+   "reais_per_day_last_step": 29.186
   },
   {
-   "name": "RJ+SP+BA+MG",
-   "count": 4,
+   "name": "RJ+SP+MG",
+   "count": 3,
    "warehouses": [
     "RJ",
-    "BA",
     "SP",
     "MG"
    ],
-   "avg_days": 8.1712,
-   "p90_days": 15.075,
-   "share_in_time": 0.52163,
+   "avg_days": 8.3113,
+   "p90_days": 15.323,
+   "share_in_time": 0.51536,
    "cost_parts": {
-    "parcels": 22.6479,
-    "trucks": 0.7376,
-    "handling": 0.5598,
-    "building": 8.8262,
-    "stock": 4.4971
+    "parcels": 22.9649,
+    "trucks": 1.1356,
+    "handling": 1.1424,
+    "building": 6.6197,
+    "stock": 3.7219
    },
-   "cost_per_order": 37.2686,
-   "extra_cost": 13.1919,
-   "days_saved": 0.5847,
+   "cost_per_order": 35.5845,
+   "extra_cost": 11.5078,
+   "days_saved": 0.4446,
    "days_saved_95": {
-    "low": 0.503,
-    "high": 0.675
+    "low": 0.383,
+    "high": 0.518
    },
-   "reais_per_day": 22.561,
+   "reais_per_day": 25.881,
    "reais_per_day_95": {
-    "low": 19.636,
-    "high": 26.105
+    "low": 22.229,
+    "high": 30.062
    },
-   "through_warehouse": 0.2799,
-   "parcels_per_month": 1885.8,
-   "in_stock": 0.803,
-   "on_the_list": 0.3833,
-   "days_saved_per_parcel": 2.089,
+   "through_warehouse": 0.2748,
+   "parcels_per_month": 1850.6,
+   "in_stock": 0.8017,
+   "on_the_list": 0.3826,
+   "days_saved_per_parcel": 1.618,
    "products_leaving_the_list_per_month": 0.29,
-   "stock_value": {
-    "BA": {
-     "average": 303899,
-     "last_day": 432797,
-     "not_on_the_list": 207328
-    },
+   "goods": {
     "MG": {
-     "average": 349032,
-     "last_day": 491565,
-     "not_on_the_list": 234145
+     "value": 399979,
+     "value_on_the_last_day": 561575,
+     "value_not_on_the_list": 267407,
+     "units_sold": 2755,
+     "units_moved_in": 5740,
+     "kg_moved_in": 9687,
+     "trucks": 17046,
+     "pick_ups": 2471,
+     "opening": 19061
     },
     "RJ": {
-     "average": 320929,
-     "last_day": 453835,
-     "not_on_the_list": 219137
+     "value": 320929,
+     "value_on_the_last_day": 453835,
+     "value_not_on_the_list": 219137,
+     "units_sold": 1327,
+     "units_moved_in": 3785,
+     "kg_moved_in": 6367,
+     "trucks": 9642,
+     "pick_ups": 1982,
+     "opening": 13464
     },
     "SP": {
-     "average": 493532,
-     "last_day": 682377,
-     "not_on_the_list": 322465
+     "value": 493532,
+     "value_on_the_last_day": 682377,
+     "value_not_on_the_list": 322465,
+     "units_sold": 5098,
+     "units_moved_in": 8396,
+     "kg_moved_in": 13687,
+     "trucks": 8942,
+     "pick_ups": 3044,
+     "opening": 14785
     }
    },
    "busiest_week": {
-    "BA": 0.0385,
-    "MG": 0.0565,
+    "MG": 0.0845,
     "RJ": 0.039,
     "SP": 0.1555
    },
-   "reais_per_day_last_step": 31.868
+   "reais_per_day_last_step": 34.518
+  },
+  {
+   "name": "RJ+SP+MG+RS",
+   "count": 4,
+   "warehouses": [
+    "RJ",
+    "SP",
+    "MG",
+    "RS"
+   ],
+   "avg_days": 8.2263,
+   "p90_days": 15.226,
+   "share_in_time": 0.52319,
+   "cost_parts": {
+    "parcels": 22.7556,
+    "trucks": 1.6485,
+    "handling": 1.3585,
+    "building": 8.8262,
+    "stock": 4.6517
+   },
+   "cost_per_order": 39.2406,
+   "extra_cost": 15.1639,
+   "days_saved": 0.5296,
+   "days_saved_95": {
+    "low": 0.462,
+    "high": 0.612
+   },
+   "reais_per_day": 28.633,
+   "reais_per_day_95": {
+    "low": 24.825,
+    "high": 32.794
+   },
+   "through_warehouse": 0.3059,
+   "parcels_per_month": 2062.2,
+   "in_stock": 0.8022,
+   "on_the_list": 0.383,
+   "days_saved_per_parcel": 1.731,
+   "products_leaving_the_list_per_month": 0.29,
+   "goods": {
+    "MG": {
+     "value": 404895,
+     "value_on_the_last_day": 568861,
+     "value_not_on_the_list": 270287,
+     "units_sold": 2869,
+     "units_moved_in": 5895,
+     "kg_moved_in": 9994,
+     "trucks": 17647,
+     "pick_ups": 2497,
+     "opening": 19351
+    },
+    "RJ": {
+     "value": 320929,
+     "value_on_the_last_day": 453835,
+     "value_not_on_the_list": 219137,
+     "units_sold": 1327,
+     "units_moved_in": 3785,
+     "kg_moved_in": 6367,
+     "trucks": 9642,
+     "pick_ups": 1982,
+     "opening": 13464
+    },
+    "RS": {
+     "value": 298508,
+     "value_on_the_last_day": 420993,
+     "value_not_on_the_list": 203205,
+     "units_sold": 940,
+     "units_moved_in": 3235,
+     "kg_moved_in": 5325,
+     "trucks": 15492,
+     "pick_ups": 1809,
+     "opening": 19083
+    },
+    "SP": {
+     "value": 493532,
+     "value_on_the_last_day": 682377,
+     "value_not_on_the_list": 322465,
+     "units_sold": 5098,
+     "units_moved_in": 8396,
+     "kg_moved_in": 13687,
+     "trucks": 8942,
+     "pick_ups": 3044,
+     "opening": 14785
+    }
+   },
+   "busiest_week": {
+    "MG": 0.091,
+    "RJ": 0.039,
+    "RS": 0.0355,
+    "SP": 0.1555
+   },
+   "reais_per_day_last_step": 43.013
   }
  ],
  "best_by_price": [
@@ -278,43 +330,55 @@
    "count": 0
   },
   {
-   "from": 16.318,
+   "from": 18.269,
    "count": 1
   },
   {
-   "from": 20.32,
+   "from": 29.186,
    "count": 2
   },
   {
-   "from": 26.753,
+   "from": 34.518,
    "count": 3
   },
   {
-   "from": 31.868,
+   "from": 43.013,
    "count": 4
   }
  ],
- "choices_for_the_second": [
+ "second_cities": [
   {
    "city": "SP",
-   "planned_from_price": 16.57,
-   "extra_cost": 6.9272,
-   "days_saved": 0.3313,
-   "reais_per_day_last_step": 27.037
-  },
-  {
-   "city": "BA",
-   "planned_from_price": 16.91,
-   "extra_cost": 6.1975,
-   "days_saved": 0.3423,
-   "reais_per_day_last_step": 20.32
+   "planned_from_price": 18.69,
+   "extra_cost": 7.628,
+   "days_saved": 0.3322,
+   "reais_per_day_last_step": 29.186,
+   "transit_days": {
+    "learning": 6.15,
+    "held_out": 4.37
+   }
   },
   {
    "city": "MG",
-   "planned_from_price": 17.07,
-   "extra_cost": 6.5083,
+   "planned_from_price": 19.91,
+   "extra_cost": 7.34,
    "days_saved": 0.3018,
-   "reais_per_day_last_step": 30.407
+   "reais_per_day_last_step": 34.518,
+   "transit_days": {
+    "learning": 12.34,
+    "held_out": 10.19
+   }
+  },
+  {
+   "city": "BA",
+   "planned_from_price": 21.75,
+   "extra_cost": 7.3328,
+   "days_saved": 0.3423,
+   "reais_per_day_last_step": 25.328,
+   "transit_days": {
+    "learning": 17.12,
+    "held_out": 14.9
+   }
   }
  ],
  "upper_bound": {
@@ -324,19 +388,19 @@
    "share_in_time": 0.51946
   },
   "2": {
-   "avg_days": 7.8023,
-   "p90_days": 14.025,
-   "share_in_time": 0.53788
+   "avg_days": 7.8053,
+   "p90_days": 14.67,
+   "share_in_time": 0.57185
   },
   "3": {
-   "avg_days": 7.3875,
-   "p90_days": 13.516,
-   "share_in_time": 0.59027
+   "avg_days": 7.4854,
+   "p90_days": 14.116,
+   "share_in_time": 0.60441
   },
   "4": {
-   "avg_days": 7.1045,
-   "p90_days": 13.017,
-   "share_in_time": 0.6235
+   "avg_days": 7.2501,
+   "p90_days": 13.574,
+   "share_in_time": 0.6296
   }
  },
  "customers": {
@@ -443,53 +507,53 @@
      }
     }
    },
-   "BA": {
+   "SP": {
     "served_states": {
-     "orders": 2995,
-     "share_of_all_orders": 0.1016,
+     "orders": 13483,
+     "share_of_all_orders": 0.4572,
      "today": {
-      "avg_days": 17.697,
-      "share_in_time": 0.03606
+      "avg_days": 7.118,
+      "share_in_time": 0.59416
      },
      "step_one": {
-      "avg_days": 16.442,
-      "share_in_time": 0.04975
+      "avg_days": 5.864,
+      "share_in_time": 0.71661
      },
      "with_warehouse": {
-      "avg_days": 14.936,
-      "share_in_time": 0.10885
+      "avg_days": 5.552,
+      "share_in_time": 0.75584
      }
     },
     "home_state": {
-     "orders": 991,
-     "share_of_all_orders": 0.0336,
+     "orders": 13483,
+     "share_of_all_orders": 0.4572,
      "today": {
-      "avg_days": 17.462,
-      "share_in_time": 0.03734
+      "avg_days": 7.118,
+      "share_in_time": 0.59416
      },
      "step_one": {
-      "avg_days": 16.26,
-      "share_in_time": 0.0555
+      "avg_days": 5.864,
+      "share_in_time": 0.71661
      },
      "with_warehouse": {
-      "avg_days": 13.255,
-      "share_in_time": 0.21292
+      "avg_days": 5.552,
+      "share_in_time": 0.75584
      }
     },
     "parcels_from_the_warehouse": {
-     "orders": 1052,
-     "share_of_all_orders": 0.0357,
+     "orders": 4496,
+     "share_of_all_orders": 0.1525,
      "today": {
-      "avg_days": 18.304,
-      "share_in_time": 0.04468
+      "avg_days": 7.326,
+      "share_in_time": 0.5774
      },
      "step_one": {
-      "avg_days": 17.029,
-      "share_in_time": 0.05703
+      "avg_days": 6.043,
+      "share_in_time": 0.69951
      },
      "with_warehouse": {
-      "avg_days": 12.742,
-      "share_in_time": 0.22529
+      "avg_days": 5.107,
+      "share_in_time": 0.81717
      }
     }
    }
@@ -497,19 +561,19 @@
   "3": {
    "RJ": {
     "served_states": {
-     "orders": 4008,
-     "share_of_all_orders": 0.1359,
+     "orders": 3431,
+     "share_of_all_orders": 0.1163,
      "today": {
-      "avg_days": 11.882,
-      "share_in_time": 0.23952
+      "avg_days": 11.466,
+      "share_in_time": 0.26785
      },
      "step_one": {
-      "avg_days": 10.587,
-      "share_in_time": 0.30639
+      "avg_days": 10.196,
+      "share_in_time": 0.34217
      },
      "with_warehouse": {
-      "avg_days": 9.193,
-      "share_in_time": 0.43538
+      "avg_days": 8.642,
+      "share_in_time": 0.49198
      }
     },
     "home_state": {
@@ -524,24 +588,24 @@
       "share_in_time": 0.34217
      },
      "with_warehouse": {
-      "avg_days": 8.645,
-      "share_in_time": 0.48994
+      "avg_days": 8.642,
+      "share_in_time": 0.49198
      }
     },
     "parcels_from_the_warehouse": {
-     "orders": 1375,
-     "share_of_all_orders": 0.0466,
+     "orders": 1159,
+     "share_of_all_orders": 0.0393,
      "today": {
-      "avg_days": 12.134,
-      "share_in_time": 0.21673
+      "avg_days": 11.829,
+      "share_in_time": 0.239
      },
      "step_one": {
-      "avg_days": 10.847,
-      "share_in_time": 0.27855
+      "avg_days": 10.558,
+      "share_in_time": 0.30889
      },
      "with_warehouse": {
-      "avg_days": 6.786,
-      "share_in_time": 0.65455
+      "avg_days": 5.959,
+      "share_in_time": 0.75237
      }
     }
    },
@@ -595,53 +659,53 @@
      }
     }
    },
-   "BA": {
+   "MG": {
     "served_states": {
-     "orders": 2995,
-     "share_of_all_orders": 0.1016,
+     "orders": 7063,
+     "share_of_all_orders": 0.2395,
      "today": {
-      "avg_days": 17.697,
-      "share_in_time": 0.03606
+      "avg_days": 12.949,
+      "share_in_time": 0.19694
      },
      "step_one": {
-      "avg_days": 16.442,
-      "share_in_time": 0.04975
+      "avg_days": 11.71,
+      "share_in_time": 0.25018
      },
      "with_warehouse": {
-      "avg_days": 14.936,
-      "share_in_time": 0.10885
+      "avg_days": 11.205,
+      "share_in_time": 0.29633
      }
     },
     "home_state": {
-     "orders": 991,
-     "share_of_all_orders": 0.0336,
+     "orders": 3264,
+     "share_of_all_orders": 0.1107,
      "today": {
-      "avg_days": 17.462,
-      "share_in_time": 0.03734
+      "avg_days": 9.776,
+      "share_in_time": 0.33701
      },
      "step_one": {
-      "avg_days": 16.26,
-      "share_in_time": 0.0555
+      "avg_days": 8.557,
+      "share_in_time": 0.42708
      },
      "with_warehouse": {
-      "avg_days": 13.255,
-      "share_in_time": 0.21292
+      "avg_days": 7.673,
+      "share_in_time": 0.52543
      }
     },
     "parcels_from_the_warehouse": {
-     "orders": 1052,
-     "share_of_all_orders": 0.0357,
+     "orders": 2450,
+     "share_of_all_orders": 0.0831,
      "today": {
-      "avg_days": 18.304,
-      "share_in_time": 0.04468
+      "avg_days": 13.291,
+      "share_in_time": 0.19061
      },
      "step_one": {
-      "avg_days": 17.029,
-      "share_in_time": 0.05703
+      "avg_days": 12.043,
+      "share_in_time": 0.23959
      },
      "with_warehouse": {
-      "avg_days": 12.742,
-      "share_in_time": 0.22529
+      "avg_days": 10.586,
+      "share_in_time": 0.37265
      }
     }
    }
@@ -747,71 +811,21 @@
      }
     }
    },
-   "BA": {
-    "served_states": {
-     "orders": 2912,
-     "share_of_all_orders": 0.0987,
-     "today": {
-      "avg_days": 17.752,
-      "share_in_time": 0.03606
-     },
-     "step_one": {
-      "avg_days": 16.507,
-      "share_in_time": 0.05014
-     },
-     "with_warehouse": {
-      "avg_days": 14.963,
-      "share_in_time": 0.11092
-     }
-    },
-    "home_state": {
-     "orders": 991,
-     "share_of_all_orders": 0.0336,
-     "today": {
-      "avg_days": 17.462,
-      "share_in_time": 0.03734
-     },
-     "step_one": {
-      "avg_days": 16.26,
-      "share_in_time": 0.0555
-     },
-     "with_warehouse": {
-      "avg_days": 13.263,
-      "share_in_time": 0.21292
-     }
-    },
-    "parcels_from_the_warehouse": {
-     "orders": 1027,
-     "share_of_all_orders": 0.0348,
-     "today": {
-      "avg_days": 18.385,
-      "share_in_time": 0.04479
-     },
-     "step_one": {
-      "avg_days": 17.109,
-      "share_in_time": 0.05745
-     },
-     "with_warehouse": {
-      "avg_days": 12.731,
-      "share_in_time": 0.2298
-     }
-    }
-   },
    "MG": {
     "served_states": {
-     "orders": 4561,
-     "share_of_all_orders": 0.1547,
+     "orders": 7326,
+     "share_of_all_orders": 0.2484,
      "today": {
-      "avg_days": 10.54,
-      "share_in_time": 0.28327
+      "avg_days": 13.251,
+      "share_in_time": 0.19028
      },
      "step_one": {
-      "avg_days": 9.291,
-      "share_in_time": 0.35825
+      "avg_days": 12.017,
+      "share_in_time": 0.24201
      },
      "with_warehouse": {
-      "avg_days": 8.588,
-      "share_in_time": 0.43148
+      "avg_days": 11.532,
+      "share_in_time": 0.28651
      }
     },
     "home_state": {
@@ -826,24 +840,74 @@
       "share_in_time": 0.42708
      },
      "with_warehouse": {
-      "avg_days": 7.684,
-      "share_in_time": 0.5239
+      "avg_days": 7.667,
+      "share_in_time": 0.52574
      }
     },
     "parcels_from_the_warehouse": {
-     "orders": 1572,
-     "share_of_all_orders": 0.0533,
+     "orders": 2551,
+     "share_of_all_orders": 0.0865,
      "today": {
-      "avg_days": 10.761,
-      "share_in_time": 0.26781
+      "avg_days": 13.608,
+      "share_in_time": 0.18346
      },
      "step_one": {
-      "avg_days": 9.589,
-      "share_in_time": 0.33715
+      "avg_days": 12.368,
+      "share_in_time": 0.23167
      },
      "with_warehouse": {
-      "avg_days": 7.549,
-      "share_in_time": 0.54962
+      "avg_days": 10.976,
+      "share_in_time": 0.35947
+     }
+    }
+   },
+   "RS": {
+    "served_states": {
+     "orders": 2475,
+     "share_of_all_orders": 0.0839,
+     "today": {
+      "avg_days": 11.663,
+      "share_in_time": 0.16525
+     },
+     "step_one": {
+      "avg_days": 10.469,
+      "share_in_time": 0.21131
+     },
+     "with_warehouse": {
+      "avg_days": 9.45,
+      "share_in_time": 0.30465
+     }
+    },
+    "home_state": {
+     "orders": 1485,
+     "share_of_all_orders": 0.0504,
+     "today": {
+      "avg_days": 12.072,
+      "share_in_time": 0.13805
+     },
+     "step_one": {
+      "avg_days": 10.885,
+      "share_in_time": 0.18653
+     },
+     "with_warehouse": {
+      "avg_days": 9.27,
+      "share_in_time": 0.34074
+     }
+    },
+    "parcels_from_the_warehouse": {
+     "orders": 815,
+     "share_of_all_orders": 0.0276,
+     "today": {
+      "avg_days": 12.31,
+      "share_in_time": 0.13252
+     },
+     "step_one": {
+      "avg_days": 11.156,
+      "share_in_time": 0.16564
+     },
+     "with_warehouse": {
+      "avg_days": 8.059,
+      "share_in_time": 0.44908
      }
     }
    }
@@ -857,19 +921,19 @@
    "steps": {
     "1": {
      "days_saved": 0.2662,
-     "reais_per_day": 11.72
+     "reais_per_day": 13.02
     },
     "2": {
-     "days_saved": 0.5119,
-     "reais_per_day": 12.33
+     "days_saved": 0.4165,
+     "reais_per_day": 18.46
     },
     "3": {
-     "days_saved": 0.6622,
-     "reais_per_day": 15.41
+     "days_saved": 0.592,
+     "reais_per_day": 19.46
     },
     "4": {
-     "days_saved": 0.8028,
-     "reais_per_day": 16.71
+     "days_saved": 0.6984,
+     "reais_per_day": 21.74
     }
    }
   },
@@ -880,19 +944,19 @@
    "steps": {
     "1": {
      "days_saved": 0.2052,
-     "reais_per_day": 15.36
+     "reais_per_day": 17.21
     },
     "2": {
-     "days_saved": 0.3686,
-     "reais_per_day": 17.15
+     "days_saved": 0.4015,
+     "reais_per_day": 19.28
     },
     "3": {
-     "days_saved": 0.5649,
-     "reais_per_day": 18.04
+     "days_saved": 0.5445,
+     "reais_per_day": 21.47
     },
     "4": {
-     "days_saved": 0.6903,
-     "reais_per_day": 19.44
+     "days_saved": 0.6494,
+     "reais_per_day": 23.63
     }
    }
   },
@@ -903,19 +967,19 @@
    "steps": {
     "1": {
      "days_saved": 0.2,
-     "reais_per_day": 15.17
+     "reais_per_day": 16.97
     },
     "2": {
-     "days_saved": 0.3493,
-     "reais_per_day": 17.33
+     "days_saved": 0.3249,
+     "reais_per_day": 23.25
     },
     "3": {
-     "days_saved": 0.4742,
-     "reais_per_day": 20.75
+     "days_saved": 0.4121,
+     "reais_per_day": 27.7
     },
     "4": {
-     "days_saved": 0.56,
-     "reais_per_day": 23.22
+     "days_saved": 0.4933,
+     "reais_per_day": 30.54
     }
    }
   },
@@ -926,19 +990,19 @@
    "steps": {
     "1": {
      "days_saved": 0.1437,
-     "reais_per_day": 21.23
+     "reais_per_day": 23.63
     },
     "2": {
-     "days_saved": 0.2663,
-     "reais_per_day": 22.82
+     "days_saved": 0.2674,
+     "reais_per_day": 27.99
     },
     "3": {
-     "days_saved": 0.3899,
-     "reais_per_day": 25.25
+     "days_saved": 0.3467,
+     "reais_per_day": 32.72
     },
     "4": {
-     "days_saved": 0.4626,
-     "reais_per_day": 28.07
+     "days_saved": 0.41,
+     "reais_per_day": 36.57
     }
    }
   },
@@ -949,19 +1013,19 @@
    "steps": {
     "1": {
      "days_saved": 0.1148,
-     "reais_per_day": 26.92
+     "reais_per_day": 30.63
     },
     "2": {
-     "days_saved": 0.1783,
-     "reais_per_day": 34.84
+     "days_saved": 0.2239,
+     "reais_per_day": 34.24
     },
     "3": {
-     "days_saved": 0.2875,
-     "reais_per_day": 34.7
+     "days_saved": 0.2876,
+     "reais_per_day": 40.22
     },
     "4": {
-     "days_saved": 0.3513,
-     "reais_per_day": 37.29
+     "days_saved": 0.3505,
+     "reais_per_day": 43.44
     }
    }
   }
@@ -975,8 +1039,8 @@
    "through_warehouse": 0.0698,
    "avg_days": 8.4725,
    "days_saved": 0.2834,
-   "extra_cost": 5.9753,
-   "reais_per_day": 21.085
+   "extra_cost": 7.5688,
+   "reais_per_day": 26.708
   },
   {
    "min_units": 2,
@@ -986,8 +1050,8 @@
    "through_warehouse": 0.0552,
    "avg_days": 8.5305,
    "days_saved": 0.2254,
-   "extra_cost": 3.6974,
-   "reais_per_day": 16.404
+   "extra_cost": 4.3316,
+   "reais_per_day": 19.218
   },
   {
    "min_units": 3,
@@ -997,8 +1061,8 @@
    "through_warehouse": 0.0466,
    "avg_days": 8.5665,
    "days_saved": 0.1894,
-   "extra_cost": 3.0906,
-   "reais_per_day": 16.319
+   "extra_cost": 3.4602,
+   "reais_per_day": 18.271
   },
   {
    "min_units": 5,
@@ -1008,40 +1072,39 @@
    "through_warehouse": 0.0361,
    "avg_days": 8.607,
    "days_saved": 0.1489,
-   "extra_cost": 2.6464,
-   "reais_per_day": 17.777
+   "extra_cost": 2.8237,
+   "reais_per_day": 18.968
   }
  ],
  "third_party": {
-  "own_building_per_parcel": 49.35,
+  "own_building_per_parcel": 47.35,
   "by_fee": [
    {
     "fee": 10,
-    "extra_cost": 1.2567,
-    "reais_per_day": 6.64
+    "extra_cost": 1.7196,
+    "reais_per_day": 9.08
    },
    {
     "fee": 20,
-    "extra_cost": 1.7227,
-    "reais_per_day": 9.1
+    "extra_cost": 2.1856,
+    "reais_per_day": 11.54
    },
    {
     "fee": 30,
-    "extra_cost": 2.1887,
-    "reais_per_day": 11.56
+    "extra_cost": 2.6516,
+    "reais_per_day": 14.0
    },
    {
     "fee": 40,
-    "extra_cost": 2.6547,
-    "reais_per_day": 14.02
+    "extra_cost": 3.1176,
+    "reais_per_day": 16.46
    }
   ]
  },
  "pick_ups": {
-  "stops_per_month": 228,
-  "extra_reais_per_day_if_a_stop_costs_10": 1.77
+  "stops_per_month": 454,
+  "extra_reais_per_day_if_a_stop_costs_10": 3.53
  },
- "heaviest_lane_tonnes_per_week": 0.338,
  "by_state": {
   "AC": {
    "today": [
@@ -1083,15 +1146,15 @@
     0.02
    ],
    "2": [
-    17.43,
+    19.44,
     0.02
    ],
    "3": [
-    17.43,
+    19.18,
     0.02
    ],
    "4": [
-    17.43,
+    19.27,
     0.02
    ]
   },
@@ -1135,15 +1198,15 @@
     0.0
    ],
    "2": [
-    22.36,
+    22.73,
     0.0
    ],
    "3": [
-    22.36,
+    22.73,
     0.0
    ],
    "4": [
-    22.64,
+    22.73,
     0.0
    ]
   },
@@ -1161,16 +1224,16 @@
     0.055
    ],
    "2": [
-    13.26,
-    0.213
+    16.26,
+    0.055
    ],
    "3": [
-    13.26,
-    0.213
+    15.91,
+    0.055
    ],
    "4": [
-    13.26,
-    0.213
+    15.91,
+    0.054
    ]
   },
   "CE": {
@@ -1187,16 +1250,16 @@
     0.045
    ],
    "2": [
-    16.06,
+    16.92,
     0.045
    ],
    "3": [
-    16.06,
-    0.045
+    16.89,
+    0.039
    ],
    "4": [
-    16.06,
-    0.045
+    16.9,
+    0.036
    ]
   },
   "DF": {
@@ -1217,8 +1280,8 @@
     0.287
    ],
    "3": [
-    9.13,
-    0.287
+    9.09,
+    0.294
    ],
    "4": [
     9.09,
@@ -1243,11 +1306,11 @@
     0.111
    ],
    "3": [
-    12.46,
-    0.111
+    12.34,
+    0.116
    ],
    "4": [
-    12.34,
+    12.36,
     0.116
    ]
   },
@@ -1291,15 +1354,15 @@
     0.034
    ],
    "2": [
-    17.01,
-    0.011
+    17.1,
+    0.034
    ],
    "3": [
-    17.01,
+    17.61,
     0.011
    ],
    "4": [
-    17.01,
+    17.61,
     0.011
    ]
   },
@@ -1321,12 +1384,12 @@
     0.427
    ],
    "3": [
-    8.56,
-    0.427
+    7.67,
+    0.525
    ],
    "4": [
-    7.68,
-    0.524
+    7.67,
+    0.526
    ]
   },
   "MS": {
@@ -1395,15 +1458,15 @@
     0.024
    ],
    "2": [
-    19.92,
+    20.2,
     0.024
    ],
    "3": [
-    19.92,
+    20.2,
     0.024
    ],
    "4": [
-    19.92,
+    20.24,
     0.024
    ]
   },
@@ -1421,16 +1484,16 @@
     0.065
    ],
    "2": [
-    15.31,
-    0.085
+    16.19,
+    0.065
    ],
    "3": [
-    15.31,
-    0.085
+    16.09,
+    0.065
    ],
    "4": [
-    15.31,
-    0.085
+    16.09,
+    0.065
    ]
   },
   "PE": {
@@ -1447,16 +1510,16 @@
     0.072
    ],
    "2": [
-    13.4,
-    0.102
+    14.29,
+    0.072
    ],
    "3": [
-    13.4,
-    0.102
+    14.26,
+    0.062
    ],
    "4": [
-    13.4,
-    0.102
+    14.26,
+    0.062
    ]
   },
   "PI": {
@@ -1473,15 +1536,15 @@
     0.036
    ],
    "2": [
-    16.34,
-    0.029
+    16.75,
+    0.036
    ],
    "3": [
-    16.34,
+    16.87,
     0.029
    ],
    "4": [
-    16.34,
+    16.87,
     0.029
    ]
   },
@@ -1530,7 +1593,7 @@
    ],
    "3": [
     8.64,
-    0.49
+    0.492
    ],
    "4": [
     8.64,
@@ -1551,16 +1614,16 @@
     0.055
    ],
    "2": [
-    14.44,
-    0.047
+    15.42,
+    0.055
    ],
    "3": [
-    14.44,
-    0.047
+    15.42,
+    0.055
    ],
    "4": [
-    14.44,
-    0.047
+    15.42,
+    0.055
    ]
   },
   "RO": {
@@ -1603,15 +1666,15 @@
     0.0
    ],
    "2": [
-    21.46,
+    21.52,
     0.0
    ],
    "3": [
-    21.46,
+    21.52,
     0.0
    ],
    "4": [
-    21.46,
+    21.71,
     0.0
    ]
   },
@@ -1637,8 +1700,8 @@
     0.187
    ],
    "4": [
-    10.89,
-    0.187
+    9.27,
+    0.341
    ]
   },
   "SC": {
@@ -1663,8 +1726,8 @@
     0.248
    ],
    "4": [
-    9.85,
-    0.248
+    9.72,
+    0.251
    ]
   },
   "SE": {
@@ -1681,16 +1744,16 @@
     0.033
    ],
    "2": [
-    13.0,
-    0.132
+    14.86,
+    0.033
    ],
    "3": [
-    13.0,
-    0.132
+    14.64,
+    0.033
    ],
    "4": [
-    13.0,
-    0.132
+    14.65,
+    0.033
    ]
   },
   "SP": {
@@ -1707,8 +1770,8 @@
     0.717
    ],
    "2": [
-    5.86,
-    0.717
+    5.55,
+    0.756
    ],
    "3": [
     5.55,
@@ -1733,11 +1796,11 @@
     0.036
    ],
    "2": [
-    14.15,
+    14.16,
     0.036
    ],
    "3": [
-    14.15,
+    14.23,
     0.036
    ],
    "4": [

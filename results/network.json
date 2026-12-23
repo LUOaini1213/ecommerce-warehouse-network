@@ -2,57 +2,68 @@
  "learning_orders": 52993,
  "step_one_days_in_the_learning_months": 11.374,
  "monthly_orders_forecast": 6960.8,
- "stock_line_largest_error": 0.0797,
+ "goods_line_largest_error": 0.0776,
  "all_prices": [
   {
-   "price": 9.881,
+   "price": 11.297,
    "warehouses": [
     "RJ"
    ],
    "states": 2
   },
   {
-   "price": 15.658,
-   "warehouses": [
-    "RJ"
-   ],
-   "states": 3
-  },
-  {
-   "price": 16.568,
+   "price": 18.686,
    "warehouses": [
     "RJ",
     "SP"
    ],
-   "states": 4
+   "states": 3
   },
   {
-   "price": 16.913,
+   "price": 19.91,
    "warehouses": [
     "RJ",
     "SP",
-    "BA"
+    "MG"
+   ],
+   "states": 14
+  },
+  {
+   "price": 23.128,
+   "warehouses": [
+    "RJ",
+    "SP",
+    "MG"
+   ],
+   "states": 15
+  },
+  {
+   "price": 23.256,
+   "warehouses": [
+    "RJ",
+    "SP",
+    "MG"
    ],
    "states": 16
   },
   {
-   "price": 19.163,
+   "price": 23.709,
    "warehouses": [
     "RJ",
     "SP",
-    "BA",
-    "MG"
+    "MG",
+    "RS"
    ],
    "states": 18
   },
   {
-   "price": 19.791,
+   "price": 24.368,
    "warehouses": [
     "RJ",
     "SP",
-    "BA",
     "MG",
-    "RS"
+    "RS",
+    "BA"
    ],
    "states": 20
   }
@@ -60,7 +71,7 @@
  "opening_alone": [
   {
    "city": "RJ",
-   "price": 9.88,
+   "price": 11.3,
    "states": [
     "ES",
     "RJ"
@@ -68,7 +79,7 @@
   },
   {
    "city": "MG",
-   "price": 15.6,
+   "price": 18.4,
    "states": [
     "AL",
     "BA",
@@ -87,7 +98,7 @@
   },
   {
    "city": "SP",
-   "price": 16.2,
+   "price": 18.41,
    "states": [
     "RJ",
     "SP"
@@ -95,7 +106,7 @@
   },
   {
    "city": "BA",
-   "price": 16.91,
+   "price": 21.75,
    "states": [
     "AL",
     "AP",
@@ -114,7 +125,7 @@
   },
   {
    "city": "RS",
-   "price": 19.79,
+   "price": 23.71,
    "states": [
     "RS",
     "SC"
@@ -124,23 +135,23 @@
  "opening_second": [
   {
    "city": "SP",
-   "price": 16.57
-  },
-  {
-   "city": "BA",
-   "price": 16.91
+   "price": 18.69
   },
   {
    "city": "MG",
-   "price": 17.07
+   "price": 19.91
+  },
+  {
+   "city": "BA",
+   "price": 21.75
   },
   {
    "city": "RS",
-   "price": 19.79
+   "price": 23.71
   },
   {
    "city": "SE",
-   "price": 20.28
+   "price": 26.73
   }
  ],
  "solver_check": {
@@ -153,14 +164,14 @@
  },
  "greedy_under_random_assumptions": {
   "cases": 100,
-  "most_warehouses": 13,
+  "most_warehouses": 12,
   "same_cities": 100,
   "largest_loss": 0.0
  },
  "trial_of_the_shelves": {
   "weeks": 13,
-  "orders_on_the_list": 7107,
-  "in_stock": 0.7889
+  "orders_on_the_list": 7872,
+  "in_stock": 0.7927
  },
  "thresholds": [
   {
@@ -168,24 +179,24 @@
    "products": 9209,
    "steps": [
     {
-     "price": 10.74,
+     "price": 14.31,
      "warehouses": [
       "RJ"
      ]
     },
     {
-     "price": 17.47,
+     "price": 21.62,
      "warehouses": [
       "RJ",
       "SP"
      ]
     },
     {
-     "price": 17.76,
+     "price": 25.64,
      "warehouses": [
       "RJ",
       "SP",
-      "BA"
+      "MG"
      ]
     }
    ]
@@ -195,24 +206,24 @@
    "products": 3603,
    "steps": [
     {
-     "price": 9.35,
+     "price": 11.47,
      "warehouses": [
       "RJ"
      ]
     },
     {
-     "price": 15.54,
+     "price": 18.35,
      "warehouses": [
       "RJ",
       "SP"
      ]
     },
     {
-     "price": 15.55,
+     "price": 20.69,
      "warehouses": [
       "RJ",
       "SP",
-      "BA"
+      "MG"
      ]
     }
    ]
@@ -222,24 +233,24 @@
    "products": 2038,
    "steps": [
     {
-     "price": 9.88,
+     "price": 11.3,
      "warehouses": [
       "RJ"
      ]
     },
     {
-     "price": 16.57,
+     "price": 18.69,
      "warehouses": [
       "RJ",
       "SP"
      ]
     },
     {
-     "price": 16.91,
+     "price": 19.91,
      "warehouses": [
       "RJ",
       "SP",
-      "BA"
+      "MG"
      ]
     }
    ]
@@ -249,20 +260,20 @@
    "products": 975,
    "steps": [
     {
-     "price": 11.36,
+     "price": 12.46,
      "warehouses": [
       "RJ"
      ]
     },
     {
-     "price": 18.66,
+     "price": 20.37,
      "warehouses": [
       "RJ",
       "SP"
      ]
     },
     {
-     "price": 19.58,
+     "price": 21.89,
      "warehouses": [
       "RJ",
       "SP",
@@ -278,23 +289,23 @@
    "learning_orders": 29798,
    "steps": [
     {
-     "price": 12.69,
+     "price": 15.37,
      "warehouses": [
       "RJ"
      ]
     },
     {
-     "price": 21.23,
+     "price": 28.64,
      "warehouses": [
       "RJ",
-      "BA"
+      "MG"
      ]
     },
     {
-     "price": 24.32,
+     "price": 28.68,
      "warehouses": [
       "RJ",
-      "BA",
+      "MG",
       "SP"
      ]
     }
@@ -305,101 +316,20 @@
    "learning_orders": 36631,
    "steps": [
     {
-     "price": 18.05,
+     "price": 20.39,
      "warehouses": [
       "RJ"
      ]
     },
     {
-     "price": 28.83,
-     "warehouses": [
-      "RJ",
-      "BA"
-     ]
-    },
-    {
-     "price": 31.24,
-     "warehouses": [
-      "RJ",
-      "BA",
-      "SP"
-     ]
-    }
-   ]
-  },
-  {
-   "day": "2018-02-05",
-   "learning_orders": 42281,
-   "steps": [
-    {
-     "price": 12.26,
-     "warehouses": [
-      "RJ"
-     ]
-    },
-    {
-     "price": 19.95,
-     "warehouses": [
-      "RJ",
-      "BA"
-     ]
-    },
-    {
-     "price": 21.0,
-     "warehouses": [
-      "RJ",
-      "BA",
-      "SP"
-     ]
-    }
-   ]
-  },
-  {
-   "day": "2018-03-05",
-   "learning_orders": 48381,
-   "steps": [
-    {
-     "price": 9.21,
-     "warehouses": [
-      "RJ"
-     ]
-    },
-    {
-     "price": 18.09,
-     "warehouses": [
-      "RJ",
-      "BA"
-     ]
-    },
-    {
-     "price": 19.0,
-     "warehouses": [
-      "RJ",
-      "BA",
-      "SP"
-     ]
-    }
-   ]
-  },
-  {
-   "day": "2018-04-02",
-   "learning_orders": 52993,
-   "steps": [
-    {
-     "price": 9.88,
-     "warehouses": [
-      "RJ"
-     ]
-    },
-    {
-     "price": 16.57,
+     "price": 34.97,
      "warehouses": [
       "RJ",
       "SP"
      ]
     },
     {
-     "price": 16.91,
+     "price": 36.06,
      "warehouses": [
       "RJ",
       "SP",
@@ -409,24 +339,105 @@
    ]
   },
   {
-   "day": "2018-05-07",
-   "learning_orders": 57535,
+   "day": "2018-02-05",
+   "learning_orders": 42281,
    "steps": [
     {
-     "price": 7.63,
+     "price": 14.5,
      "warehouses": [
       "RJ"
      ]
     },
     {
-     "price": 13.43,
+     "price": 24.32,
      "warehouses": [
       "RJ",
       "SP"
      ]
     },
     {
-     "price": 14.42,
+     "price": 25.54,
+     "warehouses": [
+      "RJ",
+      "SP",
+      "MG"
+     ]
+    }
+   ]
+  },
+  {
+   "day": "2018-03-05",
+   "learning_orders": 48381,
+   "steps": [
+    {
+     "price": 10.62,
+     "warehouses": [
+      "RJ"
+     ]
+    },
+    {
+     "price": 21.54,
+     "warehouses": [
+      "RJ",
+      "SP"
+     ]
+    },
+    {
+     "price": 21.65,
+     "warehouses": [
+      "RJ",
+      "SP",
+      "MG"
+     ]
+    }
+   ]
+  },
+  {
+   "day": "2018-04-02",
+   "learning_orders": 52993,
+   "steps": [
+    {
+     "price": 11.3,
+     "warehouses": [
+      "RJ"
+     ]
+    },
+    {
+     "price": 18.69,
+     "warehouses": [
+      "RJ",
+      "SP"
+     ]
+    },
+    {
+     "price": 19.91,
+     "warehouses": [
+      "RJ",
+      "SP",
+      "MG"
+     ]
+    }
+   ]
+  },
+  {
+   "day": "2018-05-07",
+   "learning_orders": 57535,
+   "steps": [
+    {
+     "price": 8.84,
+     "warehouses": [
+      "RJ"
+     ]
+    },
+    {
+     "price": 15.26,
+     "warehouses": [
+      "RJ",
+      "SP"
+     ]
+    },
+    {
+     "price": 17.02,
      "warehouses": [
       "RJ",
       "SP",
@@ -440,20 +451,20 @@
    "learning_orders": 61813,
    "steps": [
     {
-     "price": 8.21,
+     "price": 9.39,
      "warehouses": [
       "RJ"
      ]
     },
     {
-     "price": 13.95,
+     "price": 15.79,
      "warehouses": [
       "RJ",
       "SP"
      ]
     },
     {
-     "price": 16.02,
+     "price": 18.66,
      "warehouses": [
       "RJ",
       "SP",
@@ -467,20 +478,20 @@
    "learning_orders": 64764,
    "steps": [
     {
-     "price": 8.38,
+     "price": 9.57,
      "warehouses": [
       "RJ"
      ]
     },
     {
-     "price": 13.71,
+     "price": 15.51,
      "warehouses": [
       "RJ",
       "SP"
      ]
     },
     {
-     "price": 14.57,
+     "price": 16.97,
      "warehouses": [
       "RJ",
       "SP",
@@ -494,20 +505,20 @@
    "learning_orders": 67608,
    "steps": [
     {
-     "price": 7.47,
+     "price": 8.47,
      "warehouses": [
       "RJ"
      ]
     },
     {
-     "price": 10.88,
+     "price": 13.68,
      "warehouses": [
       "RJ",
       "BA"
      ]
     },
     {
-     "price": 12.93,
+     "price": 14.57,
      "warehouses": [
       "RJ",
       "BA",
@@ -525,24 +536,24 @@
    "unit": "",
    "steps": [
     {
-     "price": 9.88,
+     "price": 11.3,
      "warehouses": [
       "RJ"
      ]
     },
     {
-     "price": 16.57,
+     "price": 18.69,
      "warehouses": [
       "RJ",
       "SP"
      ]
     },
     {
-     "price": 16.91,
+     "price": 19.91,
      "warehouses": [
       "RJ",
       "SP",
-      "BA"
+      "MG"
      ]
     }
    ]
@@ -554,24 +565,24 @@
    "unit": "雷亚尔/月",
    "steps": [
     {
-     "price": 7.3,
+     "price": 8.72,
      "warehouses": [
       "RJ"
      ]
     },
     {
-     "price": 12.65,
+     "price": 14.99,
      "warehouses": [
       "RJ",
-      "BA"
+      "SP"
      ]
     },
     {
-     "price": 12.87,
+     "price": 15.76,
      "warehouses": [
       "RJ",
-      "BA",
-      "SP"
+      "SP",
+      "MG"
      ]
     }
    ]
@@ -583,13 +594,13 @@
    "unit": "雷亚尔/月",
    "steps": [
     {
-     "price": 37.63,
+     "price": 39.11,
      "warehouses": [
       "RJ"
      ]
     },
     {
-     "price": 56.49,
+     "price": 58.61,
      "warehouses": [
       "RJ",
       "SP"
@@ -604,24 +615,24 @@
    "unit": "雷亚尔/月",
    "steps": [
     {
-     "price": 7.56,
+     "price": 8.97,
      "warehouses": [
       "RJ"
      ]
     },
     {
-     "price": 13.08,
+     "price": 15.36,
      "warehouses": [
       "RJ",
-      "BA"
+      "SP"
      ]
     },
     {
-     "price": 13.24,
+     "price": 16.18,
      "warehouses": [
       "RJ",
-      "BA",
-      "SP"
+      "SP",
+      "MG"
      ]
     }
    ]
@@ -633,20 +644,20 @@
    "unit": "雷亚尔/月",
    "steps": [
     {
-     "price": 19.17,
+     "price": 20.59,
      "warehouses": [
       "RJ"
      ]
     },
     {
-     "price": 29.88,
+     "price": 32.0,
      "warehouses": [
       "RJ",
       "SP"
      ]
     },
     {
-     "price": 31.87,
+     "price": 34.71,
      "warehouses": [
       "RJ",
       "SP",
@@ -662,24 +673,24 @@
    "unit": "单/周",
    "steps": [
     {
-     "price": 9.88,
+     "price": 11.3,
      "warehouses": [
       "RJ"
      ]
     },
     {
-     "price": 16.57,
+     "price": 18.69,
      "warehouses": [
       "RJ",
       "SP"
      ]
     },
     {
-     "price": 16.91,
+     "price": 19.91,
      "warehouses": [
       "RJ",
       "SP",
-      "BA"
+      "MG"
      ]
     }
    ]
@@ -691,49 +702,20 @@
    "unit": "单/周",
    "steps": [
     {
-     "price": 9.88,
+     "price": 11.3,
      "warehouses": [
       "RJ"
      ]
     },
     {
-     "price": 16.57,
+     "price": 18.69,
      "warehouses": [
       "RJ",
       "SP"
      ]
     },
     {
-     "price": 16.91,
-     "warehouses": [
-      "RJ",
-      "SP",
-      "BA"
-     ]
-    }
-   ]
-  },
-  {
-   "assumption": "每单仓内处理净增加的费用",
-   "key": "handling_per_order",
-   "value": 0.0,
-   "unit": "雷亚尔/单",
-   "steps": [
-    {
-     "price": 9.55,
-     "warehouses": [
-      "RJ"
-     ]
-    },
-    {
-     "price": 15.16,
-     "warehouses": [
-      "RJ",
-      "SP"
-     ]
-    },
-    {
-     "price": 16.17,
+     "price": 19.91,
      "warehouses": [
       "RJ",
       "SP",
@@ -743,29 +725,58 @@
    ]
   },
   {
-   "assumption": "每单仓内处理净增加的费用",
-   "key": "handling_per_order",
-   "value": 6.0,
-   "unit": "雷亚尔/单",
+   "assumption": "每件货收货和上架的费用",
+   "key": "handling_per_unit",
+   "value": 0.0,
+   "unit": "雷亚尔/件",
    "steps": [
     {
-     "price": 10.54,
+     "price": 10.27,
      "warehouses": [
       "RJ"
      ]
     },
     {
-     "price": 17.75,
+     "price": 15.75,
      "warehouses": [
       "RJ",
-      "BA"
+      "SP"
      ]
     },
     {
-     "price": 19.38,
+     "price": 17.73,
      "warehouses": [
       "RJ",
-      "BA",
+      "SP",
+      "MG"
+     ]
+    }
+   ]
+  },
+  {
+   "assumption": "每件货收货和上架的费用",
+   "key": "handling_per_unit",
+   "value": 6.0,
+   "unit": "雷亚尔/件",
+   "steps": [
+    {
+     "price": 13.34,
+     "warehouses": [
+      "RJ"
+     ]
+    },
+    {
+     "price": 24.15,
+     "warehouses": [
+      "RJ",
+      "MG"
+     ]
+    },
+    {
+     "price": 24.55,
+     "warehouses": [
+      "RJ",
+      "MG",
       "SP"
      ]
     }
@@ -778,20 +789,20 @@
    "unit": "雷亚尔/吨公里",
    "steps": [
     {
-     "price": 9.35,
+     "price": 10.18,
      "warehouses": [
       "RJ"
      ]
     },
     {
-     "price": 15.19,
+     "price": 16.92,
      "warehouses": [
       "RJ",
       "BA"
      ]
     },
     {
-     "price": 15.66,
+     "price": 17.3,
      "warehouses": [
       "RJ",
       "BA",
@@ -807,20 +818,20 @@
    "unit": "雷亚尔/吨公里",
    "steps": [
     {
-     "price": 10.52,
+     "price": 12.66,
      "warehouses": [
       "RJ"
      ]
     },
     {
-     "price": 17.67,
+     "price": 20.38,
      "warehouses": [
       "RJ",
       "SP"
      ]
     },
     {
-     "price": 18.82,
+     "price": 23.16,
      "warehouses": [
       "RJ",
       "SP",
@@ -836,20 +847,20 @@
    "unit": "天",
    "steps": [
     {
-     "price": 9.03,
+     "price": 10.34,
      "warehouses": [
       "RJ"
      ]
     },
     {
-     "price": 11.93,
+     "price": 13.48,
      "warehouses": [
       "RJ",
       "SP"
      ]
     },
     {
-     "price": 14.5,
+     "price": 16.68,
      "warehouses": [
       "RJ",
       "SP",
@@ -865,20 +876,20 @@
    "unit": "天",
    "steps": [
     {
-     "price": 11.85,
+     "price": 13.52,
      "warehouses": [
       "RJ"
      ]
     },
     {
-     "price": 21.21,
+     "price": 27.24,
      "warehouses": [
       "RJ",
       "BA"
      ]
     },
     {
-     "price": 24.12,
+     "price": 28.79,
      "warehouses": [
       "RJ",
       "BA",
@@ -894,20 +905,20 @@
    "unit": "天",
    "steps": [
     {
-     "price": 9.76,
+     "price": 11.16,
      "warehouses": [
       "RJ"
      ]
     },
     {
-     "price": 15.78,
+     "price": 17.79,
      "warehouses": [
       "RJ",
       "SP"
      ]
     },
     {
-     "price": 16.59,
+     "price": 19.36,
      "warehouses": [
       "RJ",
       "SP",
@@ -923,24 +934,24 @@
    "unit": "倍",
    "steps": [
     {
-     "price": 9.88,
+     "price": 11.3,
      "warehouses": [
       "RJ"
      ]
     },
     {
-     "price": 16.57,
+     "price": 18.69,
      "warehouses": [
       "RJ",
       "SP"
      ]
     },
     {
-     "price": 16.91,
+     "price": 19.91,
      "warehouses": [
       "RJ",
       "SP",
-      "BA"
+      "MG"
      ]
     }
    ]
@@ -952,24 +963,24 @@
    "unit": "倍",
    "steps": [
     {
-     "price": 9.88,
+     "price": 11.3,
      "warehouses": [
       "RJ"
      ]
     },
     {
-     "price": 16.57,
+     "price": 18.69,
      "warehouses": [
       "RJ",
       "SP"
      ]
     },
     {
-     "price": 16.91,
+     "price": 19.91,
      "warehouses": [
       "RJ",
       "SP",
-      "BA"
+      "MG"
      ]
     }
    ]
@@ -981,24 +992,24 @@
    "unit": "比例",
    "steps": [
     {
-     "price": 9.79,
+     "price": 10.96,
      "warehouses": [
       "RJ"
      ]
     },
     {
-     "price": 16.14,
+     "price": 17.91,
      "warehouses": [
       "RJ",
       "SP"
      ]
     },
     {
-     "price": 16.8,
+     "price": 19.15,
      "warehouses": [
       "RJ",
       "SP",
-      "BA"
+      "MG"
      ]
     }
    ]
@@ -1010,24 +1021,24 @@
    "unit": "比例",
    "steps": [
     {
-     "price": 10.81,
+     "price": 12.78,
      "warehouses": [
       "RJ"
      ]
     },
     {
-     "price": 18.34,
+     "price": 21.4,
      "warehouses": [
       "RJ",
-      "BA"
+      "SP"
      ]
     },
     {
-     "price": 18.52,
+     "price": 22.74,
      "warehouses": [
       "RJ",
-      "BA",
-      "SP"
+      "SP",
+      "MG"
      ]
     }
    ]
@@ -1039,20 +1050,20 @@
    "unit": "周",
    "steps": [
     {
-     "price": 9.58,
+     "price": 10.82,
      "warehouses": [
       "RJ"
      ]
     },
     {
-     "price": 15.78,
+     "price": 17.49,
      "warehouses": [
       "RJ",
       "SP"
      ]
     },
     {
-     "price": 16.46,
+     "price": 18.87,
      "warehouses": [
       "RJ",
       "SP",
@@ -1068,24 +1079,24 @@
    "unit": "周",
    "steps": [
     {
-     "price": 10.33,
+     "price": 12.05,
      "warehouses": [
       "RJ"
      ]
     },
     {
-     "price": 17.57,
+     "price": 20.48,
      "warehouses": [
       "RJ",
-      "BA"
+      "SP"
      ]
     },
     {
-     "price": 17.68,
+     "price": 21.52,
      "warehouses": [
       "RJ",
-      "BA",
-      "SP"
+      "SP",
+      "MG"
      ]
     }
    ]
@@ -1097,20 +1108,20 @@
    "unit": "比例/年",
    "steps": [
     {
-     "price": 8.46,
+     "price": 9.88,
      "warehouses": [
       "RJ"
      ]
     },
     {
-     "price": 13.87,
+     "price": 15.99,
      "warehouses": [
       "RJ",
       "SP"
      ]
     },
     {
-     "price": 14.57,
+     "price": 17.41,
      "warehouses": [
       "RJ",
       "SP",
@@ -1126,24 +1137,24 @@
    "unit": "比例/年",
    "steps": [
     {
-     "price": 11.3,
+     "price": 12.71,
      "warehouses": [
       "RJ"
      ]
     },
     {
-     "price": 19.15,
+     "price": 21.39,
      "warehouses": [
       "RJ",
-      "BA"
+      "SP"
      ]
     },
     {
-     "price": 19.27,
+     "price": 22.41,
      "warehouses": [
       "RJ",
-      "BA",
-      "SP"
+      "SP",
+      "MG"
      ]
     }
    ]
@@ -1151,50 +1162,50 @@
   {
    "assumption": "真正有货的比例（备货不变，用决策日前 13 周的订单试放）",
    "key": "trial",
-   "value": 0.7889,
+   "value": 0.7927,
    "unit": "比例",
    "steps": [
     {
-     "price": 11.95,
+     "price": 13.58,
      "warehouses": [
       "RJ"
      ]
     },
     {
-     "price": 19.75,
+     "price": 22.17,
      "warehouses": [
       "RJ",
       "SP"
      ]
     },
     {
-     "price": 20.29,
+     "price": 23.73,
      "warehouses": [
       "RJ",
       "SP",
-      "BA"
+      "MG"
      ]
     }
    ]
   }
  ],
  "redrawn_weeks": {
+  "learning_weeks": 53,
   "draws": 100,
   "first_price": {
-   "low": 8.5,
-   "high": 11.76
+   "low": 9.72,
+   "high": 13.44
   },
   "cities_1": {
    "RJ": 100
   },
   "cities_2": {
-   "RJ+SP": 58,
-   "BA+RJ": 33,
-   "MG+RJ": 9
+   "RJ+SP": 93,
+   "MG+RJ": 7
   },
   "cities_3": {
-   "BA+RJ+SP": 67,
-   "MG+RJ+SP": 33
+   "MG+RJ+SP": 99,
+   "BA+RJ+SP": 1
   }
  }
 }

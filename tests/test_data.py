@@ -99,6 +99,12 @@ def test_product_sales_window_is_the_90_days_before(con):
     day = pd.Timestamp("2018-04-02")
     inside = raw[(raw.bought_at >= day - pd.Timedelta(days=90)) & (raw.bought_at < day)]
     assert sales.set_index("product_id").units.sort_index().to_dict() == inside.product_id.value_counts().sort_index().to_dict()
+    # weight and position of the sellers, needed to pay for moving goods in
+    where = con.execute("""SELECT i.product_id, z.lat, i.seller_id, p.kg FROM raw_items i JOIN raw_orders o USING (order_id) JOIN raw_sellers s USING (seller_id)
+                           JOIN zip_points z ON z.zip = s.zip LEFT JOIN raw_products p USING (product_id) WHERE o.bought_at >= '2018-01-02' AND o.bought_at < '2018-04-02'""").df()
+    best = sales.iloc[0]
+    mine = where[where.product_id == best.product_id]
+    assert best.lat == pytest.approx(mine.lat.mean()) and best.kg == mine.kg.iloc[0] and best.seller_id == mine.seller_id.min()
 
 
 @pytest.mark.parametrize("units", [1, 3])

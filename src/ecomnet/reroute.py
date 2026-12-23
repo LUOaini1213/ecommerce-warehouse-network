@@ -35,6 +35,13 @@ def ship_from_all(orders, capitals, freight, days):
     return {key: np.column_stack([m[key] for m in moved]).astype(np.float32) for key in moved[0]}
 
 
+def moving_in(goods, place, assume):
+    """Reais to bring one unit of every product into a warehouse in `place`: a share of a truck from its
+    sellers. `goods` has one row per product with its weight and the position of its sellers."""
+    km = distance_km(place["lat"], place["lng"], goods.lat, goods.lng)
+    return goods.kg.to_numpy() / 1000.0 * km * assume["shared_truck_tonne_km"]
+
+
 # ---------- time between payment and hand-over ----------
 
 def wait_for_carrier(orders, ready_days, pickup_days):

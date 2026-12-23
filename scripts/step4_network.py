@@ -15,7 +15,7 @@ from ecomnet.settings import QUICK, save_json
 SEARCHED_TO = 12 if QUICK else 60                  # reais per day; the sweeps look no further
 REDRAWS, RULE_CASES = (4, 4) if QUICK else (100, 100)
 SETS_UP_TO = 3 if QUICK else 5
-SWEPT = ("handling_per_order", "in_stock_rate") if QUICK else None      # None: every assumption
+SWEPT = ("handling_per_unit", "in_stock_rate") if QUICK else None      # None: every assumption
 OTHER_DAYS = ("2018-05-07",) if QUICK else ("2017-12-04", "2018-01-01", "2018-02-05", "2018-03-05", "2018-05-07", "2018-06-04", "2018-07-02", "2018-08-06")
 THRESHOLDS = (1, 3) if QUICK else (1, 2, 3, 5)
 
@@ -201,20 +201,20 @@ def main():
     done["one_at_a_time"].append({"assumption": "真正有货的比例（备货不变，用决策日前 13 周的订单试放）", "key": "trial", "value": trial["in_stock"], "unit": "比例",
                                   "steps": first_three(case.problem(leaves=trial["in_stock"]))})
     step_one = pd.Series(reroute.quick_seller_days(case.learn, case.assume)).groupby(case.learn.to_state).mean()[case.places]
-    error = case.world.list_of(case.day.date(), case.assume)[1].straight_line()[2]
+    error = case.goods(case.assume)[1][2]
     base = {"day": str(case.day.date()), "learning_orders": len(case.learn), "steps": done["one_at_a_time"][0]["steps"]}
 
     second = opening_second(problem, first)
     ladder = {step["name"] for step in steps}
     save_json("plan.json", {
-        "note": "决策日定死的方案，后面只检验，不再改动。ladder 是从低价到高价依次出现的方案；close_calls 是第二个仓的另外两种开法，价格几乎一样，所以也留下来检验。"
+        "note": "决策日定死的方案，后面只检验，不再改动。ladder 是价格从低到高时依次出现的方案；other_second_cities 是第二个仓的另外两个候选，也拿去检验。"
                 "费用和天数都和第一步比，是全国所有订单的平均。",
-        "decision_day": str(case.day.date()), "ladder": steps, "close_calls": [row for row in second[:3] if row["name"] not in ladder],
+        "decision_day": str(case.day.date()), "ladder": steps, "other_second_cities": [row for row in second[:3] if row["name"] not in ladder],
     })
     save_json("network.json", {
         "learning_orders": len(case.learn), "step_one_days_in_the_learning_months": round(float(problem.share @ step_one.to_numpy()), 3),
         "monthly_orders_forecast": round(problem.monthly_orders, 1),
-        "stock_line_largest_error": round(error, 4),
+        "goods_line_largest_error": round(error, 4),
         "all_prices": [{"price": round(price, 3), "warehouses": names, "states": sum(w != net.DIRECT for w in plan.serve)}
                        for price, plan, names in with_cities(problem, net.turning_points(problem, limits["highest"]))],
         "opening_alone": opening_alone(problem)[:5],
@@ -222,7 +222,8 @@ def main():
         "solver_check": check_solver(problem, limits["highest"]), "greedy_under_random_assumptions": done["rules"],
         "trial_of_the_shelves": trial,
         "thresholds": done["thresholds"], "decision_days": sorted([base, *done["other_days"]], key=lambda r: r["day"]),
-        "one_at_a_time": done["one_at_a_time"], "redrawn_weeks": count_cities(done["redraw_1"] + done["redraw_2"]),
+        "one_at_a_time": done["one_at_a_time"],
+        "redrawn_weeks": {"learning_weeks": int(case.learn.bought_at.dt.to_period("W-SUN").nunique()), **count_cities(done["redraw_1"] + done["redraw_2"])},
     })
     for step in steps:
         print(step["warehouses"], "from", step["worth_it_from_price"], "extra", step["extra_cost"], "days", step["days_saved"])

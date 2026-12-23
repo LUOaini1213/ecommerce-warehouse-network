@@ -117,7 +117,7 @@ def test_every_term_of_the_glossary_is_used():
 def test_the_documents_say_what_is_not_certain():
     """The weak points must stay visible: the test weeks were looked at, the second city is open, the gain shrinks."""
     readme = text_of("README.md")
-    for words in ("检验期不再是没看过的数据", "决策日的数据分不出来", "真实单量更大", "AI 助手", "把握不大"):
+    for words in ("检验期不再是没看过的数据", "最划算的反而是萨尔瓦多", "真实单量更大", "AI 助手", "把握不大", "只卖掉"):
         assert words in readme, words
 
 

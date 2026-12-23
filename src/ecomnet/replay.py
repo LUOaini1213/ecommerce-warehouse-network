@@ -12,35 +12,28 @@ from .reroute import ship_from, warehouse_days
 
 
 def from_warehouses(orders, serve_by_state, capitals, freight, days, assume):
-    """Freight, days and distances of every order if it leaves from the warehouse of its state.
+    """Freight, days and distance of every order if it leaves from the warehouse of its state.
     States that always ship directly get no values (NaN), so that using them by mistake shows up."""
-    out = {k: np.full(len(orders), np.nan) for k in ("freight", "days", "km", "seller_km")}
+    out = {k: np.full(len(orders), np.nan) for k in ("freight", "days", "km")}
     place = {c["state"]: c for c in capitals}
     where = orders.to_state.map(serve_by_state)
     for w in sorted(set(where.dropna())):
         mask = (where == w).to_numpy()
         moved = ship_from(orders[mask], place[w], freight, days)
-        for key in ("freight", "km", "seller_km"):
+        for key in ("freight", "km"):
             out[key][mask] = moved[key]
         out["days"][mask] = warehouse_days(orders[mask], moved["transit"], assume)
     return out
 
 
-def outcome(orders, direct_days, leaves, route, assume):
-    """Per order: days and costs if the orders marked in `leaves` go through a warehouse and the rest ships directly."""
-    tonnes = orders.kg.to_numpy() / 1000.0
-    pick = lambda house, direct: np.where(leaves, house, direct)
-    return pd.DataFrame({
-        "days": pick(route["days"], direct_days),
-        "parcels": pick(route["freight"], orders.freight.to_numpy()),
-        "trucks": pick(tonnes * route["seller_km"] * assume["shared_truck_tonne_km"], 0.0),
-        "handling": pick(assume["handling_per_order"], 0.0),
-    })
+def outcome(orders, direct_days, leaves, route):
+    """Per order: days and freight if the orders marked in `leaves` go through a warehouse and the rest ships directly."""
+    return pd.DataFrame({"days": np.where(leaves, route["days"], direct_days), "parcels": np.where(leaves, route["freight"], orders.freight.to_numpy())})
 
 
-def summary(result, service_days, building=0.0, stock=0.0):
-    """Averages over all orders and the 90% point of the days. Building and stock are given in reais per order."""
-    parts = {**{k: float(result[k].mean()) for k in ("parcels", "trucks", "handling")}, "building": building, "stock": stock}
+def summary(result, service_days, **costs):
+    """Averages over all orders and the 90% point of the days. `costs`: what the warehouses cost, in reais per order."""
+    parts = {"parcels": float(result.parcels.mean()), **costs}
     return {
         "avg_days": round(float(result.days.mean()), 4), "p90_days": round(float(result.days.quantile(0.9)), 3),
         "share_in_time": round(float((result.days <= service_days).mean()), 5),

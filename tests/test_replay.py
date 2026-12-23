@@ -107,27 +107,31 @@ def test_orders_leave_from_the_warehouse_of_their_state(orders, learned, capital
     serve = {c["state"]: {"PR": "SP", "SC": "SP", "RS": "SP", "BA": "BA"}.get(c["state"]) for c in capitals}
     out = replay.from_warehouses(orders, serve, capitals, freight, days, assume)
     nowhere = orders.to_state.map(serve).isna().to_numpy()
-    assert nowhere.any() and all(np.isnan(out[key][nowhere]).all() for key in ("freight", "days", "km", "seller_km"))
+    assert nowhere.any() and all(np.isnan(out[key][nowhere]).all() for key in ("freight", "days", "km"))
     for w, states in (("SP", ["PR", "SC", "RS"]), ("BA", ["BA"])):
         mask = orders.to_state.isin(states).to_numpy()
         alone = reroute.ship_from(orders[mask], next(c for c in capitals if c["state"] == w), freight, days)
-        for key in ("freight", "km", "seller_km"):
+        for key in ("freight", "km"):
             assert np.allclose(out[key][mask], alone[key])
         assert np.allclose(out["days"][mask], orders.pay_days[mask] + reroute.warehouse_wait(orders, assume)[mask] + alone["transit"])
 
 
-def test_outcome_by_hand(assume):
+def test_outcome_by_hand():
     """The first order leaves from the warehouse, the second is shipped by its seller, the third has no warehouse."""
-    orders = pd.DataFrame({"kg": [2.0, 4.0, 1.0], "freight": [20.0, 30.0, 40.0]})
-    route = {"days": np.array([4.0, 5.0, np.nan]), "freight": np.array([15.0, 22.0, np.nan]), "seller_km": np.array([500.0, 500.0, np.nan]), "km": np.array([5.0, 5.0, np.nan])}
-    a = {**assume, "shared_truck_tonne_km": 3.0, "handling_per_order": 1.5}
-    out = replay.outcome(orders, np.array([9.0, 8.0, 7.0]), np.array([True, False, False]), route, a)
+    orders = pd.DataFrame({"freight": [20.0, 30.0, 40.0]})
+    route = {"days": np.array([4.0, 5.0, np.nan]), "freight": np.array([15.0, 22.0, np.nan])}
+    out = replay.outcome(orders, np.array([9.0, 8.0, 7.0]), np.array([True, False, False]), route)
     assert out.days.tolist() == [4.0, 8.0, 7.0] and out.parcels.tolist() == [15.0, 30.0, 40.0]
-    assert out.trucks.tolist() == [pytest.approx(0.002 * 500 * 3), 0, 0] and out.handling.tolist() == [1.5, 0, 0]
     s = replay.summary(out, 7, building=2.0, stock=1.0)
     assert (s["avg_days"], s["share_in_time"]) == (round(19 / 3, 4), round(2 / 3, 5)) and s["p90_days"] == 7.8
-    assert s["cost_parts"] == {"parcels": round(85 / 3, 4), "trucks": 1.0, "handling": 0.5, "building": 2.0, "stock": 1.0}
-    assert s["cost_per_order"] == pytest.approx(85 / 3 + 4.5, abs=1e-4)
+    assert s["cost_parts"] == {"parcels": round(85 / 3, 4), "building": 2.0, "stock": 1.0}
+    assert s["cost_per_order"] == pytest.approx(85 / 3 + 3, abs=1e-4)
+
+
+def test_moving_goods_in_is_paid_by_weight_and_distance():
+    """Two kilograms from about 1,112 km north (10 degrees) at 3 reais per tonne and kilometre; sellers next door cost nothing."""
+    goods = pd.DataFrame({"kg": [2.0, 5.0], "lat": [-10.0, -20.0], "lng": [-40.0, -40.0]})
+    assert reroute.moving_in(goods, {"lat": -20.0, "lng": -40.0}, {"shared_truck_tonne_km": 3.0}) == pytest.approx([0.002 * 1111.95 * 3, 0.0], abs=1e-3)
 
 
 def test_whole_weeks_are_drawn_again():

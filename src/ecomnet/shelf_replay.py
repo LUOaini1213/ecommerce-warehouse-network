@@ -24,6 +24,7 @@ class Played:
     found: np.ndarray     # per order: all units were on the shelf
     listed: np.ndarray    # per order: all products were on the list of that day
     unit_days: dict       # per product: units on the shelf, added up over all days
+    arrivals: list        # (day, product, units) for everything that arrived after the opening day
     left: dict            # per product: units on the shelf on the last day
     level: dict           # the last list
 
@@ -36,7 +37,7 @@ def play(orders, lists, lead_days, end, closed=None):
     closed     (first day, day of reopening): no parcel leaves in between
     """
     shelf, coming, level = {}, {}, {}
-    unit_days, since = {}, {}
+    unit_days, since, arrived = {}, {}, []
     arrivals, number = [], 0                                    # a heap: (day, number, product, units)
     to_come = list(lists)[::-1]                                 # the next list is the last element
 
@@ -65,6 +66,8 @@ def play(orders, lists, lead_days, end, closed=None):
                 day, _, product, units = heapq.heappop(arrivals)
                 coming[product] -= units
                 change(product, units, day)
+                if day > lists[0][0]:
+                    arrived.append((day, product, units))
             else:
                 opening = len(to_come) == len(lists)
                 day, level = to_come.pop()
@@ -84,4 +87,4 @@ def play(orders, lists, lead_days, end, closed=None):
     catch_up(end)
     for product in shelf:
         change(product, 0, end)
-    return Played(found, listed, unit_days, shelf, level)
+    return Played(found, listed, unit_days, arrived, shelf, level)
