@@ -125,6 +125,16 @@ def test_web_page_needs_no_network():
         assert "fetch(" not in text and "@import" not in text
 
 
+def test_page_wording_is_fair():
+    """The page must not call opening one warehouse 'the cheapest', must compare with step one, and
+    must say which of its numbers for today are simulated."""
+    script, page = ((ROOT / "web" / name).read_text(encoding="utf-8") for name in ("app.js", "index.html"))
+    assert "如果一定要开仓，只看钱最便宜的是" in script and "开仓的好处" not in script
+    assert "D.stress_quick_sellers[name]" in script and "不开仓，卖家下一个工作日交货" in script
+    assert '这里的"今天"也是模拟的' in script and '只有"三种麻烦"那一节的"今天"是模拟的' in page
+    assert "`${r.count} 个仓`, r, " in script                  # short row names, so that the table fits on a phone
+
+
 def test_every_warehouse_of_a_choice_has_its_own_colour(run):
     script = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
     colours = dict(re.findall(r"(\w\w): (\d)", re.search(r"const COLOR = \{(.*?)\}", script).group(1)))

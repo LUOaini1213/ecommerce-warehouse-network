@@ -256,6 +256,21 @@ def first_volume(gap, low=1.0, high=200.0):
     return float(above)
 
 
+def volumes_at_which_more_pay(cost, counts, up_to=5):
+    """{n: smallest volume at which n or more warehouses are cheaper than fewer than n}.
+
+    `cost(count, volume)` is the cost per order of the cheapest plan with exactly that many
+    warehouses. "n or more", because a third warehouse can pay before a second one alone does.
+    """
+    lowest = lambda some, volume: min(cost(k, volume) for k in some)
+    out = {}
+    for n in range(2, up_to + 1):
+        more, fewer = [k for k in counts if k >= n], [k for k in counts if k < n]
+        if more and fewer:
+            out[str(n)] = first_volume(lambda v: lowest(more, v) - lowest(fewer, v))
+    return out
+
+
 # ---------- the integer programme ----------
 
 def solve(problem, count=None, target=None, fastest=False):

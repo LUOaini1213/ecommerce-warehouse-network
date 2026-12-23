@@ -9,7 +9,7 @@ from common import load_case
 from ecomnet import data, demand, network, replay, reroute, simulate
 from ecomnet.settings import QUICK, WORK, read_json, save_json
 from step3_demand import load_table
-from step5_replay import WEEKS, held_out_weeks
+from step5_replay import WEEKS, held_out_weeks, load_trucks
 
 FUTURES = 6 if QUICK else 300
 TODAY, QUICK_SELLERS = "今天", "今天 + 卖家下一个工作日交货"
@@ -29,7 +29,7 @@ def build_networks(case, plans, slower):
     for plan in plans:
         frozen = network.frozen_plan(case.places, plan["serve_by_state"])
         route = replay.routes(test, plan["serve_by_state"], case.capitals, case.freight, case.days, a)
-        loads = replay.lane_loads(test, route, a["in_stock_rate"], WEEKS, scale)
+        load_trucks(case, route, a["in_stock_rate"], scale)
         number = {w: i for i, w in enumerate(plan["warehouses"])}
         sizes = network.warehouse_sizes(base, frozen)
         late = [shelves.found(size, shelves.cheapest_levels(size), slower) for size in sizes]
@@ -37,7 +37,7 @@ def build_networks(case, plans, slower):
             f"{plan['count']} 个仓", direct_days=test.total_days.to_numpy(), direct_prep=waiting, **direct,
             warehouse=np.array([number[w] for w in route["warehouse"]]),
             days=route["days"], km=route["km"],
-            cost=route["freight"] + replay.linehaul(test, route, loads, a) + a["handling_per_order"],
+            cost=route["freight"] + route["linehaul"] + a["handling_per_order"],
             prep=test.pay_days.to_numpy() + reroute.warehouse_wait(test, a),
             capacity=np.array([plan["capacity_week"][w] for w in plan["warehouses"]]),
             in_stock=np.full(len(sizes), a["in_stock_rate"]), in_stock_slow=np.array(late),
@@ -120,6 +120,7 @@ def main():
         "replenishment_slower": round(slower, 3),
         "in_stock_when_replenishment_is_slow": {w: round(float(v), 4) for w, v in
                                                 zip(recommended["warehouses"], networks[1 + count].in_stock_slow)},
+        "monthly_cost_of_buildings_and_stock": {item.name: round(float(item.monthly_cost), 2) for item in networks},
         "results": table, "closing_each_warehouse": closing,
     })
     for stress in table:

@@ -11,6 +11,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 
 import _path  # noqa: F401
+import build_docs
 from ecomnet.settings import ROOT, save_json
 
 PLACE = ROOT / ".planted"
@@ -38,6 +39,7 @@ BUGS = [
     # moving orders to a warehouse
     ("src/ecomnet/reroute.py", '"transit": orders.transit_days.to_numpy() * days.shape(km, same) / days.shape(old_km, old_same)', '"transit": days.shape(km, same)', "丢掉了每单自己的运气"),
     ("src/ecomnet/reroute.py", "before = orders.pay_days.to_numpy() + warehouse_wait(orders, assume)", "before = orders.pay_days.to_numpy()", "忘了仓库出库时间"),
+    ("src/ecomnet/reroute.py", "pd.to_timedelta(orders.pay_days + ready_days, unit=\"D\")", "pd.to_timedelta(ready_days, unit=\"D\")", "备货从下单算起，没有等付款"),
     ("src/ecomnet/reroute.py", "np.where(day >= pickup_days, 7 - day, 0)", "0 * day", "周末也当作有人来取货"),
     ("src/ecomnet/reroute.py", 'np.minimum(orders.prep_days.to_numpy(), wait_for_carrier(orders, 1.0, assume["pickup_days_per_week"]))', 'wait_for_carrier(orders, 1.0, assume["pickup_days_per_week"])', "本来更快的卖家反而变慢"),
     ("src/ecomnet/reroute.py", 'distance_km(place["lat"], place["lng"], orders.from_lat, orders.from_lng)', 'distance_km(place["lat"], place["lng"], orders.to_lat, orders.to_lng)', "入仓距离算成了到客户的距离"),
@@ -62,6 +64,8 @@ BUGS = [
     ("src/ecomnet/network.py", "return problem.volume * load[plan.open] / load.sum()", "return load[plan.open] / load.sum()", "单量变大，备货却不变"),
     ("src/ecomnet/network.py", '+ problem.detail["handling"] + trucks + rent', '+ problem.detail["handling"] + trucks', "最低可能费用忘了场地租金"),
     ("src/ecomnet/network.py", "    for _ in range(30):\n        middle", "    for _ in range(0):\n        middle", "盈亏平衡点只取到表格的下一格"),
+    ("src/ecomnet/network.py", "home = int((weekly_orders @ self.tonnes).argmax())", "home = 0", "平均运价取自别的州的仓"),
+    ("src/ecomnet/network.py", "more, fewer = [k for k in counts if k >= n], [k for k in counts if k < n]", "more, fewer = [k for k in counts if k == n], [k for k in counts if k < n]", "只看正好几个仓，漏掉更多仓先划算的情况"),
     ("src/ecomnet/network.py", "return solve(problem, count, speed - 1e-6), False", "return solve(problem, count, fastest=True), False", "同样快的方案里没有挑最便宜的"),
     ("src/ecomnet/network.py", "        _, s, w = min(moves)\n", "        _, s, w = max(moves)\n", "提速时先挑最贵的州"),
     ("src/ecomnet/network.py", "cost, w, candidate = min(ready, key=lambda r: r[:2])", "cost, w, candidate = ready[0]", "贪心法随便加了一个仓"),
@@ -93,10 +97,24 @@ BUGS = [
     ("src/ecomnet/diagnose.py", "if seller_share > road_share:", "if seller_share < road_share:", "卖家和运输的责任说反"),
     ("src/ecomnet/diagnose.py", "rng.uniform(*sizes.slower)", "rng.uniform(1.4, 2.0)", "说是小问题，埋进去的却是大问题"),
     # scripts: only the run on invented data can notice these
+    ("scripts/step3_demand.py", "pd.to_datetime(result.start) + pd.Timedelta(weeks=HORIZON) <= decision_day", "pd.to_datetime(result.start) <= decision_day", "决策日还不知道的结果也用来选方法"),
+    ("scripts/step4_network.py", 'today = target / case.assume["service_multiple"]', "today = target", "比较简单规则时目标定得过高"),
+    ("scripts/step5_replay.py", "networks[BOTH], both_result, _ = run(recommended, popular, quick)", "networks[BOTH], both_result, _ = run(recommended, popular)", "合并的方案里漏了第一步"),
+    ("scripts/step5_replay.py", "network.average_tables(test, moved, case.places, a)", "network.average_tables(case.learn, case.moved, case.places, a)", "事后检查用的还是学习期的订单"),
+    ("scripts/step5_replay.py", "loads = replay.lane_loads(case.test, route, via, WEEKS, scale)", "loads = replay.lane_loads(case.test, route, via, 1, scale)", "20 周的货装在一周的车上"),
+    ("scripts/step8_web.py", 'return real["parcel_freight"] + trucks + real["handling"] + rent', 'return real["parcel_freight"] + real["handling"]', "最低可能费用漏了货车和场地"),
     ("scripts/step4_network.py", 'return case.assume["service_multiple"] * today_average(', 'return 0.9 * case.assume["service_multiple"] * today_average(', "规划脚本把目标放松一成"),
     ("scripts/step4_network.py", 'r["keeps_target"] = net.service(problem, tried.serve) >= target', 'r["keeps_target"] = True', "换仓后不达标的州也说可以换"),
+    ("scripts/step4_network.py", '"extra_cost_per_order": round(float(extra / problem.share[s]), 3)', '"extra_cost_per_order": round(float(extra), 3)', "换仓多花的钱摊到了所有订单上"),
+    ("scripts/step4_network.py", "wait = reroute.wait_for_carrier(case.learn, ready, pickup).mean()", "wait = reroute.wait_for_carrier(case.learn, ready, 7).mean()", "平均交货时间没有算周末"),
+    ("scripts/step4_network.py", "problem.shelves.equal_levels(s)) for s in sizes", "problem.shelves.cheapest_levels(s)) for s in sizes", "严格的备法其实并不严格"),
+    ("scripts/step4_network.py", "float(np.sqrt(sizes / sizes.sum()).sum())", "float((sizes / sizes.sum()).sum())", "平方根规律忘了开平方"),
+    ("scripts/step4_network.py", "weight = np.bincount(rng.integers(0, len(weeks), len(weeks)), minlength=len(weeks))[week].astype(float)", "weight = np.ones(len(week))", "说是重新抽样，其实每次都一样"),
     ("scripts/step5_replay.py", 'via = a["in_stock_rate"] * by_order', "via = 1.0 * by_order", "重放脚本忘了缺货的订单"),
+    ("scripts/step5_replay.py", "shelves = case.shelves(popular_only=not everything)", "shelves = case.shelves()", "只放畅销品却按全部商品算库存"),
     ("scripts/step5_replay.py", 'target, twice = speed_target(case), a["service_multiple"] * today', 'target = twice = a["service_multiple"] * today', "事后检查没有用决策日的目标"),
+    ("scripts/step6_stress.py", "monthly_cost=network.building_month(base, frozen) + network.stock_month(base, frozen)", "monthly_cost=network.building_month(base, frozen)", "模拟里忘了库存费用"),
+    ("scripts/step6_stress.py", "late = [shelves.found(size, shelves.cheapest_levels(size), slower) for size in sizes]", 'late = [a["in_stock_rate"] for size in sizes]', "补货变慢，现货率却照旧"),
     ("scripts/step8_web.py", "orders = self.monthly * volume", "orders = self.monthly", "网页的费用曲线没有把场地费摊到更多订单"),
     ("scripts/step8_web.py", "reroute.truck_price(tonnes * volume, self.case.assume)", "reroute.truck_price(tonnes, self.case.assume)", "网页的费用曲线里货车一直装不满"),
     ("scripts/step7_diagnose.py", '"ten_slow_weeks_from_12_february": between("2018-02-12", "2018-04-23")', '"ten_slow_weeks_from_12_february": between("2018-04-23", "2018-05-28")', "报警很多的十周没有写出来"),
@@ -146,6 +164,7 @@ def main():
     shutil.rmtree(PLACE, ignore_errors=True)
     save_json("planted_bugs.json", {"tests": tests, "control_seconds": seconds, "planted": len(rows), "caught": sum(r["caught"] for r in rows), "bugs": rows})
     print(sum(r["caught"] for r in rows), "of", len(rows), "caught;", round(time.time() - began), "s")
+    build_docs.main()                                       # the documents quote these numbers
 
 
 if __name__ == "__main__":

@@ -131,6 +131,10 @@ def test_truck_costs_by_hand(lanes):
     assert lanes.per_week([0, 0], orders) == pytest.approx(everything_from_0)
     assert lanes.per_week([0, 1], orders) == pytest.approx(each_from_its_own)
     assert lanes.average_price(orders) == pytest.approx(everything_from_0 / (2.0 * 100 + 0.5 * 500))
+    # the average price is taken from the warehouse in the state that sends most goods
+    other_way_round = 2.0 * 100 * 1.5 + 0.5 * 500 * 3.0
+    assert lanes.average_price(orders[::-1] * [1.0, 2.0]) == pytest.approx((4.0 * 100 * 0.75 + 0.5 * 500 * 3.0) / (4.0 * 100 + 0.5 * 500))
+    assert lanes.per_week([1, 1], orders[::-1]) == pytest.approx(other_way_round)
     # ten times the orders: the large lane needs four full trucks, the small lane fills one
     assert lanes.per_week([0, 1], 10 * orders) == pytest.approx(20.0 * 100 * 0.6 + 5.0 * 100 * 0.6)
 
@@ -150,6 +154,14 @@ def test_first_volume_finds_the_crossing_and_not_the_next_step():
     assert net.first_volume(lambda v: 7.3 - v) == pytest.approx(7.3, rel=1e-6)
     assert net.first_volume(lambda v: 1.0) is None
     assert net.first_volume(lambda v: -1.0) == 1.0
+
+
+def test_a_third_warehouse_can_pay_before_a_second_one():
+    """Cost = a + b / volume. Three warehouses beat one from volume 2 on, two alone only from volume 30."""
+    cost = lambda count, volume: {1: 10.0 + 1 / volume, 2: 9.9 + 4 / volume, 3: 8.0 + 5 / volume, 4: 9.0 + 9 / volume}[count]
+    pays = net.volumes_at_which_more_pay(cost, [1, 2, 3, 4])
+    assert pays["2"] == pays["3"] == pytest.approx(2.0, rel=1e-6)
+    assert pays["4"] is None and set(pays) == {"2", "3", "4"}
 
 
 def test_a_plan_with_too_few_warehouses_is_the_fastest_and_then_the_cheapest():

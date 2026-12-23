@@ -1,8 +1,8 @@
 {
- "tests": 206,
- "control_seconds": 21.6,
- "planted": 72,
- "caught": 71,
+ "tests": 228,
+ "control_seconds": 17.5,
+ "planted": 90,
+ "caught": 90,
  "bugs": [
   {
    "file": "sql/02_places.sql",
@@ -108,6 +108,12 @@
   },
   {
    "file": "src/ecomnet/reroute.py",
+   "bug": "备货从下单算起，没有等付款",
+   "caught": true,
+   "first_failing_test": "tests/test_replay.py::test_waiting_starts_with_the_payment_not_with_the_purchase"
+  },
+  {
+   "file": "src/ecomnet/reroute.py",
    "bug": "周末也当作有人来取货",
    "caught": true,
    "first_failing_test": "tests/test_network.py::test_the_weekend_makes_the_warehouse_slower"
@@ -126,15 +132,15 @@
   },
   {
    "file": "src/ecomnet/reroute.py",
-   "bug": "拼车没有按最少的吨数付钱",
+   "bug": "货很少也要自己包一辆车",
    "caught": true,
-   "first_failing_test": "tests/test_network.py::test_a_fuller_truck_is_cheaper_per_tonne"
+   "first_failing_test": "tests/test_network.py::test_share_a_truck_or_hire_one"
   },
   {
    "file": "src/ecomnet/reroute.py",
    "bug": "一辆车可以装无限多的货",
    "caught": true,
-   "first_failing_test": "tests/test_network.py::test_a_fuller_truck_is_cheaper_per_tonne"
+   "first_failing_test": "tests/test_network.py::test_share_a_truck_or_hire_one"
   },
   {
    "file": "src/ecomnet/stock.py",
@@ -237,6 +243,18 @@
    "bug": "盈亏平衡点只取到表格的下一格",
    "caught": true,
    "first_failing_test": "tests/test_network.py::test_first_volume_finds_the_crossing_and_not_the_next_step"
+  },
+  {
+   "file": "src/ecomnet/network.py",
+   "bug": "平均运价取自别的州的仓",
+   "caught": true,
+   "first_failing_test": "tests/test_network.py::test_truck_costs_by_hand"
+  },
+  {
+   "file": "src/ecomnet/network.py",
+   "bug": "只看正好几个仓，漏掉更多仓先划算的情况",
+   "caught": true,
+   "first_failing_test": "tests/test_network.py::test_a_third_warehouse_can_pay_before_a_second_one"
   },
   {
    "file": "src/ecomnet/network.py",
@@ -395,6 +413,42 @@
    "first_failing_test": "tests/test_diagnose.py::test_planted_problems_have_the_stated_size"
   },
   {
+   "file": "scripts/step3_demand.py",
+   "bug": "决策日还不知道的结果也用来选方法",
+   "caught": true,
+   "first_failing_test": "tests/test_whole_run.py::test_invented_run[forecasts_are_split_by_the_decision_day]"
+  },
+  {
+   "file": "scripts/step4_network.py",
+   "bug": "比较简单规则时目标定得过高",
+   "caught": true,
+   "first_failing_test": "tests/test_whole_run.py::test_invented_run[solver_checks_passed]"
+  },
+  {
+   "file": "scripts/step5_replay.py",
+   "bug": "合并的方案里漏了第一步",
+   "caught": true,
+   "first_failing_test": "tests/test_whole_run.py::test_invented_run[step_one_helps_every_network]"
+  },
+  {
+   "file": "scripts/step5_replay.py",
+   "bug": "事后检查用的还是学习期的订单",
+   "caught": true,
+   "first_failing_test": "tests/test_whole_run.py::test_invented_run[hindsight_uses_the_later_months]"
+  },
+  {
+   "file": "scripts/step5_replay.py",
+   "bug": "20 周的货装在一周的车上",
+   "caught": true,
+   "first_failing_test": "tests/test_whole_run.py::test_invented_run[page_shows_the_results]"
+  },
+  {
+   "file": "scripts/step8_web.py",
+   "bug": "最低可能费用漏了货车和场地",
+   "caught": true,
+   "first_failing_test": "tests/test_whole_run.py::test_invented_run[break_even_volumes_are_exact]"
+  },
+  {
    "file": "scripts/step4_network.py",
    "bug": "规划脚本把目标放松一成",
    "caught": true,
@@ -404,7 +458,37 @@
    "file": "scripts/step4_network.py",
    "bug": "换仓后不达标的州也说可以换",
    "caught": true,
-   "first_failing_test": "tests/test_whole_run.py::test_invented_run[moved_states_keep_the_target]"
+   "first_failing_test": "tests/test_choice.py::test_interchangeable_states_by_hand"
+  },
+  {
+   "file": "scripts/step4_network.py",
+   "bug": "换仓多花的钱摊到了所有订单上",
+   "caught": true,
+   "first_failing_test": "tests/test_choice.py::test_interchangeable_states_by_hand"
+  },
+  {
+   "file": "scripts/step4_network.py",
+   "bug": "平均交货时间没有算周末",
+   "caught": true,
+   "first_failing_test": "tests/test_whole_run.py::test_invented_run[choice_is_tested]"
+  },
+  {
+   "file": "scripts/step4_network.py",
+   "bug": "严格的备法其实并不严格",
+   "caught": true,
+   "first_failing_test": "tests/test_whole_run.py::test_invented_run[stock_is_compared_fairly]"
+  },
+  {
+   "file": "scripts/step4_network.py",
+   "bug": "平方根规律忘了开平方",
+   "caught": true,
+   "first_failing_test": "tests/test_whole_run.py::test_invented_run[stock_is_compared_fairly]"
+  },
+  {
+   "file": "scripts/step4_network.py",
+   "bug": "说是重新抽样，其实每次都一样",
+   "caught": true,
+   "first_failing_test": "tests/test_whole_run.py::test_invented_run[choice_is_tested]"
   },
   {
    "file": "scripts/step5_replay.py",
@@ -414,21 +498,45 @@
   },
   {
    "file": "scripts/step5_replay.py",
+   "bug": "只放畅销品却按全部商品算库存",
+   "caught": true,
+   "first_failing_test": "tests/test_whole_run.py::test_invented_run[stock_is_compared_fairly]"
+  },
+  {
+   "file": "scripts/step5_replay.py",
    "bug": "事后检查没有用决策日的目标",
    "caught": true,
-   "first_failing_test": "tests/test_whole_run.py::test_later_months_are_judged_by_the_same_rule"
+   "first_failing_test": "tests/test_whole_run.py::test_invented_run[hindsight_uses_the_later_months]"
+  },
+  {
+   "file": "scripts/step6_stress.py",
+   "bug": "模拟里忘了库存费用",
+   "caught": true,
+   "first_failing_test": "tests/test_whole_run.py::test_invented_run[simulation_pays_the_same_monthly_cost]"
+  },
+  {
+   "file": "scripts/step6_stress.py",
+   "bug": "补货变慢，现货率却照旧",
+   "caught": true,
+   "first_failing_test": "tests/test_whole_run.py::test_invented_run[late_new_stock_means_emptier_shelves]"
   },
   {
    "file": "scripts/step8_web.py",
    "bug": "网页的费用曲线没有把场地费摊到更多订单",
-   "caught": false,
-   "first_failing_test": null
+   "caught": true,
+   "first_failing_test": "tests/test_whole_run.py::test_invented_run[break_even_volumes_are_exact]"
   },
   {
    "file": "scripts/step8_web.py",
    "bug": "网页的费用曲线里货车一直装不满",
    "caught": true,
    "first_failing_test": "tests/test_whole_run.py::test_invented_run[break_even_volumes_are_exact]"
+  },
+  {
+   "file": "scripts/step7_diagnose.py",
+   "bug": "报警很多的十周没有写出来",
+   "caught": true,
+   "first_failing_test": "tests/test_diagnose.py::test_weekly_windows_around_the_truck_stoppage"
   },
   {
    "file": "scripts/run_all.py",

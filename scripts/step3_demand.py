@@ -22,7 +22,7 @@ def main():
     table = load_table()
     decision_day = pd.Timestamp(load_config()["periods"]["decision_day"])
     last_start = table.index[len(table) - HORIZON]
-    starts = list(pd.date_range("2017-09-04", last_start, freq="28D"))[:: 5 if QUICK else 1]
+    starts = list(pd.date_range("2017-09-04", last_start, freq="28D"))[:: 3 if QUICK else 1]
     result = demand.backtest(table, starts, HORIZON)
     result["known_on_decision_day"] = pd.to_datetime(result.start) + pd.Timedelta(weeks=HORIZON) <= decision_day
 

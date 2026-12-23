@@ -2,6 +2,7 @@
 import itertools
 import time
 from concurrent.futures import ProcessPoolExecutor
+from functools import lru_cache
 
 import numpy as np
 
@@ -110,7 +111,7 @@ def compare_rules(case, target, runs=RULE_CASES, seed=5):
     log = lambda low, high: float(np.exp(rng.uniform(np.log(low), np.log(high))))
     drawn = ("site_fee_month", "block_rent_month", "shared_truck_tonne_km", "block_orders_week")
     today = target / case.assume["service_multiple"]
-    out = {"greedy": [], "local_search": []}
+    out, multiples = {"greedy": [], "local_search": []}, []
     same_sites = missed = 0
     while len(out["greedy"]) + missed < runs:
         problem = case.problem(
@@ -128,9 +129,11 @@ def compare_rules(case, target, runs=RULE_CASES, seed=5):
             continue
         second = net.local_search(problem, first, aim)
         same_sites += set(first.open) == set(best.open)
+        multiples.append(aim / today_average(problem, "within"))
         out["greedy"].append(net.running_cost(problem, first) / exact - 1)
         out["local_search"].append(net.running_cost(problem, second) / exact - 1)
-    summary = {"cases_solved": len(out["greedy"]), "greedy_found_no_plan": missed, "greedy_same_cities": int(same_sites)}
+    summary = {"cases_solved": len(out["greedy"]), "greedy_found_no_plan": missed, "greedy_same_cities": int(same_sites),
+               "targets_as_multiples_of_today": [round(min(multiples), 2), round(max(multiples), 2)]}
     for key, gaps in out.items():
         gaps = np.array(gaps)
         summary[key] = {"same_cost": int((gaps < 1e-5).sum()), "average_gap": round(float(gaps.mean()), 5),
@@ -286,17 +289,18 @@ def volume_table(case, target, largest=2 * LARGEST):
             "recommended_cost": round(net.total_cost(problem, chosen), 3),
         })
 
-    def lowest(volume, fits):
-        problem = case.problem(volume=volume)
-        return min(net.total_cost(problem, plan) for plan in pool.values() if fits(len(plan.open)))
+    @lru_cache(maxsize=None)
+    def cheapest_by_count(volume):
+        problem, out = case.problem(volume=volume), {}
+        for plan in pool.values():
+            count = len(plan.open)
+            out[count] = min(out.get(count, np.inf), net.total_cost(problem, plan))
+        return out
 
-    def orders(volume):
-        return None if volume is None else round(case.problem(volume=volume, with_stock=False).monthly_orders)
-
-    most = max(len(plan.open) for plan in pool.values())
-    pays = {str(n): orders(net.first_volume(lambda v: lowest(v, lambda k: k >= n) - lowest(v, lambda k: k < n)))
-            for n in range(2, min(6, most + 1))}
-    even = net.first_volume(lambda v: lowest(v, lambda k: True) - today)
+    orders = lambda volume: None if volume is None else round(case.problem(volume=volume, with_stock=False).monthly_orders)
+    counts = sorted({len(plan.open) for plan in pool.values()})
+    pays = {n: orders(v) for n, v in net.volumes_at_which_more_pay(lambda count, v: cheapest_by_count(v)[count], counts).items()}
+    even = net.first_volume(lambda v: min(cheapest_by_count(v).values()) - today)
     winner = None if even is None else min(pool.values(), key=lambda plan: net.total_cost(case.problem(volume=even), plan))
     base = case.problem()
     return {

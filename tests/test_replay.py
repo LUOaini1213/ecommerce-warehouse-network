@@ -69,6 +69,13 @@ def test_parcels_wait_for_the_next_working_day(ready, pickup, expected):
     assert (handed.dt.day_of_week < pickup).all()
 
 
+def test_waiting_starts_with_the_payment_not_with_the_purchase():
+    """Bought on Thursday, paid on Friday: ready on Saturday, handed over on Monday. Without the late
+    payment it would have left on Friday."""
+    orders = pd.DataFrame({"bought_at": [pd.Timestamp("2018-05-10 14:00")] * 2, "pay_days": [1.0, 0.0]})
+    assert reroute.wait_for_carrier(orders, 1.0, 5).tolist() == [3.0, 1.0]
+
+
 def test_warehouse_days_are_payment_wait_and_transport(assume):
     orders = paid_every_day_at_three()
     a = {**assume, "warehouse_dispatch_days": 1.0, "pickup_days_per_week": 5}

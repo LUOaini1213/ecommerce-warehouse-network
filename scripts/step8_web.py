@@ -55,8 +55,7 @@ def volume_answers(costs, today, recommended):
     """At which volume do more warehouses, or the whole network, pay on the held-out orders?"""
     counts = list(costs.plans)
     orders = lambda volume: None if volume is None else round(costs.monthly * volume)
-    pays = {str(n): orders(network.first_volume(
-        lambda v: costs.lowest(v, [k for k in counts if k >= n]) - costs.lowest(v, [k for k in counts if k < n]))) for n in counts[1:5]}
+    pays = {n: orders(v) for n, v in network.volumes_at_which_more_pay(lambda count, v: sum(costs.parts(count, v)), counts).items()}
     even = network.first_volume(lambda v: costs.lowest(v, counts) - today)
     ours = network.first_volume(lambda v: costs.lowest(v, [recommended]) - today)
     return {

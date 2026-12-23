@@ -23,6 +23,14 @@ def held_out_weeks(case):
     return weekly
 
 
+def load_trucks(case, route, via, scale):
+    """Add the transport from the seller to the warehouse to every order of a route, with the trucks as
+    full as the held-out weeks fill them. Returns the weekly load of every lane."""
+    loads = replay.lane_loads(case.test, route, via, WEEKS, scale)
+    route["linehaul"] = replay.linehaul(case.test, route, loads, case.assume)
+    return loads
+
+
 def rule_on_later_months(case, weekly):
     """What would the planning rule have asked for if it had known the held-out months?"""
     a, test = case.assume, case.test
@@ -48,7 +56,7 @@ def main():
     weekly = held_out_weeks(case)
     weekly_orders = float(weekly.to_numpy().sum()) / WEEKS
     monthly_orders = weekly_orders * network.WEEKS_PER_MONTH
-    scale = weekly_orders * WEEKS / len(test)                   # the trucks also carry orders that cannot be replayed
+    scale = float(weekly.to_numpy().sum()) / len(test)          # the trucks also carry orders that cannot be replayed
     week = test.bought_at.dt.to_period("W-SUN").dt.start_time
     real_days = test.total_days.to_numpy()
     quick = reroute.quick_seller_days(test, a)
@@ -74,8 +82,7 @@ def main():
         load, served = replay.served_share(weekly, serve, plan["capacity_week"], wanted)
         by_order = served.stack()[pd.MultiIndex.from_arrays([week, route["warehouse"]])].to_numpy()
         via = a["in_stock_rate"] * by_order * (1.0 if everything else stocked.astype(float))
-        loads = replay.lane_loads(test, route, via, WEEKS, scale)
-        route["linehaul"] = replay.linehaul(test, route, loads, a)
+        loads = load_trucks(case, route, via, scale)
         shelves = case.shelves(popular_only=not everything)
         spare = sum(shelves.value(s) for s in network.warehouse_sizes(base, frozen)) * a["holding_rate_year"] / 12.0
         result = replay.blend(test, direct_days, via, route, a)

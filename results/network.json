@@ -3261,6 +3261,10 @@
   "cases_solved": 100,
   "greedy_found_no_plan": 0,
   "greedy_same_cities": 78,
+  "targets_as_multiples_of_today": [
+   1.41,
+   2.28
+  ],
   "greedy": {
    "same_cost": 42,
    "average_gap": 0.00174,

@@ -213,7 +213,9 @@ def about_the_choice(f, city, state):
     f.add("learning_weeks", "network", f"{again}/learning_weeks", plain)
     f.add("redraw_reach", "network", f"{again}/recommended/share_that_reaches_the_target", share)
     f.add("redraw_pair_reach", "network", f"{again}/fastest_by_count/2/share_that_reaches_the_target", share)
-    f.derive("redraw_same_trio", share(max(n(f"{again}/fastest_by_count/3/how_often").values()) / n(f"{again}/draws")), f"results/network.json : {again}")
+    f.derive("redraw_same_trio", share(n(f"{again}/fastest_by_count/3/how_often").get("+".join(sorted(DESCRIBED)), 0) / n(f"{again}/draws")), f"results/network.json : {again}")
+    tried = [*n("targets"), *n("hand_over"), *n("one_at_a_time"), *n("wide_grid/rows"), *(r["cheapest"] for r in n("volume/rows"))]
+    assert all("SP" in r["warehouses"] for r in tried if r["warehouses"]), "the documents say that Sao Paulo is needed in every case tried"
     levels = [t for t in n("targets") if t["warehouses"]]
     f.derive("target_table", table(["7 天送达率目标", "最省的达标方案", "每单费用（雷亚尔）"], "llr", [
         (f"**{share1(t['target'])}（本项目）**" if t["is_ours"] else share1(t["target"]), city.list(t["warehouses"]) if t["warehouses"] else "8 个仓也做不到",

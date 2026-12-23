@@ -908,15 +908,15 @@
   "source": "results/diagnosis.json : real_examples"
  },
  "bugs_planted": {
-  "value": "72",
+  "value": "90",
   "source": "results/planted_bugs.json : planted"
  },
  "bugs_caught": {
-  "value": "71",
+  "value": "90",
   "source": "results/planted_bugs.json : caught"
  },
  "tests": {
-  "value": "206",
+  "value": "228",
   "source": "results/planted_bugs.json : tests"
  },
  "assumption_table": {
