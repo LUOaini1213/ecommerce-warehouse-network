@@ -1,4 +1,4 @@
-"""Take the two pictures of the web page for the documents (optional).
+"""Take the pictures of the web page for the documents (optional).
 
 Not part of run_all: it needs `pip install playwright` and uses the Edge browser of the computer.
 """
@@ -21,6 +21,10 @@ def main():
             page.goto((ROOT / "web" / "index.html").as_uri())
             page.wait_for_timeout(300)
             page.screenshot(path=str(folder / f"{name}.png"))
+            if not phone:                                    # the cost curve at five times the sample volume
+                page.get_by_role("button", name="5 倍", exact=True).click()
+                page.add_style_tag(content="section { padding: 4px 16px 16px; }")
+                page.locator("section", has=page.locator("#h-scale")).screenshot(path=str(folder / "page_cost_curve.png"))
             context.close()
         browser.close()
 

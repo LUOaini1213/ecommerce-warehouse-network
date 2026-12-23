@@ -16,6 +16,8 @@
 4. **上面是全部商品都提前入仓的最好情况。** 如果只有畅销品入仓（占 {{popular_share}} 的订单），平均只快 {{popular_faster}} 天。
 5. **单量大了才值得多开。** 每月约 {{second_from_plan}}到 {{second_from_test}}单起，开两个仓比只开一个便宜；每月约 {{pays_from_test}}到 {{pays_from_plan}}单，整个网络才和今天一样便宜。样本现在每月约 {{sample_month}} 单。
 
+![单量是样本 5 倍时：运输费随仓数下降，建仓费用随仓数上升，合计先降后升](docs/img/page_cost_curve.png)
+
 检验期结果：方案在 2018 年 4 月 2 日定死，再用后面 20 周的 {{test_orders}} 个真实订单重放（`results/replay.json`）。
 
 | 网络 | 平均天数 | 90% 的订单不超过 | 7 天内送达 | 每单费用（雷亚尔） |
@@ -36,7 +38,7 @@
 | 开几个，开在哪 | 目标是让 7 天送达率翻倍（学习期从 {{learning_in_time}} 到 {{target}}）。最省的达标方案是 2 个仓：圣保罗和里约热内卢。27 个候选城市两两组合有 {{pairs_tried}} 对，只有这 {{pairs_that_can}} 对能达标。 | `network.json` |
 | 每个仓服务哪些州 | 圣保罗仓 {{sp_state_count}} 个州，占 {{sp_share}} 的订单；里约仓 {{rj_state_count}} 个州，占 {{rj_share}}。{{borderline}}换到另一个仓，每单只差不到 {{borderline_cost}} 雷亚尔。圣保罗仓平均用掉 {{average_use_sp}} 的处理能力，最忙的一周 {{peak_use_sp}}。 | `network.json` |
 | 快多少，便宜多少 | 平均快 {{plan_faster}} 天，但每单贵 {{plan_dearer}} 雷亚尔。省下的快递费（{{parcel_saved}}）刚好被干线和仓内处理用掉（{{handling_and_linehaul}}），多出来的是场地和备用库存（{{building_and_stock}}）。 | `replay.json` |
-| 遇到麻烦怎样 | 需求涨三成：平均仍是 {{growth_plan_days}} 天。圣保罗仓停四周：那四周平均 {{closed_plan_days}} 天，今天是 {{closed_today_days}} 天。长途运输变慢：方案 {{slow_plan_days}} 天，今天 {{slow_today_days}} 天。 | `stress.json` |
+| 遇到麻烦怎样 | 需求涨三成：平均仍是 {{growth_plan_days}} 天；按涨后的单量重新规划，选出的还是{{growth_replan}}。圣保罗仓停四周：那四周平均 {{closed_plan_days}} 天，今天是 {{closed_today_days}} 天。长途运输变慢：方案 {{slow_plan_days}} 天，今天 {{slow_today_days}} 天。 | `stress.json` |
 
 不同仓数的检验期结果（`results/replay.json`）：
 
@@ -54,6 +56,14 @@
 | 6. 检验 | 方案定死后，重放后面 20 周的真实订单 | `src/ecomnet/replay.py` |
 | 7. 压力 | {{futures}} 个随机未来，两种网络用同一批订单 | `src/ecomnet/simulate.py` |
 | 8. 诊断 | 每条线路和自己的过去比，找出异常变慢，并给出可能原因 | `src/ecomnet/diagnose.py` |
+
+没有用到的订单和原因（`results/data_quality.json`）：
+
+<details><summary>展开表格</summary>
+
+{{quality_table}}
+
+</details>
 
 主要公式：
 

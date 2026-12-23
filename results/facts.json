@@ -287,6 +287,10 @@
   "value": "（表格或长文字）",
   "source": "results/network.json : one_at_a_time"
  },
+ "growth_replan": {
+  "value": "圣保罗、里约热内卢",
+  "source": "results/network.json : volume/rows, volume 1.3"
+ },
  "second_from_plan": {
   "value": "1.7 万",
   "source": "results/network.json : volume/orders_per_month_when_second_warehouse_pays"

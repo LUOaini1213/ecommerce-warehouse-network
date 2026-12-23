@@ -159,6 +159,8 @@ def collect():
     f.derive("slow_dispatch_count", single[("warehouse_dispatch_days", 2.0)]["count"], "results/network.json : one_at_a_time")
     f.derive("sensitivity_table", _sensitivity(n("one_at_a_time"), city), "results/network.json : one_at_a_time")
     volume = n("volume/rows")
+    grown = next(x for x in volume if x["volume"] == 1.3)
+    f.derive("growth_replan", city.list(grown["cheapest_that_meets_target"]["warehouses"]), "results/network.json : volume/rows, volume 1.3")
     f.add("second_from_plan", "network", "volume/orders_per_month_when_second_warehouse_pays", wan)
     f.add("second_from_test", "volume_on_held_out_orders", "second_warehouse_cheaper_from_orders_per_month", wan)
     f.derive("four_from", wan(next(r["monthly_orders"] for r in volume if r["cheapest"]["count"] >= 4)), "results/network.json : volume")
