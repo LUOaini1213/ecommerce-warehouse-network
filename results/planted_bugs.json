@@ -1,7 +1,7 @@
 {
- "tests": 281,
- "planted": 79,
- "caught": 79,
+ "tests": 287,
+ "planted": 86,
+ "caught": 86,
  "bugs": [
   {
    "file": "sql/02_places.sql",
@@ -143,9 +143,9 @@
   },
   {
    "file": "src/ecomnet/stock.py",
-   "bug": "备货的直线没有按相对误差拟合",
+   "bug": "货的费用那条直线没有按相对误差拟合",
    "caught": true,
-   "first_failing_test": "tests/test_stock.py::test_the_straight_line_finds_a_straight_line"
+   "first_failing_test": "tests/test_steps.py::test_new_products_have_to_be_moved_in_every_month"
   },
   {
    "file": "src/ecomnet/network.py",
@@ -161,27 +161,27 @@
   },
   {
    "file": "src/ecomnet/network.py",
-   "bug": "规划时忘了仓内处理费",
+   "bug": "规划时忘了收货和上架的费用",
    "caught": true,
    "first_failing_test": "tests/test_network.py::test_the_assumptions_reach_the_programme"
   },
   {
    "file": "src/ecomnet/network.py",
-   "bug": "一年的库存费用算成了一个月的",
+   "bug": "货的固定费用没有放进规划",
    "caught": true,
    "first_failing_test": "tests/test_network.py::test_the_assumptions_reach_the_programme"
   },
   {
    "file": "src/ecomnet/network.py",
-   "bug": "备货的固定部分没有放进规划",
+   "bug": "求解器没有算每个仓的货要多少固定的钱",
    "caught": true,
-   "first_failing_test": "tests/test_network.py::test_the_assumptions_reach_the_programme"
+   "first_failing_test": "tests/test_network.py::test_goods_can_cost_more_in_a_far_place"
   },
   {
    "file": "src/ecomnet/network.py",
-   "bug": "求解器没有算每个仓的固定备货",
+   "bug": "只看几个城市时用错了别的城市的费用",
    "caught": true,
-   "first_failing_test": "tests/test_network.py::test_solver_equals_brute_force[6]"
+   "first_failing_test": "tests/test_whole_run.py::test_invented_run[base_cases_repeat_the_plan]"
   },
   {
    "file": "src/ecomnet/network.py",
@@ -199,7 +199,7 @@
    "file": "src/ecomnet/network.py",
    "bug": "租场地时忘了留余量",
    "caught": true,
-   "first_failing_test": "tests/test_network.py::test_solver_equals_brute_force[13]"
+   "first_failing_test": "tests/test_network.py::test_the_solver_rents_space_with_a_margin"
   },
   {
    "file": "src/ecomnet/network.py",
@@ -215,7 +215,7 @@
   },
   {
    "file": "src/ecomnet/network.py",
-   "bug": "选完以后没有按曲线重新算备货",
+   "bug": "选完以后没有按曲线重新算货的费用",
    "caught": true,
    "first_failing_test": "tests/test_network.py::test_the_curve_is_used_afterwards_and_the_line_inside"
   },
@@ -223,7 +223,7 @@
    "file": "src/ecomnet/network.py",
    "bug": "转折点按平均价格算，没有按多开的那个仓算",
    "caught": true,
-   "first_failing_test": "tests/test_network.py::test_the_fixed_part_of_the_stock_counts_for_every_warehouse"
+   "first_failing_test": "tests/test_network.py::test_the_fixed_part_of_the_goods_counts_for_every_warehouse"
   },
   {
    "file": "src/ecomnet/network.py",
@@ -235,7 +235,7 @@
    "file": "src/ecomnet/network.py",
    "bug": "穷举时不许直发",
    "caught": true,
-   "first_failing_test": "tests/test_network.py::test_trying_all_sets_finds_the_same[1]"
+   "first_failing_test": "tests/test_network.py::test_trying_all_sets_finds_the_same[2]"
   },
   {
    "file": "src/ecomnet/network.py",
@@ -304,10 +304,16 @@
    "first_failing_test": "tests/test_shelf_replay.py::test_unit_days_by_hand"
   },
   {
-   "file": "src/ecomnet/replay.py",
-   "bug": "入仓运输用成了到客户的距离",
+   "file": "src/ecomnet/shelf_replay.py",
+   "bug": "开仓时装满货架的货也算成后来搬进的",
    "caught": true,
-   "first_failing_test": "tests/test_replay.py::test_outcome_by_hand"
+   "first_failing_test": "tests/test_shelf_replay.py::test_everything_that_is_moved_in_after_the_opening_is_recorded"
+  },
+  {
+   "file": "src/ecomnet/reroute.py",
+   "bug": "入仓运输不看货有多重",
+   "caught": true,
+   "first_failing_test": "tests/test_replay.py::test_moving_goods_in_is_paid_by_weight_and_distance"
   },
   {
    "file": "src/ecomnet/replay.py",
@@ -379,7 +385,43 @@
    "file": "scripts/common.py",
    "bug": "备货费用按最后一天算，没有按平均算",
    "caught": true,
-   "first_failing_test": "tests/test_steps.py::test_the_value_of_the_stock_by_hand"
+   "first_failing_test": "tests/test_steps.py::test_what_the_warehouses_cost_per_order"
+  },
+  {
+   "file": "scripts/common.py",
+   "bug": "没卖掉的货没有算收货上架的钱",
+   "caught": true,
+   "first_failing_test": "tests/test_steps.py::test_what_the_warehouses_cost_per_order"
+  },
+  {
+   "file": "scripts/common.py",
+   "bug": "一次搬进几件只算了一件的运费",
+   "caught": true,
+   "first_failing_test": "tests/test_steps.py::test_goods_that_nobody_buys_cost_money_as_well"
+  },
+  {
+   "file": "scripts/common.py",
+   "bug": "同一周去同一家取货算了好几次",
+   "caught": true,
+   "first_failing_test": "tests/test_steps.py::test_a_seller_is_visited_once_a_week"
+  },
+  {
+   "file": "scripts/common.py",
+   "bug": "一年的库存费用算成了一个月的",
+   "caught": true,
+   "first_failing_test": "tests/test_steps.py::test_new_products_have_to_be_moved_in_every_month"
+  },
+  {
+   "file": "scripts/common.py",
+   "bug": "规划时忘了每月换清单要搬的新货",
+   "caught": true,
+   "first_failing_test": "tests/test_steps.py::test_new_products_have_to_be_moved_in_every_month"
+  },
+  {
+   "file": "scripts/common.py",
+   "bug": "搬新货的运费没有看仓在哪里",
+   "caught": true,
+   "first_failing_test": "tests/test_steps.py::test_new_products_have_to_be_moved_in_every_month"
   },
   {
    "file": "scripts/step3_demand.py",
@@ -407,15 +449,21 @@
   },
   {
    "file": "scripts/step5_replay.py",
-   "bug": "检验时忘了场地和备货的费用",
+   "bug": "检验时忘了仓库的费用",
    "caught": true,
    "first_failing_test": "tests/test_whole_run.py::test_invented_run[replayed_plans_add_up]"
   },
   {
    "file": "scripts/step5_replay.py",
-   "bug": "第二个仓列了最贵的一种",
+   "bug": "第二个仓的价格没有扣掉第一个仓",
    "caught": true,
-   "first_failing_test": "tests/test_steps.py::test_one_row_for_every_number_of_warehouses"
+   "first_failing_test": "tests/test_steps.py::test_candidates_for_the_second_warehouse_are_compared_with_the_first"
+  },
+  {
+   "file": "scripts/step5_replay.py",
+   "bug": "看运输变快多少时，混进了别的仓管的州",
+   "caught": true,
+   "first_failing_test": "tests/test_steps.py::test_candidates_for_the_second_warehouse_are_compared_with_the_first"
   },
   {
    "file": "scripts/step5_replay.py",
@@ -425,15 +473,9 @@
   },
   {
    "file": "scripts/step5_replay.py",
-   "bug": "第三方仓的处理费算了两遍",
+   "bug": "用了第三方仓，还在付自己的场地费",
    "caught": true,
    "first_failing_test": "tests/test_steps.py::test_a_third_party_by_hand"
-  },
-  {
-   "file": "scripts/step5_replay.py",
-   "bug": "直发的货也算进了入仓的货车",
-   "caught": true,
-   "first_failing_test": "tests/test_steps.py::test_the_heaviest_lane_by_hand"
   },
   {
    "file": "scripts/step6_stress.py",

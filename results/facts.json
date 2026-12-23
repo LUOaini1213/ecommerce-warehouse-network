@@ -764,15 +764,15 @@
   "source": "results/diagnosis.json : largest_real_flag"
  },
  "bugs_planted": {
-  "value": "79",
+  "value": "86",
   "source": "results/planted_bugs.json : planted"
  },
  "bugs_caught": {
-  "value": "79",
+  "value": "86",
   "source": "results/planted_bugs.json : caught"
  },
  "tests": {
-  "value": "281",
+  "value": "287",
   "source": "results/planted_bugs.json : tests"
  },
  "assumption_table": {

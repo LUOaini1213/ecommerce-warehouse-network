@@ -85,7 +85,7 @@
 ```
 python -m venv .venv
 .venv/Scripts/python -m pip install -r requirements.txt    # Linux 和 macOS 用 .venv/bin/python
-.venv/Scripts/python -m pytest                             # 281 个离线测试，约一分钟
+.venv/Scripts/python -m pytest                             # 287 个离线测试，约一分钟
 .venv/Scripts/python scripts/fetch_data.py                 # 下载 6 个数据文件，约 105 MB
 .venv/Scripts/python scripts/run_all.py                    # 全部重算，几分钟
 ```
