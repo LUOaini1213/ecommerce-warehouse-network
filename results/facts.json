@@ -111,6 +111,10 @@
   "value": "100",
   "source": "results/replay.json : late_sellers/picked"
  },
+ "sellers_large": {
+  "value": "62",
+  "source": "results/replay.json : late_sellers/also_among_the_largest"
+ },
  "sellers_lost_days": {
   "value": "41%",
   "source": "results/replay.json : late_sellers/share_of_the_lost_days"
@@ -119,68 +123,76 @@
   "value": "31%",
   "source": "results/replay.json : late_sellers/share_of_the_orders"
  },
+ "sellers_only_days": {
+  "value": "9.5",
+  "source": "results/replay.json : late_sellers/if_only_they_comply/avg_days"
+ },
+ "sellers_only_in_time": {
+  "value": "41%",
+  "source": "results/replay.json : late_sellers/if_only_they_comply/share_in_time"
+ },
  "main_table": {
   "value": "（表格或长文字）",
   "source": "results/replay.json : steps"
  },
+ "fee": {
+  "value": "20",
+  "source": "config/assumptions.json : fee_per_parcel"
+ },
+ "list_from": {
+  "value": "10",
+  "source": "config/assumptions.json : popular_min_units"
+ },
  "one_price": {
-  "value": "18.3",
-  "source": "results/replay.json : steps"
+  "value": "6.6",
+  "source": "results/replay.json : steps/0"
  },
  "two_price": {
-  "value": "29.2",
-  "source": "results/replay.json : steps"
- },
- "three_price": {
-  "value": "34.5",
-  "source": "results/replay.json : steps"
- },
- "four_price": {
-  "value": "43.0",
-  "source": "results/replay.json : steps"
- },
- "one_extra": {
-  "value": "3.5",
-  "source": "results/replay.json : steps"
+  "value": "7.3",
+  "source": "results/replay.json : steps/1"
  },
  "one_faster": {
-  "value": "0.19",
-  "source": "results/replay.json : steps"
+  "value": "0.09",
+  "source": "results/replay.json : steps/0"
+ },
+ "price_example": {
+  "value": "0.613 ÷ 0.0928 = 6.6",
+  "source": "results/replay.json : steps/0"
  },
  "one_price_range": {
-  "value": "15.7 到 21.3",
+  "value": "5.7 到 7.8",
   "source": "results/replay.json : steps/0/reais_per_day_95"
  },
- "one_faster_range": {
-  "value": "0.16 到 0.22",
-  "source": "results/replay.json : steps/0/days_saved_95"
- },
- "price_table": {
-  "value": "（表格或长文字）",
-  "source": "results/replay.json : steps"
- },
  "trucks_per_order": {
-  "value": "0.3",
+  "value": "0.1",
   "source": "results/replay.json : steps/0/cost_parts/trucks"
  },
- "one_warehouse_per_order": {
-  "value": "3.8",
-  "source": "results/replay.json : steps/0/cost_parts"
+ "later_prices": {
+  "value": "9.8 到 12.2",
+  "source": "results/replay.json : second_cities"
  },
- "one_building_per_order": {
-  "value": "2.2",
-  "source": "results/replay.json : steps/0/cost_parts/building"
+ "later_prices_en": {
+  "value": "9.8 to 12.2",
+  "source": "results/replay.json : second_cities"
+ },
+ "longer_price": {
+  "value": "15.3",
+  "source": "results/replay.json : lists_for_the_first_warehouse"
+ },
+ "next_table": {
+  "value": "（表格或长文字）",
+  "source": "results/replay.json : second_cities and lists_for_the_first_warehouse"
  },
  "month_table": {
   "value": "（表格或长文字）",
   "source": "results/replay.json : by_month"
  },
  "april_price": {
-  "value": "13.0",
+  "value": "5.0",
   "source": "results/replay.json : by_month"
  },
  "august_price": {
-  "value": "30.6",
+  "value": "11.9",
   "source": "results/replay.json : by_month"
  },
  "customer_table": {
@@ -196,59 +208,111 @@
   "source": "results/replay.json : customers/1/RJ/home_state"
  },
  "rio_plan_days": {
-  "value": "8.6",
+  "value": "9.4",
   "source": "results/replay.json : customers/1/RJ/home_state"
  },
  "rio_plan_in_time": {
-  "value": "49%",
+  "value": "42%",
   "source": "results/replay.json : customers/1/RJ/home_state"
+ },
+ "parcel_step_days": {
+  "value": "11.1",
+  "source": "results/replay.json : customers/1/RJ/parcels_from_the_warehouse"
+ },
+ "parcel_step_in_time": {
+  "value": "25%",
+  "source": "results/replay.json : customers/1/RJ/parcels_from_the_warehouse"
+ },
+ "parcel_plan_days": {
+  "value": "6.1",
+  "source": "results/replay.json : customers/1/RJ/parcels_from_the_warehouse"
+ },
+ "parcel_plan_in_time": {
+  "value": "73%",
+  "source": "results/replay.json : customers/1/RJ/parcels_from_the_warehouse"
  },
  "rio_orders": {
   "value": "12%",
   "source": "results/replay.json : customers/1/RJ/home_state"
  },
  "rio_through": {
-  "value": "4.7%",
+  "value": "1.9%",
   "source": "results/replay.json : steps/0/through_warehouse"
  },
  "rio_parcels": {
-  "value": "319",
+  "value": "129",
   "source": "results/replay.json : steps/0/parcels_per_month"
  },
- "rio_busiest": {
-  "value": "4%",
-  "source": "results/replay.json : steps/0/busiest_week"
+ "parcel_faster": {
+  "value": "5.0",
+  "source": "results/replay.json : steps/0/days_saved_per_parcel"
+ },
+ "parcel_extra": {
+  "value": "33",
+  "source": "results/replay.json : steps/0/extra_cost_per_parcel"
+ },
+ "parcel_goods": {
+  "value": "104",
+  "source": "results/replay.json : steps/0/price_of_the_goods_per_parcel"
+ },
+ "rio_opening_units": {
+  "value": "677",
+  "source": "results/replay.json : steps/0/goods/RJ/units_opening"
  },
  "rio_moved_in": {
-  "value": "4,131",
-  "source": "results/replay.json : steps/0/goods"
+  "value": "1,136",
+  "source": "results/replay.json : steps/0/goods/RJ/units_moved_in"
  },
  "rio_sold": {
-  "value": "1,574",
-  "source": "results/replay.json : steps/0/goods"
+  "value": "640",
+  "source": "results/replay.json : steps/0/goods/RJ/units_sold"
+ },
+ "rio_sent_back": {
+  "value": "571",
+  "source": "results/replay.json : steps/0/goods/RJ/units_sent_back"
+ },
+ "rio_left": {
+  "value": "602",
+  "source": "results/replay.json : steps/0/goods/RJ/units_left"
  },
  "rio_opening": {
-  "value": "1.4 万",
-  "source": "results/replay.json : steps/0/goods"
+  "value": "3,000",
+  "source": "results/replay.json : steps/0/goods/RJ/opening"
  },
  "pilot_cost_table": {
   "value": "（表格或长文字）",
   "source": "results/replay.json : steps/0/cost_parts"
  },
- "own_per_parcel": {
-  "value": "47",
-  "source": "results/replay.json : third_party/own_building_per_parcel"
- },
  "fee_table": {
   "value": "（表格或长文字）",
-  "source": "results/replay.json : third_party/by_fee"
+  "source": "results/replay.json : contracts"
+ },
+ "fee_range": {
+  "value": "4.6 到 10.6",
+  "source": "results/replay.json : contracts/by_fee"
+ },
+ "own_month": {
+  "value": "15,000",
+  "source": "results/replay.json : contracts/own_site/month"
+ },
+ "own_price": {
+  "value": "26.4",
+  "source": "results/replay.json : contracts/own_site/reais_per_day"
+ },
+ "own_per_parcel": {
+  "value": "119",
+  "source": "results/replay.json : contracts/own_site/site_per_parcel"
+ },
+ "month_1000": {
+  "value": "1.6",
+  "source": "results/replay.json : contracts/reais_per_day_if_1000_more_a_month"
  },
  "stops_month": {
-  "value": "454",
+  "value": "124",
   "source": "results/replay.json : pick_ups/stops_per_month"
  },
  "stop_price": {
-  "value": "3.5",
+  "value": "2.0",
   "source": "results/replay.json : pick_ups/extra_reais_per_day_if_a_stop_costs_10"
  },
  "alone_table": {
@@ -260,68 +324,40 @@
   "source": "results/network.json"
  },
  "planned_price": {
-  "value": "11.3",
+  "value": "4.7",
   "source": "results/plan.json : ladder/0/worth_it_from_price"
  },
  "cases_tried": {
-  "value": "134",
+  "value": "29",
   "source": "results/network.json"
+ },
+ "redraws": {
+  "value": "100",
+  "source": "results/network.json : redrawn_weeks"
+ },
+ "mixes": {
+  "value": "100",
+  "source": "results/network.json : random_mixes"
  },
  "second_table": {
   "value": "（表格或长文字）",
   "source": "results/replay.json : second_cities"
  },
- "second_sp_transit": {
-  "value": "6.2 天降到 4.4 天",
-  "source": "results/replay.json : second_cities"
- },
- "second_sp_faster": {
-  "value": "29%",
-  "source": "results/replay.json : second_cities"
- },
- "second_ba_transit": {
-  "value": "17.1 天降到 14.9 天",
-  "source": "results/replay.json : second_cities"
- },
- "second_ba_faster": {
-  "value": "13%",
-  "source": "results/replay.json : second_cities"
- },
  "second_sp_planned": {
-  "value": "18.7",
+  "value": "8.3",
   "source": "results/replay.json : second_cities"
  },
  "second_sp_real": {
-  "value": "29.2",
+  "value": "7.3",
   "source": "results/replay.json : second_cities"
  },
- "second_sp_lost": {
-  "value": "27%",
-  "source": "results/replay.json : second_cities and results/plan.json"
- },
- "second_mg_planned": {
-  "value": "19.9",
+ "second_rs_planned": {
+  "value": "8.3",
   "source": "results/replay.json : second_cities"
  },
- "second_mg_real": {
-  "value": "34.5",
+ "second_rs_real": {
+  "value": "10.2",
   "source": "results/replay.json : second_cities"
- },
- "second_mg_lost": {
-  "value": "36%",
-  "source": "results/replay.json : second_cities and results/plan.json"
- },
- "second_ba_planned": {
-  "value": "21.8",
-  "source": "results/replay.json : second_cities"
- },
- "second_ba_real": {
-  "value": "25.3",
-  "source": "results/replay.json : second_cities"
- },
- "second_ba_lost": {
-  "value": "10%",
-  "source": "results/replay.json : second_cities and results/plan.json"
  },
  "change_table": {
   "value": "（表格或长文字）",
@@ -331,33 +367,37 @@
   "value": "（表格或长文字）",
   "source": "results/network.json : decision_days"
  },
+ "august_planned": {
+  "value": "3.3",
+  "source": "results/network.json : decision_days"
+ },
  "fee_low_price": {
-  "value": "8.7",
+  "value": "3.4",
   "source": "results/network.json : one_at_a_time"
  },
  "fee_high_price": {
-  "value": "39.1",
+  "value": "7.5",
+  "source": "results/network.json : one_at_a_time"
+ },
+ "monthly_fee_price": {
+  "value": "8.3",
   "source": "results/network.json : one_at_a_time"
  },
  "ready_half": {
-  "value": "10.3",
+  "value": "4.4",
   "source": "results/network.json : one_at_a_time"
  },
  "ready_two": {
-  "value": "13.5",
+  "value": "5.5",
   "source": "results/network.json : one_at_a_time"
  },
- "planned_saved_per_parcel": {
-  "value": "6.0",
+ "planned_parcel_extra": {
+  "value": "35",
+  "source": "results/plan.json : ladder/0"
+ },
+ "planned_parcel_faster": {
+  "value": "7.3",
   "source": "results/plan.json : ladder/0/days_saved_per_parcel"
- },
- "real_saved_per_parcel": {
-  "value": "4.1",
-  "source": "results/replay.json : steps/0/days_saved_per_parcel"
- },
- "goods_dearer": {
-  "value": "0.3",
-  "source": "results/replay.json : steps/0/cost_parts"
  },
  "learning_step_days": {
   "value": "11.4",
@@ -366,6 +406,14 @@
  "learning_orders": {
   "value": "52,993",
   "source": "results/network.json : learning_orders"
+ },
+ "list_step_10": {
+  "value": "5.8",
+  "source": "results/network.json : longer_lists"
+ },
+ "list_step_5": {
+  "value": "9.7",
+  "source": "results/network.json : longer_lists"
  },
  "sets_tried": {
   "value": "101,584",
@@ -376,31 +424,23 @@
   "source": "results/network.json : solver_check"
  },
  "prices_tried": {
-  "value": "31",
+  "value": "12",
   "source": "results/network.json : solver_check"
  },
- "rule_cases": {
-  "value": "100",
-  "source": "results/network.json : greedy_under_random_assumptions"
- },
- "rule_most": {
-  "value": "12",
-  "source": "results/network.json : greedy_under_random_assumptions"
+ "mixes_most": {
+  "value": "10",
+  "source": "results/network.json : random_mixes"
  },
  "goods_line_error": {
-  "value": "8%",
+  "value": "11%",
   "source": "results/network.json : goods_line_largest_error"
  },
  "goods_line_reais": {
-  "value": "0.13",
+  "value": "0.01",
   "source": "results/plan.json : ladder"
  },
- "highest_price": {
-  "value": "30",
-  "source": "config/assumptions.json : price_of_speed"
- },
  "fifth_price": {
-  "value": "24.4",
+  "value": "10.4",
   "source": "results/network.json : all_prices"
  },
  "fifth_city": {
@@ -408,23 +448,15 @@
   "source": "results/network.json : all_prices"
  },
  "in_stock": {
-  "value": "81%",
+  "value": "86%",
   "source": "results/replay.json : steps/0/in_stock"
  },
  "in_stock_all": {
-  "value": "80% 到 81%",
+  "value": "86% 到 89%",
   "source": "results/replay.json : steps"
  },
- "missing": {
-  "value": "19%",
-  "source": "results/replay.json : steps/0/in_stock"
- },
- "stop_at": {
-  "value": "25%",
-  "source": "scripts/build_docs.py : STOP_AT, a judgement that must stay above the missing share in results/replay.json"
- },
  "trial_in_stock": {
-  "value": "79%",
+  "value": "86%",
   "source": "results/network.json : trial_of_the_shelves/in_stock"
  },
  "trial_weeks": {
@@ -432,35 +464,75 @@
   "source": "results/network.json : trial_of_the_shelves/weeks"
  },
  "trial_orders": {
-  "value": "7,872",
+  "value": "1,532",
   "source": "results/network.json : trial_of_the_shelves/orders_on_the_list"
  },
  "leaving": {
-  "value": "29%",
+  "value": "25%",
   "source": "results/replay.json : steps/0/products_leaving_the_list_per_month"
- },
- "stock_left": {
-  "value": "48%",
-  "source": "results/replay.json : steps/0/goods"
- },
- "list_table": {
-  "value": "（表格或长文字）",
-  "source": "results/replay.json : lists_for_the_first_warehouse"
- },
- "products_listed": {
-  "value": "2,038",
-  "source": "results/replay.json : lists_for_the_first_warehouse"
- },
- "slow_products": {
-  "value": "78%",
-  "source": "results/replay.json : lists_for_the_first_warehouse"
  },
  "shelf_orders": {
   "value": "31,290",
   "source": "results/replay.json : orders_on_the_shelves_test"
  },
- "tonnes_week": {
-  "value": "0.7",
+ "missing_orders": {
+  "value": "95",
+  "source": "results/replay.json : missing_goods/missing"
+ },
+ "missing_one_product": {
+  "value": "37%",
+  "source": "results/replay.json : missing_goods/share_of_one_product"
+ },
+ "missing_wanted": {
+  "value": "54",
+  "source": "results/replay.json : missing_goods/its_units_wanted"
+ },
+ "missing_planned": {
+  "value": "27",
+  "source": "results/replay.json : missing_goods/its_units_planned"
+ },
+ "stop_at": {
+  "value": "30%",
+  "source": "scripts/build_docs.py : STOP_AT, a judgement that must stay above every running total in results/replay.json"
+ },
+ "openings_tried": {
+  "value": "11",
+  "source": "results/replay.json : first_weeks_of_the_pilot"
+ },
+ "openings_usual": {
+  "value": "8% 到 21%",
+  "source": "results/replay.json : first_weeks_of_the_pilot"
+ },
+ "openings_november": {
+  "value": "25%",
+  "source": "results/replay.json : first_weeks_of_the_pilot"
+ },
+ "earlier_price": {
+  "value": "6.8",
+  "source": "results/replay.json : opened_earlier"
+ },
+ "list_table": {
+  "value": "（表格或长文字）",
+  "source": "results/replay.json : lists_for_the_first_warehouse"
+ },
+ "own_lowest": {
+  "value": "21.5",
+  "source": "results/replay.json : lists_for_the_first_warehouse"
+ },
+ "list_real_10": {
+  "value": "8.2",
+  "source": "results/replay.json : lists_for_the_first_warehouse"
+ },
+ "products_listed": {
+  "value": "284",
+  "source": "results/replay.json : lists_for_the_first_warehouse"
+ },
+ "slow_products": {
+  "value": "97%",
+  "source": "results/replay.json : lists_for_the_first_warehouse"
+ },
+ "kilos_week": {
+  "value": "100",
   "source": "results/replay.json : steps/3/goods"
  },
  "trouble_table": {
@@ -468,7 +540,7 @@
   "source": "results/stress.json : results"
  },
  "late_in_stock": {
-  "value": "71% 到 74%",
+  "value": "76% 到 79%",
   "source": "results/stress.json : in_stock_when_new_stock_is_late"
  },
  "new_stock_slower": {
@@ -484,7 +556,7 @@
   "source": "results/stress.json : slower_by_distance"
  },
  "busiest_of_three": {
-  "value": "圣保罗",
+  "value": "里约热内卢",
   "source": "results/stress.json : busiest"
  },
  "slow_step_days": {
@@ -492,19 +564,19 @@
   "source": "results/stress.json : results/1"
  },
  "slow_plan_days": {
-  "value": "12.8",
+  "value": "13.0",
   "source": "results/stress.json : results/1"
  },
  "growth_range": {
-  "value": "0.17 到 0.18",
+  "value": "0.08 到 0.09",
   "source": "results/stress.json : results/1"
  },
  "closed_range": {
-  "value": "0.20 到 0.44",
+  "value": "0.07 到 0.12",
   "source": "results/stress.json : results/3"
  },
  "growth_price": {
-  "value": "15.8",
+  "value": "6.3",
   "source": "results/stress.json : results/1"
  },
  "freight_start": {
@@ -547,9 +619,13 @@
   "value": "19%",
   "source": "results/formulas.json : days/same_state"
  },
- "rio_zone": {
+ "rio_slower_learning": {
   "value": "34%",
-  "source": "results/formulas.json : days/zone_level"
+  "source": "results/formulas.json : rio_slower_than_minas_at_the_same_distance/learning"
+ },
+ "rio_slower_held_out": {
+  "value": "26%",
+  "source": "results/formulas.json : rio_slower_than_minas_at_the_same_distance/held_out"
  },
  "formula_table": {
   "value": "（表格或长文字）",
@@ -618,18 +694,6 @@
  "local_table": {
   "value": "（表格或长文字）",
   "source": "results/formulas.json : planned_against_real_local_parcels"
- },
- "rio_origin_parcels": {
-  "value": "637",
-  "source": "results/formulas.json : rio_as_origin"
- },
- "rio_origin_real": {
-  "value": "3%",
-  "source": "results/formulas.json : rio_as_origin"
- },
- "rio_origin_formula": {
-  "value": "2%",
-  "source": "results/formulas.json : rio_as_origin"
  },
  "demand_table": {
   "value": "（表格或长文字）",

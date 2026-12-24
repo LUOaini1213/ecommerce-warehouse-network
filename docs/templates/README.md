@@ -2,37 +2,38 @@
 
 平台想让包裹到得更快。该先做什么？每一步快多少、贵多少？本项目用巴西一个线上平台 2016 到 2018 年的 {{all_orders}} 个真实订单来回答。
 
-下载后用浏览器打开 `web/index.html`，拖动"愿意付多少钱"就能看结果，不用联网。两页的建议见 [规划方案](docs/规划方案.md)，检查和试算见 [核对与敏感性](docs/核对与敏感性.md)，不熟的词见 [术语表](docs/术语表.md)。
+下载后用浏览器打开 `web/index.html`，拖动"愿意付多少钱"就能看结果，不用联网。建议见 [规划方案](docs/规划方案.md)，检查和试算见 [核对与敏感性](docs/核对与敏感性.md)，不熟的词见 [术语表](docs/术语表.md)。
 
-![网页截图：每单快一天愿意付 20 雷亚尔时，只值得在里约热内卢开一个仓](docs/img/page_desktop.png)
+![网页截图：每单快一天愿意付 7 雷亚尔时，只值得在里约热内卢开一个仓](docs/img/page_desktop.png)
 
 手机上也能看，见 [手机截图](docs/img/page_mobile.png)。
 
 ## 结论
 
 1. **第一步不用开仓：让所有卖家在付款后的下一个工作日交货。** 平均送达从 {{today_days}} 天降到 {{step_days}} 天，7 天内送达从 {{today_in_time}} 升到 {{step_in_time}}，运费不变。{{already_quick}} 的订单本来就做到了；其余的只有一半改过来，是 {{half_days}} 天、{{half_in_time}}。
-2. **还要更快，就在里约热内卢试点一个仓，只放畅销品。** 第一步以后，里约州的客户平均还要等 {{rio_step_days}} 天；开了仓是 {{rio_plan_days}} 天，7 天内送达从 {{rio_step_in_time}} 升到 {{rio_plan_in_time}}。摊到全国，每单多花 {{one_extra}} 雷亚尔（巴西货币），平均只快 {{one_faster}} 天，相当于每单每快一天多花 {{one_price}} 雷亚尔。样本里这个仓每月只发约 {{rio_parcels}} 单，自己租场地太浪费，所以建议用按件收费的第三方仓试点，不签长约。
-3. **仓开得越多，每快一天越贵。** 第二个仓每快一天要 {{two_price}}，第三个 {{three_price}}，第四个 {{four_price}}。业务愿意付这个价，才值得开。
-4. **先开里约，把握很大；价格和第二个仓，把握不大。** 换畅销品的门槛、换决策的月份、逐个改假设、重新抽样，一共 {{cases_tried}} 种情况，第一个仓都是里约。但价格会变：检验期里，里约仓每快一天多花的钱从 4 月的 {{april_price}} 涨到 8 月的 {{august_price}}，因为全国的运输都变快了，仓能省的天数少了。第二个仓按决策日的数据是圣保罗，检验下来却是萨尔瓦多更划算。
-5. **仓里不会总有货。** 计划让 95% 的订单有货，拿真实订单一单一单放一遍，只有 {{in_stock}}。上面的数字都按放一遍的结果算。
+2. **还要更快，就在里约热内卢试点一个仓。** 用按包裹收费的第三方仓，不签长约，只放最畅销的 {{products_listed}} 种商品。按每发一个包裹收 {{fee}} 雷亚尔（巴西货币）算，从仓里发出的包裹平均快 {{parcel_faster}} 天，多花约 {{parcel_extra}} 雷亚尔，也就是每快一天多花 {{one_price}} 雷亚尔。在第一步的基础上，里约州的客户平均再从 {{rio_step_days}} 天降到 {{rio_plan_days}} 天。
+3. **只有很看重速度的业务才值得开。** 包裹里的货平均是 {{parcel_goods}} 雷亚尔，多花 {{parcel_extra}} 雷亚尔不是小数目。而且从里约仓发出的包裹只占全国的 {{rio_through}}，摊到全国，平均只快 {{one_faster}} 天。
+4. **再开别的仓，或者再多放商品，每快一天都更贵。** 照样在圣保罗开第二个仓是 {{two_price}}，再往后的城市是 {{later_prices}}；把里约的清单放宽到卖出 5 件以上的商品，多出来的每一天要 {{longer_price}}。业务愿意付这个价，才继续。
+5. **先开里约，把握很大；价格，把握不大。** 换清单的长短、换决策的月份、逐个改假设，共 {{cases_tried}} 种情况，再加 {{redraws}} 次重新抽样、{{mixes}} 次把所有假设一起随机改，第一个仓都是里约。但价格会变：里约仓每快一天多花的钱，从 4 月的 {{april_price}} 涨到 8 月的 {{august_price}}，因为全国的运输都变快了，仓能省的天数少了。
 
 ## 检验结果
 
-方案在 2018 年 4 月 2 日定死，只用那天以前的数据。然后把后面 20 周的真实订单放一遍，下表是其中 {{test_orders}} 个能算天数的订单的平均。金额单位是雷亚尔（`results/replay.json`）。
+方案在 2018 年 4 月 2 日定死，只用那天以前的数据。然后把后面 20 周的真实订单放一遍，下表是其中 {{test_orders}} 个能算天数的订单的平均。仓都按第三方仓算，每发一个包裹收 {{fee}} 雷亚尔。金额单位是雷亚尔（`results/replay.json`）。
 
 {{main_table}}
 
-- 费用和天数都摊到全国每一单，包括没有用到仓的订单。真正从里约仓发出的只占 {{rio_through}}。
-- 第二个仓还有两个候选。按决策日的数据，圣保罗从 {{second_sp_planned}} 起值得，贝洛奥里藏特 {{second_mg_planned}}，萨尔瓦多 {{second_ba_planned}}。三种都定死后拿去检验，每快一天分别多花 {{second_sp_real}}、{{second_mg_real}}、{{second_ba_real}}，最划算的反而是萨尔瓦多。所以第二个仓要用新的数据再定。
-- 入仓运输和收货上架，按搬进仓的每一件算，不管后来有没有卖掉：里约仓 20 周搬进 {{rio_moved_in}} 件，只卖掉 {{rio_sold}} 件。开仓时第一次装满货架要另花约 {{rio_opening}}雷亚尔，是一次性的，没有摊进去。
-- 按周重新抽样，里约仓平均快的天数有 95% 落在 {{one_faster_range}} 之间，每快一天多花的钱有 95% 落在 {{one_price_range}} 之间。
+- 费用和天数都摊到全国每一单，包括没有用到仓的订单。
+- 每快一天多花 = 每单多花的钱 ÷ 每单平均快的天数。例如里约仓：{{price_example}}。只看从仓里发出的包裹也是这个数，因为钱都花在它们身上。最后一列只看加上最后那个仓以后，多花的钱和多快的天数。
+- 运输、收货上架和退货，搬动的每一件都算钱，不管后来有没有卖掉。里约仓开仓时放 {{rio_opening_units}} 件，20 周里又搬进 {{rio_moved_in}} 件；卖掉 {{rio_sold}} 件，退回卖家 {{rio_sent_back}} 件，最后架上还有 {{rio_left}} 件。第一次装满货架另花约 {{rio_opening}} 雷亚尔，是一次性的，没有摊进去。
+- 仓里不会总有货。计划让 95% 的订单有货，拿真实订单一单一单放一遍，里约仓是 {{in_stock}}。缺货的由卖家直发。上面的数字都按放一遍的结果算。
+- 按周重新抽样，里约仓每快一天多花的钱有 95% 落在 {{one_price_range}} 之间。
 - 上限做不到，因为平台不可能提前知道哪些商品会卖，所以也算不出费用。
 
 谁会感觉到变快：
 
 {{customer_table}}
 
-**样本只是平台订单的一部分**，每月约 {{sample_month}} 单。按这个单量，里约仓的全部费用（场地、人工和货）摊到全国每一单是 {{one_warehouse_per_order}} 雷亚尔，其中 {{one_building_per_order}} 是不随单量变的场地和固定费。真实单量更大，每单摊到的就更少。真正决定以前，要用全部单量重算。
+**样本只是平台订单的一部分**，每月约 {{sample_month}} 单，里约仓每月只发约 {{rio_parcels}} 个包裹。所以不建议自己租场地：按每月 {{own_month}} 雷亚尔算，每快一天要 {{own_price}} 雷亚尔，多放商品来摊薄也要 {{own_lowest}}。真正决定以前，要用全部单量和当地报价重算。
 
 ## 怎么做的
 
@@ -42,7 +43,7 @@
 | 2. 两条公式 | 运费看距离、重量、件数、是否同州；运输天数看距离、是否同州、收货大区。从仓库发货的运费和天数 = 真实值 × 公式给出的比例 | `src/ecomnet/formulas.py` |
 | 3. 需求 | 每州每周的订单数，四种预测方法比较，选用"{{demand_method}}" | `src/ecomnet/demand.py` |
 | 4. 选仓 | 每个州要么照旧直发，要么走仓。先定一个"为快一天愿意付的钱"，再用整数规划（开不开仓只能选是或否）找出"多花的钱 − 愿意付的钱 × 快的天数"最小的方案。这个价格从 0 往上走，就看出什么价钱值得开第几个仓、开在哪 | `src/ecomnet/network.py` |
-| 5. 备货 | 只放畅销品：过去 90 天卖出至少 3 件的商品，每月更新一次清单。按整件算每种商品放几件，新上清单的商品每月都要搬进仓 | `src/ecomnet/stock.py` |
+| 5. 备货 | 每个仓只放畅销品：过去 90 天全国卖出至少 {{list_from}} 件、卖家又不在本州的商品。每月换一次清单，提前两周定好；掉出清单的退回卖家 | `src/ecomnet/stock.py` |
 | 6. 检验 | 把真实订单按时间一单一单放一遍：当时架上有货才从仓里发，否则卖家直发；卖掉一件就补一件，两周后到 | `src/ecomnet/shelf_replay.py` |
 | 7. 遇到麻烦 | 需求涨三成、停一个仓、长途运输变慢，再放一遍 | `scripts/step6_stress.py` |
 | 8. 诊断 | 每条线路和自己的过去比，找出异常变慢，并给出可能的原因 | `src/ecomnet/diagnose.py` |
@@ -53,17 +54,17 @@
 |---|---|
 | 真实 | 订单、运费、下单到签收的时间、买卖双方的邮编坐标、商品重量和售价。"今天"那一行全部是真实值。 |
 | 估算 | 第一步以后的天数（卖家交货时间改成下一个工作日，运输时间不变）；从仓库发货的运费和天数。 |
-| 假设 | 仓库的租金和人工、入仓运输、收货上架、备货的费用；仓库付款后 1 天备好货，承运商周一到周五取货；补货要两周。每一项都换过数字再算，见 [核对与敏感性](docs/核对与敏感性.md)。 |
+| 假设 | 第三方仓的收费，入仓和退回的运输，收货上架和备货的费用；仓库付款后 1 天备好货，承运商周一到周五取货；补货要两周。每一项都换过数字再算，见 [核对与敏感性](docs/核对与敏感性.md)。 |
 | 模拟 | 仓里有没有货：订单是真实的，货架和补货是按规则模拟的。测试用的小数据（`tests/fixture/`）完全是虚构的。 |
 
 ## 局限
 
-- 选仓的规则在看过检验期的结果以后改过两次，所以检验期不再是没看过的数据。方案本身只用决策日以前的数据算。改了什么见 [设计说明](docs/设计说明.md)。
+- 选仓的规则在看过检验期的结果以后改过四次，所以检验期不再是没看过的数据。方案本身只用决策日以前的数据算。改了什么见 [设计说明](docs/设计说明.md)。
+- 第三方仓的收费没有查到公开报价。每发一个包裹收 10 到 40 雷亚尔，里约仓每快一天是 {{fee_range}}；如果每月另收固定费，每 1,000 雷亚尔再多 {{month_1000}}。
 - 第一步假设所有迟交的卖家都能改，也没有算管理他们要花多少力气。
-- 运费是向买家收取的金额，不一定等于付给承运商的钱。没有算各州之间的税、退货和货损，也没有算送得更快能多卖多少。
+- 运费是向买家收取的金额，不一定等于付给承运商的钱。没有算各州之间的税、买家退货和货损，也没有算送得更快能多卖多少。
+- 没有算到卖家那里取货的费用：里约仓每月约要去 {{stops_month}} 次，假如每次 10 雷亚尔，每快一天就多 {{stop_price}} 雷亚尔。
 - 距离是直线距离。真实道路更长，但入仓运输摊到每单只有 {{trucks_per_order}} 雷亚尔，影响很小。没有考虑节假日。
-- 没有算到卖家那里取货的费用：里约仓每月约要去 {{stops_month}} 次，每次每花 10 雷亚尔，每快一天就多 {{stop_price}} 雷亚尔。
-- 掉出清单的商品没有退回卖家，20 周以后占里约仓货值的 {{stock_left}}。退回去的运费也没有算。
 
 ## 怎么运行
 
@@ -88,4 +89,4 @@ python -m venv .venv
 
 ## English summary
 
-How can an online marketplace deliver faster, what should it do first, and what does each step cost? A small, reproducible study on {{all_orders}} real orders from Brazil (2016-2018). Step one needs no warehouse: if every seller hands over on the next working day, the average delivery time falls from {{today_days}} to {{step_days}} days at the same freight. Step two is a pilot warehouse in Rio de Janeiro that stocks popular goods only: customers in Rio state wait {{rio_plan_days}} instead of {{rio_step_days}} days, and every day saved per order costs {{one_price}} reais. Further warehouses cost {{two_price}} reais per day and more. An integer programme (HiGHS) lets every state choose between direct shipping and one warehouse at a given price of speed. The plans were frozen on 2 April 2018 and judged with the real orders of the next 20 weeks, played one by one against simulated shelves; {{in_stock}} of the orders for listed goods found them in stock, not the planned 95%, and every unit moved in is paid for, sold or not. Rio came first in all {{cases_tried}} variations tried; the price and the second city are much less certain. All warehouse costs are assumptions. Data: Olist, treated as non-commercial. Built with AI assistance.
+How can an online marketplace deliver faster, what should it do first, and what does each step cost? A small, reproducible study on {{all_orders}} real orders from Brazil (2016-2018). Step one needs no warehouse: if every seller hands over on the next working day, the average delivery time falls from {{today_days}} to {{step_days}} days at the same freight. Step two is a pilot in Rio de Janeiro with a third-party warehouse that stocks the {{products_listed}} best-selling products. At an assumed fee of {{fee}} reais per parcel, the parcels that leave from there arrive {{parcel_faster}} days earlier for about {{parcel_extra}} reais more, or {{one_price}} reais per day saved. A second warehouse in Sao Paulo costs {{two_price}} reais per day, further ones {{later_prices_en}}. An integer programme (HiGHS) lets every state choose between direct shipping and one warehouse at a given price of speed. The plans were frozen on 2 April 2018 and judged with the real orders of the next 20 weeks, played one by one against simulated shelves; {{in_stock}} of the orders for goods stocked in Rio found them there, not the planned 95%. Rio came first in every variation tried; the price and the second city are less certain. All warehouse costs are assumptions. Data: Olist, treated as non-commercial. Built with AI assistance.

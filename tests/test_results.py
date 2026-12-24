@@ -76,8 +76,15 @@ def test_tables_show_the_rows_of_the_results(run):
     facts = build_docs.collect().values
     cells = lambda name: [[c.strip(" *") for c in row.strip("|").split("|")] for row in facts[name].split("\n")[2:]]
     main = cells("main_table")
-    assert len(main) == 3 + len(run.replay["steps"]) and [row[5] for row in main[2:-1]] == [f"{s['extra_cost']:.1f}" for s in run.replay["steps"]]
+    assert len(main) == 3 + len(run.replay["steps"]) and [row[5] for row in main[2:-1]] == [f"{s['extra_cost']:.2f}" for s in run.replay["steps"]]
     assert main[0][1] == f"{run.replay['today']['avg_days']:.2f}" and main[1][3] == f"{run.replay['step_one']['share_in_time']:.1%}"
+    fees, lists, costs, steps = cells("fee_table"), cells("list_table"), cells("pilot_cost_table"), cells("next_table")
+    contracts, longer, first = run.replay["contracts"], run.replay["lists_for_the_first_warehouse"], run.replay["steps"][0]
+    offers = [*contracts["by_fee"], contracts["own_site"]]
+    assert fees[0][1:] == [f"{r['reais_per_day']:.1f}" for r in offers] and fees[1][1:] == [f"{r['extra_cost_per_parcel']:.0f}" for r in offers]
+    assert [(row[1], row[5], row[6], row[7]) for row in lists] == [(f"{r['products']:,}", *(f"{r[k]:.1f}" for k in ("reais_per_day", "reais_per_day_last_step", "own_site_reais_per_day"))) for r in longer]
+    assert [costs[1][2], *costs[-1][1:]] == [f"+{run.assume['fee_per_parcel']:.0f}", f"+{first['extra_cost']:.2f}", f"+{first['extra_cost_per_parcel']:.0f}"]
+    assert [row[1] for row in steps[:2]] == [f"{s['reais_per_day_last_step']:.1f}" for s in run.replay["steps"][:2]] and [row[1] for row in steps[3:]] == [f"{r['reais_per_day_last_step']:.1f}" for r in longer[2:4]]
     changes = cells("change_table")
     assert len(changes) == len(run.network["one_at_a_time"]) and "基准值" in changes[0][0] and changes[0][3] == f"{run.network['one_at_a_time'][0]['steps'][0]['price']:.1f}"
     for row, known, later in zip(cells("demand_table"), run.demand["result_known_on_decision_day"], run.demand["result_known_only_later"]):
@@ -99,11 +106,13 @@ def test_plain_words(tracked):
 
 
 def test_withdrawn_claims_stay_out():
-    """Volume thresholds, the doubled target and the forced assignment are only mentioned in the record of changes."""
+    """Volume thresholds, the doubled target, the forced assignment and the ladder of sites of our own are only mentioned
+    in the record of changes. So are reasons and remedies that did not hold."""
     record = "## 改动记录"
     texts = [text_of(name).split(record)[0] for name in build_docs.TARGETS] + [(ROOT / "web" / name).read_text(encoding="utf-8") for name in PAGE]
     for text in texts:
         assert not re.search(r"翻倍|达标|任何单量|单量达到|第三步|平方根|300 个随机", text)
+        assert not re.search(r"拖得最久|门槛定在 3 件|这个季度可能就不好卖|最近几个月的订单重算|大多数州照旧直发|改过[两三]次|两页的", text)
     assert record in text_of("设计说明.md") and "翻倍" in text_of("设计说明.md")
 
 
@@ -115,10 +124,12 @@ def test_every_term_of_the_glossary_is_used():
 
 
 def test_the_documents_say_what_is_not_certain():
-    """The weak points must stay visible: the test weeks were looked at, the second city is open, the gain shrinks."""
+    """The weak points must stay visible: the test weeks were looked at, the contract is an assumption, a parcel costs a
+    lot, the gain shrinks, the second city is open."""
     readme = text_of("README.md")
-    for words in ("检验期不再是没看过的数据", "最划算的反而是萨尔瓦多", "真实单量更大", "AI 助手", "把握不大", "只卖掉"):
+    for words in ("检验期不再是没看过的数据", "没有查到公开报价", "只有很看重速度的业务才值得开", "把握不大", "不管后来有没有卖掉", "样本只是平台订单的一部分", "AI 助手"):
         assert words in readme, words
+    assert "决策日的数据分不出圣保罗" in text_of("规划方案.md") and "所以那个数只能当成下限" in text_of("核对与敏感性.md")
 
 
 # ---------- the runner ----------
@@ -151,8 +162,10 @@ def test_web_page_needs_no_network():
 
 
 def test_the_page_asks_one_question_and_compares_with_step_one():
+    """It also says next to the question which contract the prices belong to."""
     script, page = ((ROOT / "web" / name).read_text(encoding="utf-8") for name in ("app.js", "index.html"))
     assert page.count("<input") == 1 and "你愿意为每单快一天多付多少钱？" in page
+    assert page.index('id="price"') < page.index('id="contract"') < page.index('id="tiles"') and "按第三方仓算：每发一个包裹收" in script
     assert "比第一步快" in script and "比第一步贵" in script and "比今天" not in script
     used = set(re.findall(r'\$\("([\w-]+)"\)', script))
     assert used <= set(re.findall(r'id="([\w-]+)"', page))
