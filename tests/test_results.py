@@ -84,7 +84,7 @@ def test_tables_show_the_rows_of_the_results(run):
     assert fees[0][1:] == [f"{r['reais_per_day']:.1f}" for r in offers] and fees[1][1:] == [f"{r['extra_cost_per_parcel']:.0f}" for r in offers]
     assert [(row[1], row[5], row[6], row[7]) for row in lists] == [(f"{r['products']:,}", *(f"{r[k]:.1f}" for k in ("reais_per_day", "reais_per_day_last_step", "own_site_reais_per_day"))) for r in longer]
     assert [costs[1][2], *costs[-1][1:]] == [f"+{run.assume['fee_per_parcel']:.0f}", f"+{first['extra_cost']:.2f}", f"+{first['extra_cost_per_parcel']:.0f}"]
-    assert [row[1] for row in steps[:2]] == [f"{s['reais_per_day_last_step']:.1f}" for s in run.replay["steps"][:2]] and [row[1] for row in steps[3:]] == [f"{r['reais_per_day_last_step']:.1f}" for r in longer[2:4]]
+    assert [row[1] for row in steps[:2]] == [f"{s['reais_per_day_last_step']:.1f}" for s in run.replay["steps"][:2]] and [row[1] for row in steps[3:]] == [f"{longer[2]['reais_per_day_last_step']:.1f}"]
     changes = cells("change_table")
     assert len(changes) == len(run.network["one_at_a_time"]) and "基准值" in changes[0][0] and changes[0][3] == f"{run.network['one_at_a_time'][0]['steps'][0]['price']:.1f}"
     for row, known, later in zip(cells("demand_table"), run.demand["result_known_on_decision_day"], run.demand["result_known_only_later"]):
@@ -127,7 +127,7 @@ def test_the_documents_say_what_is_not_certain():
     """The weak points must stay visible: the test weeks were looked at, the contract is an assumption, a parcel costs a
     lot, the gain shrinks, the second city is open."""
     readme = text_of("README.md")
-    for words in ("检验期不再是没看过的数据", "没有查到公开报价", "只有很看重速度的业务才值得开", "把握不大", "不管后来有没有卖掉", "样本只是平台订单的一部分", "AI 助手"):
+    for words in ("检验期不再是没看过的数据", "没有查到能核实的公开报价", "只有很看重速度的业务才值得开", "把握不大", "不管后来有没有卖掉", "样本只是平台订单的一部分", "AI 助手"):
         assert words in readme, words
     assert "决策日的数据分不出圣保罗" in text_of("规划方案.md") and "所以那个数只能当成下限" in text_of("核对与敏感性.md")
 

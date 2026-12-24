@@ -141,13 +141,13 @@ def about_the_warehouses(f, city):
     assert set(choices) == {"SP", "RS", "MG", "BA"} and choices["SP"] == min(choices.values()), "the documents say that Sao Paulo is the best second city in the held-out weeks"
     others = sorted((c for c in choices if c != "SP"), key=choices.get)
     lists = {r["min_units"]: r for r in f.raw("replay/lists_for_the_first_warehouse")}
-    assert prices[0] < choices["SP"] < choices[others[0]] and choices[others[-1]] < lists[5]["reais_per_day_last_step"] < lists[3]["reais_per_day_last_step"], "the plan lists the next steps from cheap to dear"
+    assert prices[0] < choices["SP"] < choices[others[0]] and choices[others[-1]] < lists[5]["reais_per_day_last_step"], "the plan lists the next steps from cheap to dear"
     f.derive("later_prices", between([choices[c] for c in others]), "replay/second_cities")
     f.derive("later_prices_en", between([choices[c] for c in others]).replace("到", "to"), "replay/second_cities")
     f.derive("longer_price", one(lists[5]["reais_per_day_last_step"]), "replay/lists_for_the_first_warehouse")
     f.derive("next_table", table(["做什么", "每快一天多花"], "lr", [
         ("里约试点", one(prices[0])), (f"照样在{city['SP']}开一个仓", one(choices["SP"])), ("照样在" + "、".join(city[c] for c in others) + "开", " / ".join(one(choices[c]) for c in others)),
-        *((f"里约仓的清单放宽到卖出 {n} 件以上的 {lists[n]['products']:,} 种商品，多出来的天数", one(lists[n]["reais_per_day_last_step"])) for n in (5, 3))]), "replay/second_cities and lists_for_the_first_warehouse")
+        (f"里约仓的清单放宽到卖出 5 件以上的 {lists[5]['products']:,} 种商品，多出来的天数", one(lists[5]["reais_per_day_last_step"]))]), "replay/second_cities and lists_for_the_first_warehouse")
 
     months = f.raw("replay/by_month")
     real = [m["steps"]["1"]["reais_per_day"] for m in months]
