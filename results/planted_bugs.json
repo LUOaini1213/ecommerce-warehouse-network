@@ -1,7 +1,7 @@
 {
- "tests": 287,
- "planted": 86,
- "caught": 86,
+ "tests": 311,
+ "planted": 114,
+ "caught": 114,
  "bugs": [
   {
    "file": "sql/02_places.sql",
@@ -40,10 +40,16 @@
    "first_failing_test": "tests/test_data.py::test_product_sales_window_is_the_90_days_before"
   },
   {
-   "file": "sql/11_popular_orders.sql",
-   "bug": "畅销品清单用了未来的销量",
+   "file": "sql/10_product_sales.sql",
+   "bug": "几个州都有卖家时，没有取卖得最多的州",
    "caught": true,
-   "first_failing_test": "tests/test_data.py::test_popular_products_use_only_past_sales[1]"
+   "first_failing_test": "tests/test_data.py::test_product_sales_window_is_the_90_days_before"
+  },
+  {
+   "file": "sql/11_popular_orders.sql",
+   "bug": "清单提前定，却用了后来才知道的销量",
+   "caught": true,
+   "first_failing_test": "tests/test_data.py::test_popular_products_use_only_what_was_known_when_the_list_was_fixed[3-14]"
   },
   {
    "file": "sql/12_order_lines.sql",
@@ -100,6 +106,12 @@
    "first_failing_test": "tests/test_formulas.py::test_planned_and_real_local_parcels_by_hand"
   },
   {
+   "file": "src/ecomnet/settings.py",
+   "bug": "结果先舍入到两位小数，文档里又舍入一次",
+   "caught": true,
+   "first_failing_test": "tests/test_data.py::test_results_are_saved_with_six_decimals_and_plain_numbers"
+  },
+  {
    "file": "src/ecomnet/reroute.py",
    "bug": "丢掉了每单自己的运气",
    "caught": true,
@@ -130,6 +142,12 @@
    "first_failing_test": "tests/test_formulas.py::test_planned_and_real_local_parcels_by_hand"
   },
   {
+   "file": "src/ecomnet/reroute.py",
+   "bug": "入仓运输不看货有多重",
+   "caught": true,
+   "first_failing_test": "tests/test_replay.py::test_moving_goods_in_is_paid_by_weight_and_distance"
+  },
+  {
    "file": "src/ecomnet/stock.py",
    "bug": "备货时不看价格",
    "caught": true,
@@ -145,11 +163,23 @@
    "file": "src/ecomnet/stock.py",
    "bug": "货的费用那条直线没有按相对误差拟合",
    "caught": true,
-   "first_failing_test": "tests/test_steps.py::test_new_products_have_to_be_moved_in_every_month"
+   "first_failing_test": "tests/test_steps.py::test_goods_that_come_and_go_with_the_list_are_paid_every_month"
+  },
+  {
+   "file": "src/ecomnet/stock.py",
+   "bug": "换了仓的大小，还用原来的备货",
+   "caught": true,
+   "first_failing_test": "tests/test_steps.py::test_the_size_of_a_warehouse_is_the_share_of_its_states"
   },
   {
    "file": "src/ecomnet/network.py",
    "bug": "规划时没入仓的商品也从仓里发",
+   "caught": true,
+   "first_failing_test": "tests/test_network.py::test_only_stocked_orders_can_leave_from_a_warehouse"
+  },
+  {
+   "file": "src/ecomnet/network.py",
+   "bug": "规划时当作从不缺货",
    "caught": true,
    "first_failing_test": "tests/test_network.py::test_only_stocked_orders_can_leave_from_a_warehouse"
   },
@@ -161,7 +191,19 @@
   },
   {
    "file": "src/ecomnet/network.py",
+   "bug": "入仓运输按到客户的距离算",
+   "caught": true,
+   "first_failing_test": "tests/test_network.py::test_only_stocked_orders_can_leave_from_a_warehouse"
+  },
+  {
+   "file": "src/ecomnet/network.py",
    "bug": "规划时忘了收货和上架的费用",
+   "caught": true,
+   "first_failing_test": "tests/test_network.py::test_the_assumptions_reach_the_programme"
+  },
+  {
+   "file": "src/ecomnet/network.py",
+   "bug": "规划时忘了第三方仓的收费",
    "caught": true,
    "first_failing_test": "tests/test_network.py::test_the_assumptions_reach_the_programme"
   },
@@ -175,13 +217,37 @@
    "file": "src/ecomnet/network.py",
    "bug": "求解器没有算每个仓的货要多少固定的钱",
    "caught": true,
-   "first_failing_test": "tests/test_network.py::test_goods_can_cost_more_in_a_far_place"
+   "first_failing_test": "tests/test_network.py::test_solver_equals_brute_force[12]"
+  },
+  {
+   "file": "src/ecomnet/network.py",
+   "bug": "求解器忘了每月的固定费",
+   "caught": true,
+   "first_failing_test": "tests/test_network.py::test_each_state_uses_a_warehouse_only_if_it_is_worth_it[0.99-serve0]"
+  },
+  {
+   "file": "src/ecomnet/network.py",
+   "bug": "开几个仓都只付一份固定费",
+   "caught": true,
+   "first_failing_test": "tests/test_network.py::test_nothing_is_opened_if_speed_is_worth_nothing"
   },
   {
    "file": "src/ecomnet/network.py",
    "bug": "只看几个城市时用错了别的城市的费用",
    "caught": true,
    "first_failing_test": "tests/test_whole_run.py::test_invented_run[base_cases_repeat_the_plan]"
+  },
+  {
+   "file": "src/ecomnet/network.py",
+   "bug": "只看几个城市时用错了别的城市的单量",
+   "caught": true,
+   "first_failing_test": "tests/test_network.py::test_only_some_cities_may_be_used"
+  },
+  {
+   "file": "src/ecomnet/network.py",
+   "bug": "每个仓的单量都按第一个仓算",
+   "caught": true,
+   "first_failing_test": "tests/test_network.py::test_planned_orders_depend_on_the_warehouse"
   },
   {
    "file": "src/ecomnet/network.py",
@@ -197,24 +263,6 @@
   },
   {
    "file": "src/ecomnet/network.py",
-   "bug": "租场地时忘了留余量",
-   "caught": true,
-   "first_failing_test": "tests/test_network.py::test_the_solver_rents_space_with_a_margin"
-  },
-  {
-   "file": "src/ecomnet/network.py",
-   "bug": "开了仓却可以不租场地",
-   "caught": true,
-   "first_failing_test": "tests/test_network.py::test_each_state_uses_a_warehouse_only_if_it_is_worth_it[0.99-serve0]"
-  },
-  {
-   "file": "src/ecomnet/network.py",
-   "bug": "场地可以租得比一块还小",
-   "caught": true,
-   "first_failing_test": "tests/test_network.py::test_costs_and_days_by_hand"
-  },
-  {
-   "file": "src/ecomnet/network.py",
    "bug": "选完以后没有按曲线重新算货的费用",
    "caught": true,
    "first_failing_test": "tests/test_network.py::test_the_curve_is_used_afterwards_and_the_line_inside"
@@ -223,7 +271,13 @@
    "file": "src/ecomnet/network.py",
    "bug": "转折点按平均价格算，没有按多开的那个仓算",
    "caught": true,
-   "first_failing_test": "tests/test_network.py::test_the_fixed_part_of_the_goods_counts_for_every_warehouse"
+   "first_failing_test": "tests/test_network.py::test_the_monthly_fee_is_paid_for_every_warehouse"
+  },
+  {
+   "file": "src/ecomnet/network.py",
+   "bug": "价格是 0 时就值得开的仓没有列出来",
+   "caught": true,
+   "first_failing_test": "tests/test_network.py::test_between_two_turning_points_nothing_is_better[4]"
   },
   {
    "file": "src/ecomnet/network.py",
@@ -235,7 +289,7 @@
    "file": "src/ecomnet/network.py",
    "bug": "穷举时不许直发",
    "caught": true,
-   "first_failing_test": "tests/test_network.py::test_trying_all_sets_finds_the_same[2]"
+   "first_failing_test": "tests/test_network.py::test_trying_all_sets_finds_the_same[6]"
   },
   {
    "file": "src/ecomnet/network.py",
@@ -263,9 +317,9 @@
   },
   {
    "file": "src/ecomnet/shelf_replay.py",
-   "bug": "换清单时新货当天就到",
+   "bug": "定清单那天新货就到",
    "caught": true,
-   "first_failing_test": "tests/test_shelf_replay.py::test_a_higher_level_is_ordered_and_arrives_later"
+   "first_failing_test": "tests/test_shelf_replay.py::test_goods_of_a_new_list_are_there_on_its_first_day"
   },
   {
    "file": "src/ecomnet/shelf_replay.py",
@@ -293,31 +347,49 @@
   },
   {
    "file": "src/ecomnet/shelf_replay.py",
-   "bug": "掉出清单的商品还算在清单上",
+   "bug": "清单刚定好就当作已经生效",
    "caught": true,
-   "first_failing_test": "tests/test_shelf_replay.py::test_a_product_that_left_the_list_is_sold_off_but_not_ordered_again"
+   "first_failing_test": "tests/test_shelf_replay.py::test_a_product_that_will_leave_the_list_is_not_ordered_again_and_the_rest_goes_back"
+  },
+  {
+   "file": "src/ecomnet/shelf_replay.py",
+   "bug": "掉出清单的货没有退回去",
+   "caught": true,
+   "first_failing_test": "tests/test_shelf_replay.py::test_a_product_that_will_leave_the_list_is_not_ordered_again_and_the_rest_goes_back"
+  },
+  {
+   "file": "src/ecomnet/shelf_replay.py",
+   "bug": "清单换了以后才到的货留在了架上",
+   "caught": true,
+   "first_failing_test": "tests/test_shelf_replay.py::test_goods_that_arrive_after_the_list_has_changed_go_straight_back"
   },
   {
    "file": "src/ecomnet/shelf_replay.py",
    "bug": "库存没有按件数算",
    "caught": true,
-   "first_failing_test": "tests/test_shelf_replay.py::test_unit_days_by_hand"
+   "first_failing_test": "tests/test_shelf_replay.py::test_goods_that_arrive_after_the_list_has_changed_go_straight_back"
   },
   {
    "file": "src/ecomnet/shelf_replay.py",
    "bug": "开仓时装满货架的货也算成后来搬进的",
    "caught": true,
-   "first_failing_test": "tests/test_shelf_replay.py::test_everything_that_is_moved_in_after_the_opening_is_recorded"
+   "first_failing_test": "tests/test_shelf_replay.py::test_units_on_the_way_are_not_ordered_twice"
   },
   {
-   "file": "src/ecomnet/reroute.py",
-   "bug": "入仓运输不看货有多重",
+   "file": "src/ecomnet/shelf_replay.py",
+   "bug": "仓开得早，以前的库存也算进来",
    "caught": true,
-   "first_failing_test": "tests/test_replay.py::test_moving_goods_in_is_paid_by_weight_and_distance"
+   "first_failing_test": "tests/test_shelf_replay.py::test_goods_can_be_counted_from_a_later_day_on"
   },
   {
    "file": "src/ecomnet/replay.py",
    "bug": "8 天也算 7 天内送到",
+   "caught": true,
+   "first_failing_test": "tests/test_replay.py::test_outcome_by_hand"
+  },
+  {
+   "file": "src/ecomnet/replay.py",
+   "bug": "直发的订单也付了第三方仓的收费",
    "caught": true,
    "first_failing_test": "tests/test_replay.py::test_outcome_by_hand"
   },
@@ -371,6 +443,30 @@
   },
   {
    "file": "scripts/common.py",
+   "bug": "清单没有提前定，用了后来的销量",
+   "caught": true,
+   "first_failing_test": "tests/test_steps.py::test_a_list_uses_the_sales_known_when_it_is_fixed_and_leaves_out_near_sellers[2.0-2018-04-17]"
+  },
+  {
+   "file": "scripts/common.py",
+   "bug": "本州卖家的货也进了仓",
+   "caught": true,
+   "first_failing_test": "tests/test_steps.py::test_a_list_uses_the_sales_known_when_it_is_fixed_and_leaves_out_near_sellers[2.0-2018-04-17]"
+  },
+  {
+   "file": "scripts/common.py",
+   "bug": "规划时没有去掉本州卖家的货",
+   "caught": true,
+   "first_failing_test": "tests/test_steps.py::test_an_order_is_stocked_only_in_other_states_than_its_sellers"
+  },
+  {
+   "file": "scripts/common.py",
+   "bug": "清单到生效那天才定，新货晚两周",
+   "caught": true,
+   "first_failing_test": "tests/test_steps.py::test_a_new_list_on_the_opening_day_and_every_first_of_a_month"
+  },
+  {
+   "file": "scripts/common.py",
    "bug": "需求涨了，备货却没有按涨后的计划",
    "caught": true,
    "first_failing_test": "tests/test_steps.py::test_the_size_of_a_warehouse_is_the_share_of_its_states"
@@ -401,6 +497,24 @@
   },
   {
    "file": "scripts/common.py",
+   "bug": "退货没有算运费",
+   "caught": true,
+   "first_failing_test": "tests/test_steps.py::test_goods_that_nobody_buys_cost_money_as_well"
+  },
+  {
+   "file": "scripts/common.py",
+   "bug": "退货的费用没有算进总费用",
+   "caught": true,
+   "first_failing_test": "tests/test_steps.py::test_what_the_warehouses_cost_per_order"
+  },
+  {
+   "file": "scripts/common.py",
+   "bug": "一个月当成四周",
+   "caught": true,
+   "first_failing_test": "tests/test_steps.py::test_costs_can_be_counted_from_a_later_day_on"
+  },
+  {
+   "file": "scripts/common.py",
    "bug": "同一周去同一家取货算了好几次",
    "caught": true,
    "first_failing_test": "tests/test_steps.py::test_a_seller_is_visited_once_a_week"
@@ -409,19 +523,31 @@
    "file": "scripts/common.py",
    "bug": "一年的库存费用算成了一个月的",
    "caught": true,
-   "first_failing_test": "tests/test_steps.py::test_new_products_have_to_be_moved_in_every_month"
+   "first_failing_test": "tests/test_steps.py::test_goods_that_come_and_go_with_the_list_are_paid_every_month"
   },
   {
    "file": "scripts/common.py",
-   "bug": "规划时忘了每月换清单要搬的新货",
+   "bug": "规划时忘了每月换清单要搬的货",
    "caught": true,
-   "first_failing_test": "tests/test_steps.py::test_new_products_have_to_be_moved_in_every_month"
+   "first_failing_test": "tests/test_steps.py::test_goods_that_come_and_go_with_the_list_are_paid_every_month"
+  },
+  {
+   "file": "scripts/common.py",
+   "bug": "规划时按备满的数退货，没有扣掉已经卖掉的",
+   "caught": true,
+   "first_failing_test": "tests/test_steps.py::test_goods_that_come_and_go_with_the_list_are_paid_every_month"
+  },
+  {
+   "file": "scripts/common.py",
+   "bug": "新上清单的商品和两个月前的清单比",
+   "caught": true,
+   "first_failing_test": "tests/test_steps.py::test_goods_that_come_and_go_with_the_list_are_paid_every_month"
   },
   {
    "file": "scripts/common.py",
    "bug": "搬新货的运费没有看仓在哪里",
    "caught": true,
-   "first_failing_test": "tests/test_steps.py::test_new_products_have_to_be_moved_in_every_month"
+   "first_failing_test": "tests/test_steps.py::test_goods_that_come_and_go_with_the_list_are_paid_every_month"
   },
   {
    "file": "scripts/step3_demand.py",
@@ -442,26 +568,44 @@
    "first_failing_test": "tests/test_whole_run.py::test_invented_run[redrawn_weeks_differ]"
   },
   {
-   "file": "scripts/step5_replay.py",
-   "bug": "检验时没有先做第一步",
+   "file": "scripts/step4_network.py",
+   "bug": "说是随机改假设，其实每次都一样",
    "caught": true,
-   "first_failing_test": "tests/test_whole_run.py::test_invented_run[step_one_comes_first]"
+   "first_failing_test": "tests/test_whole_run.py::test_invented_run[solver_checks_passed]"
   },
   {
    "file": "scripts/step5_replay.py",
-   "bug": "检验时忘了仓库的费用",
+   "bug": "检验时没有先做第一步",
    "caught": true,
-   "first_failing_test": "tests/test_whole_run.py::test_invented_run[replayed_plans_add_up]"
+   "first_failing_test": "tests/test_steps.py::test_a_plan_is_judged_order_by_order"
+  },
+  {
+   "file": "scripts/step5_replay.py",
+   "bug": "仓库的费用只摊到能算天数的订单上",
+   "caught": true,
+   "first_failing_test": "tests/test_steps.py::test_costs_are_spread_over_all_orders_of_the_platform"
+  },
+  {
+   "file": "scripts/step5_replay.py",
+   "bug": "不在清单上的商品也算成缺货",
+   "caught": true,
+   "first_failing_test": "tests/test_steps.py::test_goods_are_missing_only_if_they_are_on_the_list"
+  },
+  {
+   "file": "scripts/step5_replay.py",
+   "bug": "检验时忘了货的费用",
+   "caught": true,
+   "first_failing_test": "tests/test_steps.py::test_a_plan_is_judged_order_by_order"
+  },
+  {
+   "file": "scripts/step5_replay.py",
+   "bug": "按月的价格忘了第三方仓的收费",
+   "caught": true,
+   "first_failing_test": "tests/test_steps.py::test_a_plan_is_judged_order_by_order"
   },
   {
    "file": "scripts/step5_replay.py",
    "bug": "第二个仓的价格没有扣掉第一个仓",
-   "caught": true,
-   "first_failing_test": "tests/test_steps.py::test_candidates_for_the_second_warehouse_are_compared_with_the_first"
-  },
-  {
-   "file": "scripts/step5_replay.py",
-   "bug": "看运输变快多少时，混进了别的仓管的州",
    "caught": true,
    "first_failing_test": "tests/test_steps.py::test_candidates_for_the_second_warehouse_are_compared_with_the_first"
   },
@@ -473,21 +617,45 @@
   },
   {
    "file": "scripts/step5_replay.py",
-   "bug": "用了第三方仓，还在付自己的场地费",
+   "bug": "算成了别的卖家做到，挑出来的没有做到",
    "caught": true,
-   "first_failing_test": "tests/test_steps.py::test_a_third_party_by_hand"
+   "first_failing_test": "tests/test_whole_run.py::test_invented_run[step_one_comes_first]"
+  },
+  {
+   "file": "scripts/step5_replay.py",
+   "bug": "换了合同，还在付原来的收费",
+   "caught": true,
+   "first_failing_test": "tests/test_steps.py::test_other_contracts_by_hand"
+  },
+  {
+   "file": "scripts/step5_replay.py",
+   "bug": "缺货没有从开仓第一天累计，只看了最近四周",
+   "caught": true,
+   "first_failing_test": "tests/test_steps.py::test_missing_goods_are_added_up_from_the_opening_on"
+  },
+  {
+   "file": "scripts/step5_replay.py",
+   "bug": "数成了有货的订单",
+   "caught": true,
+   "first_failing_test": "tests/test_steps.py::test_the_product_that_is_missing_most_often"
   },
   {
    "file": "scripts/step6_stress.py",
-   "bug": "单量涨了，场地费没有摊薄",
+   "bug": "多出来的订单落在别的周",
    "caught": true,
-   "first_failing_test": "tests/test_steps.py::test_more_orders_share_the_building_and_a_closed_warehouse_ships_nothing"
+   "first_failing_test": "tests/test_steps.py::test_repeated_orders_stay_in_their_week"
+  },
+  {
+   "file": "scripts/step6_stress.py",
+   "bug": "单量涨了，费用却只摊到原来的单量上",
+   "caught": true,
+   "first_failing_test": "tests/test_whole_run.py::test_invented_run[trouble_changes_what_it_should]"
   },
   {
    "file": "scripts/step6_stress.py",
    "bug": "仓停四周，却量了后面所有的周",
    "caught": true,
-   "first_failing_test": "tests/test_steps.py::test_more_orders_share_the_building_and_a_closed_warehouse_ships_nothing"
+   "first_failing_test": "tests/test_steps.py::test_more_orders_share_the_monthly_fee_and_a_closed_warehouse_ships_nothing"
   },
   {
    "file": "scripts/step6_stress.py",
