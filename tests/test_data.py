@@ -5,6 +5,7 @@ import pytest
 
 import make_fixture
 from ecomnet import data, reroute
+from ecomnet.settings import read_json, save_json
 
 
 def test_every_broken_row_gets_its_reason(con):
@@ -99,28 +100,35 @@ def test_product_sales_window_is_the_90_days_before(con):
     day = pd.Timestamp("2018-04-02")
     inside = raw[(raw.bought_at >= day - pd.Timedelta(days=90)) & (raw.bought_at < day)]
     assert sales.set_index("product_id").units.sort_index().to_dict() == inside.product_id.value_counts().sort_index().to_dict()
-    # weight and position of the sellers, needed to pay for moving goods in
-    where = con.execute("""SELECT i.product_id, z.lat, i.seller_id, p.kg FROM raw_items i JOIN raw_orders o USING (order_id) JOIN raw_sellers s USING (seller_id)
+    # weight, position and state of the sellers, needed to pay for moving goods in and to leave near goods out
+    where = con.execute("""SELECT i.product_id, z.lat, i.seller_id, s.state, p.kg FROM raw_items i JOIN raw_orders o USING (order_id) JOIN raw_sellers s USING (seller_id)
                            JOIN zip_points z ON z.zip = s.zip LEFT JOIN raw_products p USING (product_id) WHERE o.bought_at >= '2018-01-02' AND o.bought_at < '2018-04-02'""").df()
     best = sales.iloc[0]
     mine = where[where.product_id == best.product_id]
-    assert best.lat == pytest.approx(mine.lat.mean()) and best.kg == mine.kg.iloc[0] and best.seller_id == mine.seller_id.min()
+    assert best.lat == pytest.approx(mine.lat.mean()) and best.kg == mine.kg.iloc[0]
+    most_common = lambda values: sorted(values.value_counts().items(), key=lambda pair: (-pair[1], pair[0]))[0][0]      # ties: the first in the alphabet
+    for column, name in (("seller_id", "seller_id"), ("seller_state", "state")):
+        assert sales.set_index("product_id")[column].to_dict() == where.groupby("product_id")[name].agg(most_common).to_dict() and sales[column].nunique() > 5
 
 
-@pytest.mark.parametrize("units", [1, 3])
-def test_popular_products_use_only_past_sales(con, units):
-    """Recompute the list with pandas; an order may never make its own product popular."""
-    flags = data.query(con, "11_popular_orders.sql", min_units=units).set_index("order_id").popular
-    raw = con.execute("SELECT i.order_id, i.product_id, o.bought_at FROM raw_items i JOIN raw_orders o USING (order_id)").df()
+@pytest.mark.parametrize("units, ahead", [(1, 0), (3, 14), (3, 28)])
+def test_popular_products_use_only_what_was_known_when_the_list_was_fixed(con, units, ahead):
+    """Recompute the list of every month with pandas; it is fixed `ahead` days before the month begins. Also the states
+    of the sellers: the first and the last one in the alphabet, so that a warehouse can leave out goods that are near."""
+    rows = data.query(con, "11_popular_orders.sql", min_units=units, days_ahead=ahead).set_index("order_id")
+    raw = con.execute("SELECT i.order_id, i.product_id, i.seller_id, s.state, o.bought_at FROM raw_items i JOIN raw_orders o USING (order_id) JOIN raw_sellers s USING (seller_id)").df()
     raw["month"] = raw.bought_at.dt.to_period("M").dt.start_time
-    expected = {}
+    popular, states = {}, {}
     for month, part in raw.groupby("month"):
-        past = raw[(raw.bought_at < month) & (raw.bought_at >= month - pd.Timedelta(days=90))].product_id.value_counts()
-        popular = set(past[past >= units].index)
-        for order, rows in part.groupby("order_id"):
-            expected[order] = set(rows.product_id) <= popular
-    assert flags.to_dict() == expected
-    assert 0 < flags.mean() < 1
+        fixed = month - pd.Timedelta(days=ahead)
+        past = raw[(raw.bought_at < fixed) & (raw.bought_at >= fixed - pd.Timedelta(days=90))]
+        sold, state = past.product_id.value_counts(), past.groupby("product_id").state.agg(lambda s: sorted(s.value_counts().items(), key=lambda pair: (-pair[1], pair[0]))[0][0])
+        listed = {p: state[p] for p in sold[sold >= units].index}
+        for order, lines in part.groupby("order_id"):
+            popular[order] = set(lines.product_id) <= set(listed)
+            states[order] = sorted(listed[p] for p in lines.product_id if p in listed)
+    assert rows.popular.to_dict() == popular and 0 < rows.popular.mean() < 1
+    assert all((s[0], s[-1]) == (rows.seller_state[o], rows.other_seller_state[o]) for o, s in states.items() if s)
 
 
 def test_periods_do_not_overlap_and_learning_orders_were_known(orders, config):
@@ -182,3 +190,9 @@ def test_slowdown_compares_the_two_windows(con, orders):
     slow = near[(near.handed_at >= "2018-02-01") & (near.handed_at < "2018-03-21")].transit_days.mean()
     normal = near[(near.handed_at >= "2017-06-01") & (near.handed_at < "2017-11-01")].transit_days.mean()
     assert table.times[0] == pytest.approx(slow / normal)
+
+
+def test_results_are_saved_with_six_decimals_and_plain_numbers(tmp_path):
+    """Two decimals would turn 4.748 into 4.75, and the documents would print 4.8."""
+    save_json("x.json", {"price": np.float64(4.7481234567), "count": np.int64(3), "rows": [(1.0000004, None, "a")], "yes": np.bool_(True)}, tmp_path)
+    assert read_json("x.json", tmp_path) == {"price": 4.748123, "count": 3, "rows": [[1.0, None, "a"]], "yes": True}

@@ -95,8 +95,10 @@ def main():
         # the first orders walk through all states, so that every state has learning orders
         state = names[number % 27] if number < 81 else str(rng.choice(names, p=chance / chance.sum()))
         zip_code = by_state[state][int(rng.integers(3))]
-        seller, seller_zip, seller_state = sellers[int(rng.integers(40))]
-        product = f"p{min(int(rng.exponential(25)), 119):03d}"
+        # as in the real data, nearly every product has one seller; one order in twenty comes from somebody else
+        number_of_product = min(int(rng.exponential(25)), 119)
+        seller, seller_zip, seller_state = sellers[int(rng.integers(40)) if rng.random() < 0.05 else number_of_product * 7 % 40]
+        product = f"p{number_of_product:03d}"
         count = 2 if rng.random() < 0.12 else 1
         bought = first + timedelta(seconds=float(rng.random() * (span if number >= 81 else span * 0.5)))
         bought = bought.replace(microsecond=0)

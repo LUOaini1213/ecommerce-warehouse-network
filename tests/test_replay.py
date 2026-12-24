@@ -117,15 +117,15 @@ def test_orders_leave_from_the_warehouse_of_their_state(orders, learned, capital
 
 
 def test_outcome_by_hand():
-    """The first order leaves from the warehouse, the second is shipped by its seller, the third has no warehouse."""
+    """The first order leaves from the warehouse, the second is shipped by its seller, the third has no warehouse.
+    Only the first one costs the fee of the warehouse."""
     orders = pd.DataFrame({"freight": [20.0, 30.0, 40.0]})
     route = {"days": np.array([4.0, 5.0, np.nan]), "freight": np.array([15.0, 22.0, np.nan])}
-    out = replay.outcome(orders, np.array([9.0, 8.0, 7.0]), np.array([True, False, False]), route)
-    assert out.days.tolist() == [4.0, 8.0, 7.0] and out.parcels.tolist() == [15.0, 30.0, 40.0]
-    s = replay.summary(out, 7, building=2.0, stock=1.0)
-    assert (s["avg_days"], s["share_in_time"]) == (round(19 / 3, 4), round(2 / 3, 5)) and s["p90_days"] == 7.8
-    assert s["cost_parts"] == {"parcels": round(85 / 3, 4), "building": 2.0, "stock": 1.0}
-    assert s["cost_per_order"] == pytest.approx(85 / 3 + 3, abs=1e-4)
+    out = replay.outcome(orders, np.array([9.0, 8.0, 7.0]), np.array([True, False, False]), route, fee=12.0)
+    assert out.days.tolist() == [4.0, 8.0, 7.0] and out.parcels.tolist() == [15.0, 30.0, 40.0] and out.fee.tolist() == [12.0, 0.0, 0.0]
+    s = replay.summary(out, 7, trucks=2.0, stock=1.0)
+    assert (s["avg_days"], s["share_in_time"], s["p90_days"]) == pytest.approx((19 / 3, 2 / 3, 7.8))
+    assert s["cost_parts"] == pytest.approx({"parcels": 85 / 3, "fee": 4.0, "trucks": 2.0, "stock": 1.0}) and s["cost_per_order"] == pytest.approx(85 / 3 + 7)
 
 
 def test_moving_goods_in_is_paid_by_weight_and_distance():

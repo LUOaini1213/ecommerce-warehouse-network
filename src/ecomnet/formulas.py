@@ -212,22 +212,3 @@ def local_parcels(orders, place, freight, days, seller_km=60.0, buyer_km=150.0, 
     return {"city": place["state"], "real_parcels": int(real.n.sum()), "planned_parcels": len(planned),
             "real_days": round(float(alike.days.mean()), 2), "planned_days": round(float(planned.days.mean()), 2),
             "real_freight": round(float(alike.freight.mean()), 2), "planned_freight": round(float(planned.freight.mean()), 2)}
-
-
-def origin_check(orders, formula, origin, usual, at_least=10):
-    """Is another origin really as fast, compared with the usual one, as the formula says?
-
-    For every state that received at least `at_least` real parcels from `origin`, compare them with
-    the parcels from `usual` to the same state. A ratio of 0.95 means 5% fewer transport days.
-    """
-    rows = []
-    for state, group in orders[~orders.to_state.isin([origin, usual])].groupby("to_state"):
-        new, old = group[group.from_state == origin], group[group.from_state == usual]
-        if len(new) >= at_least and len(old) >= at_least:
-            rows.append((len(group), len(new), new.transit_days.mean(), old.transit_days.mean(),
-                         formula.predict(new.km, new.same_state, new.zone).mean(),
-                         formula.predict(old.km, old.same_state, old.zone).mean()))
-    weight, parcels, real_new, real_old, guess_new, guess_old = map(np.array, zip(*rows))
-    return {"states": len(rows), "parcels": int(parcels.sum()),
-            "real_ratio": round(float((weight * real_new).sum() / (weight * real_old).sum()), 3),
-            "formula_ratio": round(float((weight * guess_new).sum() / (weight * guess_old).sum()), 3)}

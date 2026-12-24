@@ -1,12 +1,13 @@
--- {day} 以前 90 天里，每种商品卖了几件、平均售价多少、多重、谁在卖、卖家在哪里（坐标的平均）。
--- 绝大多数商品只有一个卖家；有几个的，去取货时只算一个。
+-- {day} 以前 90 天里，每种商品卖了几件、平均售价多少、多重、谁在卖、从哪个州发货、坐标在哪里（几个卖家的平均）。
+-- 绝大多数商品只有一个卖家；有几个的，取卖得最多的卖家和州，一样多就取字母靠前的。
 SELECT i.product_id,
-       count(*)          AS units,
-       avg(i.price)      AS price,
-       max(p.kg)         AS kg,
-       min(i.seller_id)  AS seller_id,
-       avg(z.lat)        AS lat,
-       avg(z.lng)        AS lng
+       count(*)                                    AS units,
+       avg(i.price)                                AS price,
+       max(p.kg)                                   AS kg,
+       mode(i.seller_id ORDER BY i.seller_id)      AS seller_id,
+       mode(s.state ORDER BY s.state)              AS seller_state,
+       avg(z.lat)                                  AS lat,
+       avg(z.lng)                                  AS lng
 FROM raw_items i
 JOIN raw_orders o USING (order_id)
 LEFT JOIN raw_products p USING (product_id)

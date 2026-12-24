@@ -32,10 +32,20 @@ def load_states(path=CONFIG / "states.csv"):
         return list(csv.DictReader(handle))
 
 
+def rounded(value):
+    """Plain Python numbers with six decimals. The documents round once more, so earlier rounding to few decimals
+    could turn 4.748 into 4.75 and then into 4.8."""
+    if isinstance(value, dict):
+        return {key: rounded(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [rounded(item) for item in value]
+    value = value.item() if hasattr(value, "item") else value                # numpy numbers -> plain numbers
+    return round(value, 6) if isinstance(value, float) else value
+
+
 def save_json(name, content, folder=RESULTS):
     folder.mkdir(parents=True, exist_ok=True)
-    text = json.dumps(content, ensure_ascii=False, indent=1, allow_nan=False,
-                      default=lambda value: value.item())   # numpy numbers -> plain numbers
+    text = json.dumps(rounded(content), ensure_ascii=False, indent=1, allow_nan=False)
     (folder / name).write_text(text + "\n", encoding="utf-8", newline="\n")
 
 

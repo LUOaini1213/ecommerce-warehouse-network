@@ -29,8 +29,17 @@ def test_one_product_needs_four_whole_units():
     assert s.found(1.0, np.array([3])) == pytest.approx(0.9197, abs=1e-4)
     assert s.found(1.0, np.array([0])) == 0.0
     # units on the shelf, on average: 4 less the 0, 1, 2, 3 units that are being replaced
+    assert s.on_the_shelf(1.0, np.array([4])) == pytest.approx([0.3679 + 0.7358 + 0.9197 + 0.9810], abs=1e-3)
     assert s.value(1.0, np.array([4])) == pytest.approx(10 * (0.3679 + 0.7358 + 0.9197 + 0.9810), abs=0.01)
-    assert s.value(1.0) == s.value(1.0, np.array([4]))                     # without levels: the cheapest ones
+    assert s.value(1.0) == s.value(1.0, np.array([4])) and s.on_the_shelf(1.0) == s.on_the_shelf(1.0, np.array([4]))     # without levels: the cheapest ones
+
+
+def test_levels_of_different_sizes_are_kept_apart():
+    """The answers are remembered per size. Asking for another size in between must not mix them up."""
+    s, fresh = shelves([40, 7, 3], [10.0, 30.0, 80.0]), lambda size: shelves([40, 7, 3], [10.0, 30.0, 80.0]).cheapest_levels(size).tolist()
+    small, large = fresh(0.1), fresh(1.0)
+    assert small != large and [s.cheapest_levels(size).tolist() for size in (0.1, 1.0, 0.1)] == [small, large, small]
+    assert s.on_the_shelf(0.1).sum() < s.on_the_shelf(1.0).sum()
 
 
 def test_slow_products_need_a_unit_in_every_warehouse():

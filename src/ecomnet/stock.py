@@ -44,12 +44,19 @@ class Shelves:
         self.rate, self.weeks = in_stock_rate, replenish_weeks
         # products that sell equally fast share one row of the demand table
         self.speeds, self.speed = np.unique(self.per_week, return_inverse=True)
+        self.kept = {}
 
     def _table(self, size):
         return demand_table(self.speeds * size * self.weeks)
 
     def cheapest_levels(self, size):
         """Units to keep of every product so that the planned share of orders finds its product."""
+        if size not in self.kept:
+            levels = self._cheapest_levels(size)
+            self.kept[size] = levels, self.on_the_shelf(size, levels)
+        return self.kept[size][0]
+
+    def _cheapest_levels(self, size):
         exactly, up_to = self._table(size)
         steps = useful_units(self.speeds * size * self.weeks)[self.speed]
         product = np.repeat(np.arange(len(steps)), steps)
@@ -66,12 +73,17 @@ class Shelves:
         chance = np.column_stack([np.zeros(len(up_to)), up_to])[self.speed, levels]
         return float((chance * self.per_week).sum() / self.per_week.sum())
 
-    def value(self, size, levels=None):
-        """Average value (reais) of the units on the shelf; with the cheapest levels if none are given."""
-        levels = self.cheapest_levels(size) if levels is None else levels
+    def on_the_shelf(self, size, levels=None):
+        """Average units of every product on the shelf; with the cheapest levels if none are given."""
+        if levels is None:
+            self.cheapest_levels(size)
+            return self.kept[size][1]
         _, up_to = self._table(size)
-        on_shelf = np.cumsum(np.column_stack([np.zeros(len(up_to)), up_to]), axis=1)
-        return float((on_shelf[self.speed, levels] * self.price).sum())
+        return np.cumsum(np.column_stack([np.zeros(len(up_to)), up_to]), axis=1)[self.speed, levels]
+
+    def value(self, size, levels=None):
+        """Average value (reais) of the units on the shelf."""
+        return float(self.on_the_shelf(size, levels) @ self.price)
 
 
 def straight_line(cost, sizes=np.geomspace(0.05, 1.0, 13)):

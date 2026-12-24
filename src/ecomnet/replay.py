@@ -26,20 +26,18 @@ def from_warehouses(orders, serve_by_state, capitals, freight, days, assume):
     return out
 
 
-def outcome(orders, direct_days, leaves, route):
-    """Per order: days and freight if the orders marked in `leaves` go through a warehouse and the rest ships directly."""
-    return pd.DataFrame({"days": np.where(leaves, route["days"], direct_days), "parcels": np.where(leaves, route["freight"], orders.freight.to_numpy())})
+def outcome(orders, direct_days, leaves, route, fee=0.0):
+    """Per order: days, freight and the fee of the warehouse, if the orders marked in `leaves` go through a warehouse
+    and the rest ships directly."""
+    return pd.DataFrame({"days": np.where(leaves, route["days"], direct_days), "parcels": np.where(leaves, route["freight"], orders.freight.to_numpy()),
+                         "fee": np.where(leaves, fee, 0.0)})
 
 
 def summary(result, service_days, **costs):
-    """Averages over all orders and the 90% point of the days. `costs`: what the warehouses cost, in reais per order."""
-    parts = {"parcels": float(result.parcels.mean()), **costs}
-    return {
-        "avg_days": round(float(result.days.mean()), 4), "p90_days": round(float(result.days.quantile(0.9)), 3),
-        "share_in_time": round(float((result.days <= service_days).mean()), 5),
-        "cost_parts": {k: round(v, 4) for k, v in parts.items()},
-        "cost_per_order": round(sum(parts.values()), 4),
-    }
+    """Averages over all orders and the 90% point of the days. `costs`: what else the warehouses cost, in reais per order."""
+    parts = {"parcels": float(result.parcels.mean()), "fee": float(result.fee.mean()), **costs}
+    return {"avg_days": float(result.days.mean()), "p90_days": float(result.days.quantile(0.9)),
+            "share_in_time": float((result.days <= service_days).mean()), "cost_parts": parts, "cost_per_order": sum(parts.values())}
 
 
 def redraw_weeks(week, values, draws=2000, seed=1):
@@ -54,9 +52,9 @@ def redraw_weeks(week, values, draws=2000, seed=1):
     return total[pick].sum(axis=1) / size[pick].sum(axis=1)[:, None]
 
 
-def middle_95(values, digits=3):
+def middle_95(values):
     low, high = np.quantile(values, [0.025, 0.975])
-    return {"low": round(float(low), digits), "high": round(float(high), digits)}
+    return {"low": float(low), "high": float(high)}
 
 
 def slow_factor(km, bands, times):
