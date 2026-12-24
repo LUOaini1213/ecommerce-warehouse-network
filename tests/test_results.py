@@ -26,7 +26,7 @@ def tracked():
     listing = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, encoding="utf-8")
     names = [n for n in listing.stdout.split("\n") if n] if listing.returncode == 0 else []
     if not names:                                          # a plain copy without git
-        names = [p.relative_to(ROOT).as_posix() for p in ROOT.rglob("*") if p.is_file() and not {".venv", "raw", "work", "__pycache__"} & set(p.parts)]
+        names = [p.relative_to(ROOT).as_posix() for p in ROOT.rglob("*") if p.is_file() and not {".venv", "raw", "work", "__pycache__"} & set(p.relative_to(ROOT).parts)]
     return [ROOT / n for n in names]
 
 
@@ -186,7 +186,7 @@ def test_every_warehouse_on_the_map_has_its_own_colour(run):
 def test_no_raw_rows_and_nothing_private(tracked):
     """Real order, product and seller ids are 32 hexadecimal digits; none may be in the repository. No local paths, mails or keys."""
     assert len(tracked) > 40
-    assert not [p for p in tracked if "raw" in p.parts or "work" in p.parts]
+    assert not [p for p in tracked if {"raw", "work"} & set(p.relative_to(ROOT).parts)]
     for path in tracked:
         if path.suffix in {".png"} or not path.exists():
             continue
