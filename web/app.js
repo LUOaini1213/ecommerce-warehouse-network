@@ -1,7 +1,7 @@
 "use strict";
 /* The page only shows numbers computed in Python (web/data.js). No library, no network request. */
 const D = window.DATA;
-const COLOR = { SP: 1, RJ: 2, MG: 3 };                               // a city keeps its colour
+const COLOR = { SP: 1, RJ: 2, MG: 3, RS: 4 };                        // a city keeps its colour
 const color = (code) => (COLOR[code] ? `var(--s${COLOR[code]})` : "var(--rest)");
 const place = Object.fromEntries(D.states.map((s) => [s.code, s]));
 const $ = (id) => document.getElementById(id);
@@ -9,7 +9,7 @@ const one = (v) => v.toFixed(1);
 const two = (v) => v.toFixed(2);
 const percent = (v) => `${Math.round(v * 100)}%`;
 const names = (codes) => codes.map((c) => place[c].city).join("、");
-let price = 20;
+let price = 7;                                                       // just enough for the first warehouse
 
 /* ---------- small helpers ---------- */
 function node(kind, tag, options, children) {
@@ -61,12 +61,12 @@ const choice = () => D.by_price.filter((r) => r.from <= price).pop();
 const plan = () => D.plans[choice().count];
 
 function drawAnswer() {
-  const p = plan(), next = D.by_price.find((r) => r.from > price);
+  const p = plan(), next = D.by_price.find((r) => r.from > price), c = D.contract;
   $("price").value = price;
   $("price").setAttribute("aria-valuetext", `${price} 雷亚尔`);
   $("price-text").textContent = `${price} 雷亚尔`;
   $("answer").textContent = (p.count ? `值得开 ${p.count} 个仓：${names(p.warehouses)}。` : "还不值得开仓，只做第一步。")
-    + (next ? `愿意付到 ${one(next.from)} 以上，才值得${p.count ? "开" : "先开"} ${next.count} 个仓。` : "");
+    + (next ? `愿意付到 ${one(next.from)} 以上，才值得${p.count ? "开" : "先开"} ${next.count} 个仓。` : "再多的仓这里没有算。");
   const base = D.step_one, same = p.count === 0;
   $("tiles").replaceChildren(
     tile("平均送达", two(p.avg_days), "天", same ? "就是第一步的结果" : `▼ 比第一步快 ${two(p.days_saved)} 天`, !same),
@@ -77,23 +77,20 @@ function drawAnswer() {
   fillTable($("ladder"), ["愿意付", wide("开哪些仓"), num("平均送达")], D.by_price.map((r) => ({ now: r === choice(),
     cells: [r.from ? `${one(r.from)} 起` : "不到 " + one(D.by_price[1].from), wide(r.count ? names(D.plans[r.count].warehouses) : "不开仓，只做第一步"), num(`${two(D.plans[r.count].avg_days)} 天`)] })));
 
-  const f = D.first_warehouse, first = place[D.plans[1].warehouses[0]].city, [planned] = D.second_cities;
-  const better = D.second_cities.reduce((a, b) => (b.reais_per_day_last_step < a.reais_per_day_last_step ? b : a));
-  $("third-party").textContent = `这里按自己租场地算。样本里${first}仓每月只发约 ${Math.round(f.parcels_per_month)} 单，场地和固定费摊到每个包裹要 ${Math.round(f.own_building_per_parcel)} 雷亚尔。`
-    + `所以建议先用第三方仓试点：如果每发一件收 ${f.fee} 雷亚尔，每快一天只要 ${one(f.reais_per_day)} 雷亚尔。`;
-  $("second-city").textContent = `先开${first}，把握很大。第二个仓开在哪，把握不大：按当时的数据是${place[planned.city].city}，每快一天要 ${one(planned.reais_per_day_last_step)}；`
-    + (better === planned ? "检验下来也是它最划算。" : `检验下来却是${place[better.city].city}更划算，只要 ${one(better.reais_per_day_last_step)}。`);
+  const first = D.plans[1], home = place[first.warehouses[0]].city;
+  $("contract").textContent = `按第三方仓算：每发一个包裹收 ${c.fee} 雷亚尔，存放、拣货、打包都算在内。每个仓只放畅销品，也就是过去 90 天卖出至少 ${c.min_units} 件、卖家又在外州的商品。`;
+  $("own-site").textContent = `自己租场地要贵得多：每月 ${c.own_site_month.toLocaleString("en-US")} 雷亚尔，而${home}仓在样本里每月只发约 ${Math.round(c.parcels_per_month)} 个包裹。这样每快一天要 ${one(c.own_site_reais_per_day)} 雷亚尔，第三方仓是 ${one(first.reais_per_day)}。`;
 
   $("serve-card").hidden = same;
   if (!same) {
     const states = (w) => D.states.filter((s) => p.serve[s.code] === w).map((s) => s.name).join("、");
     fillTable($("serve"), ["仓", wide("管哪些州"), num("占全国订单"), num("第一步"), num("开仓后")], p.warehouses.map((w) => {
-      const c = p.customers[w];
-      return { cells: [{ text: place[w].city, class: "city", swatch: color(w) }, wide(states(w)), num(percent(c.share)), num(`${one(c.step_one.avg_days)} 天`), num(`${one(c.with_warehouse.avg_days)} 天`)] };
+      const g = p.customers[w];
+      return { cells: [{ text: place[w].city, class: "city", swatch: color(w) }, wide(states(w)), num(percent(g.share)), num(`${one(g.step_one.avg_days)} 天`), num(`${one(g.with_warehouse.avg_days)} 天`)] };
     }));
     const orders = p.warehouses.reduce((sum, w) => sum + p.customers[w].share, 0);
     const through = p.warehouses.reduce((sum, w) => sum + p.customers[w].share * p.customers[w].through, 0) / orders;
-    $("through").textContent = `这些州里有 ${percent(through)} 的订单真的从仓里发出：商品是畅销品，而且当时架上有货。其余的照旧由卖家直发。天数是这些州全部订单的平均。`;
+    $("through").textContent = `天数是这些州全部订单的平均。其中只有 ${percent(through)} 真的从仓里发出：商品在仓里的清单上，而且当时架上有货。这些包裹平均快 ${one(p.days_saved_per_parcel)} 天，多花约 ${Math.round(p.extra_cost_per_parcel)} 雷亚尔。其余的照旧由卖家直发。`;
   }
   drawMap(p);
   drawStress(p);
@@ -118,7 +115,7 @@ function drawMap(p) {
       svg("circle", { cx: MAP.x(s.lng), cy: MAP.y(s.lat), r: 2.6 * unit, fill: color(w.code) }));
   }
   for (const code of p.warehouses) {
-    const w = place[code], left = code !== "RJ";                     // Rio's label stands over the sea, the others on land
+    const w = place[code], left = code === "SP" || code === "MG";    // labels of the coast stand over the sea, the others on land
     root.append(svg("circle", { cx: MAP.x(w.lng), cy: MAP.y(w.lat), r: 7 * unit, fill: color(code), stroke: "var(--surface)", "stroke-width": 2 * unit }),
       svg("text", { class: "halo", x: MAP.x(w.lng) + (left ? -11 : 11) * unit, y: MAP.y(w.lat) + 5 * unit, "text-anchor": left ? "end" : "start", "font-size": 13 * unit, "font-weight": 700, "stroke-width": 4 * unit, text: w.city }));
   }
@@ -170,7 +167,7 @@ function drawStress(p) {
 function start() {
   $("test-orders").textContent = D.test_orders.toLocaleString("en-US");
   $("price").max = D.highest_price;
-  $("ticks").replaceChildren(...Array.from({ length: D.highest_price / 10 + 1 }, (_, i) => html("span", { text: i * 10 })));
+  $("ticks").replaceChildren(...Array.from({ length: D.highest_price / 5 + 1 }, (_, i) => html("span", { text: i * 5 })));
   $("price").addEventListener("input", (e) => { price = Number(e.target.value); drawAnswer(); });
   drawFirst();
   drawAnswer();
