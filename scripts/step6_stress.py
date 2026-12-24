@@ -27,10 +27,19 @@ def slowdown(case):
 def judge(held, route, rows, leaves, direct_days, costs):
     """Step one against step one plus warehouses for the usable orders in `rows` (an order can count twice)."""
     part, limit = held.test.iloc[rows], held.assume["service_days"]
-    result = replay.outcome(part, direct_days[rows], leaves, {k: v[rows] for k, v in route.items()})
-    extra = float((result.parcels - part.freight.to_numpy()).mean()) + sum(costs.values())
+    result = replay.outcome(part, direct_days[rows], leaves, {k: v[rows] for k, v in route.items()}, held.assume["fee_per_parcel"])
+    extra = float((result.parcels + result.fee - part.freight.to_numpy()).mean()) + sum(costs.values())
     return {"step_one_days": float(direct_days[rows].mean()), "step_one_in_time": float((direct_days[rows] <= limit).mean()),
             "avg_days": float(result.days.mean()), "share_in_time": float((result.days <= limit).mean()), "extra_cost": extra}
+
+
+def repeat_some(day, rng):
+    """30% more orders: random orders come a second time, at another moment of the same week. Returns the days in
+    time order and the number of the order that comes on each of them."""
+    again = np.flatnonzero(rng.random(len(day)) < MORE)
+    when = np.r_[day, 7 * (day[again] // 7) + rng.uniform(0, 7, len(again))]
+    order = np.argsort(when, kind="stable")
+    return when[order], np.r_[np.arange(len(day)), again][order]
 
 
 def run(held, step, table, slower):
@@ -40,7 +49,7 @@ def run(held, step, table, slower):
     row_of[held.place] = np.arange(len(test))
     route = replay.from_warehouses(test, serve, case.capitals, case.freight, case.days, a)
     shop = Shop(case.world, a, serve, case.share, held.first, held.end)
-    cost = lambda shop, goods, more=1.0: shop.costs(goods, step["blocks"], held.monthly_orders * more)
+    cost = lambda shop, goods, more=1.0: shop.costs(goods, held.monthly_orders * more)
     everyone = np.arange(len(test))
 
     # normal weeks
@@ -52,10 +61,8 @@ def run(held, step, table, slower):
     day = np.array([d for d, _ in held.orders])
     for repeat in range(REPEATS):
         rng = np.random.default_rng([20180402, repeat])
-        again = np.flatnonzero(rng.random(len(day)) < MORE)
-        when = np.r_[day, 7 * (day[again] // 7) + rng.uniform(0, 7, len(again))]
-        number = np.r_[np.arange(len(day)), again][np.argsort(when, kind="stable")]
-        found, _, goods = larger.play(held.states[number], [(t, held.orders[i][1]) for t, i in zip(np.sort(when, kind="stable"), number)])
+        when, number = repeat_some(day, rng)
+        found, _, goods = larger.play(held.states[number], [(t, held.orders[i][1]) for t, i in zip(when, number)])
         usable = row_of[number] >= 0
         out["需求涨三成"].append(judge(held, route, row_of[number][usable], found[usable], held.step_one, cost(larger, goods, 1 + MORE)))
 
@@ -84,10 +91,10 @@ def shorten(cases):
     for name, rows in cases.items():
         saved = np.array([r["step_one_days"] - r["avg_days"] for r in rows])
         mean = {k: float(np.mean([r[k] for r in rows])) for k in rows[0]}
-        out[name] = {"step_one": {"avg_days": round(mean["step_one_days"], 3), "share_in_time": round(mean["step_one_in_time"], 4)},
-                     "with_warehouses": {"avg_days": round(mean["avg_days"], 3), "share_in_time": round(mean["share_in_time"], 4)},
-                     "days_saved": round(float(saved.mean()), 4), "extra_cost": round(mean["extra_cost"], 4),
-                     **({"days_saved_lowest": round(float(saved.min()), 4), "days_saved_highest": round(float(saved.max()), 4)} if len(rows) > 1 else {})}
+        out[name] = {"step_one": {"avg_days": mean["step_one_days"], "share_in_time": mean["step_one_in_time"]},
+                     "with_warehouses": {"avg_days": mean["avg_days"], "share_in_time": mean["share_in_time"]},
+                     "days_saved": float(saved.mean()), "extra_cost": mean["extra_cost"],
+                     **({"days_saved_lowest": float(saved.min()), "days_saved_highest": float(saved.max())} if len(rows) > 1 else {})}
     return out
 
 
@@ -101,13 +108,13 @@ def main():
         results[count] = shorten(cases)
     save_json("stress.json", {
         "repeats": REPEATS, "busiest": busiest,
-        "slower_by_distance": [{"km_from": int(r.km_from), "times": round(float(r.times), 3)} for r in table.itertuples()],
-        "new_stock_slower": round(slower, 3), "in_stock_when_new_stock_is_late": {k: round(v, 4) for k, v in in_stock.items()},
+        "slower_by_distance": [{"km_from": int(r.km_from), "times": r.times} for r in table.itertuples()],
+        "new_stock_slower": slower, "in_stock_when_new_stock_is_late": in_stock,
         "results": results,
     })
     for count, cases in results.items():
         for name, r in cases.items():
-            print(count, name, r)
+            print(count, name, f"{r['step_one']['avg_days']:.3f} -> {r['with_warehouses']['avg_days']:.3f} days, extra {r['extra_cost']:.3f}")
     print("seconds", round(time.time() - began, 1))
 
 

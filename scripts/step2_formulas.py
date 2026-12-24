@@ -60,24 +60,24 @@ def main():
     freight_guess = freight.predict(test.km, test.same_state, test.kg, test["items"])
     days_guess = days.predict(test.km, test.same_state, test.zone)
     planned = [formulas.local_parcels(test, place, freight, days) for place in capitals]
+    slower = lambda fitted: round(fitted.zone_level["里约热内卢州"] / fitted.zone_level["米纳斯吉拉斯州"] - 1, 4)
     results = {
         "freight": {k: round(v, 4) for k, v in asdict(freight).items()},
         "freight_share_that_depends_on_distance": round(distance_share(freight, learn), 4),
         "days": {"power": round(days.power, 4), "same_state": round(days.same_state, 4),
                  "zone_level": {k: round(v, 4) for k, v in days.zone_level.items()},
                  "days_when_distance_halves": round(0.5 ** days.power, 4)},
+        "rio_slower_than_minas_at_the_same_distance": {"learning": slower(days), "held_out": slower(formulas.fit_days(test))},
         "freight_errors": compare(learn, test, "freight", freight_guess),
         "days_errors": compare(learn, test, "transit_days", days_guess),
         "local_check": local_deliveries(learn, test, days),
         "planned_against_real_local_parcels": [row for row in planned if row],
-        "rio_as_origin": formulas.origin_check(test, days, "RJ", "SP"),
     }
     save_json("formulas.json", results)
     print("freight:", freight)
     print("days:", days)
     for row in results["planned_against_real_local_parcels"]:
         print(row)
-    print("Rio as origin:", results["rio_as_origin"])
 
 
 if __name__ == "__main__":

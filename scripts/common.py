@@ -13,6 +13,11 @@ FIRST_WEEK, LAST_WEEK = "2017-01-02", "2018-08-13"   # full weeks only; later we
 OPENING_WEEKS = 13                                   # trial of the shelves before the decision day
 
 
+def days_ahead(assume):
+    """A list is fixed this many days before it comes into force, because new goods need so long to arrive."""
+    return round(7 * assume["replenish_weeks"])
+
+
 class World:
     """All real data, and look-ups that only use what was known on a given day."""
 
@@ -31,25 +36,41 @@ class World:
         rows = data.query(self.con, "09_weekly_demand.sql")
         return demand.weekly_table(rows, [s["state"] for s in self.states], FIRST_WEEK, LAST_WEEK)
 
-    def popular(self, min_units):
-        """order_id -> every product of the order was on the list of its month."""
-        if ("popular", min_units) not in self.kept:
-            rows = data.query(self.con, "11_popular_orders.sql", min_units=min_units)
-            self.kept["popular", min_units] = rows.set_index("order_id").popular
-        return self.kept["popular", min_units]
-
-    def stocked(self, orders, min_units):
-        return orders.order_id.map(self.popular(min_units)).fillna(False).to_numpy(dtype=bool)
-
-    def list_of(self, day, assume):
-        """Products worth stocking on this day, and the shelves for them."""
-        key = ("list", str(day), assume["popular_min_units"], assume["in_stock_rate"], assume["replenish_weeks"])
+    def stocked(self, orders, assume):
+        """Orders x places: would a warehouse there stock every product of the order? All of them must be on the
+        list of that month, and none of their sellers may sit in the state of the warehouse."""
+        key = ("popular", assume["popular_min_units"], days_ahead(assume))
         if key not in self.kept:
+            rows = data.query(self.con, "11_popular_orders.sql", min_units=key[1], days_ahead=key[2]).set_index("order_id")
+            column = {state: number for number, state in enumerate(self.places)}
+            for name in ("seller_state", "other_seller_state"):
+                rows[name] = rows[name].map(column).fillna(-1).astype(int)
+            self.kept[key] = rows.astype(int)
+        rows, column = self.kept[key].reindex(orders.order_id, fill_value=0), np.arange(len(self.places))
+        near = [rows[name].to_numpy()[:, None] == column for name in ("seller_state", "other_seller_state")]
+        return (rows.popular.to_numpy() == 1)[:, None] & ~near[0] & ~near[1]
+
+    def sales_before(self, day):
+        """What every product sold in the 90 days before this day, and the states of the sellers."""
+        if ("sales", day) not in self.kept:
             sold = data.query(self.con, "10_product_sales.sql", day=day)
             known = ["kg", "lat", "lng"]                          # a few products lack a weight or a known post code
             sold[known] = sold[known].fillna(sold[known].median())
-            sold = sold[sold.units >= assume["popular_min_units"]].reset_index(drop=True)
-            self.kept[key] = sold, stock.Shelves(sold.units, sold.price, assume["in_stock_rate"], assume["replenish_weeks"])
+            self.kept["sales", day] = sold, set(sold.seller_state)
+        return self.kept["sales", day]
+
+    def list_of(self, first_day, assume, place):
+        """Products that a warehouse in the state `place` stocks from `first_day` on, and the shelves for them.
+
+        The list is fixed early enough for new goods to arrive in time, so it only uses the sales known by then.
+        Goods of sellers in the same state are left out: they are near these customers without a warehouse."""
+        fixed = str((pd.Timestamp(first_day) - pd.Timedelta(days=days_ahead(assume))).date())
+        sold, states = self.sales_before(fixed)
+        place = place if place in states else None                # states without sellers share one list
+        key = ("list", fixed, place, assume["popular_min_units"], assume["in_stock_rate"], assume["replenish_weeks"])
+        if key not in self.kept:
+            goods = sold[(sold.units >= assume["popular_min_units"]) & (sold.seller_state != place)].reset_index(drop=True)
+            self.kept[key] = goods, stock.Shelves(goods.units, goods.price, assume["in_stock_rate"], assume["replenish_weeks"])
         return self.kept[key]
 
     def order_list(self, first, end):
@@ -92,22 +113,23 @@ class Case:
     def tables(self, assume, leaves=None):
         """What a warehouse changes for an average order; `leaves` replaces the planned in-stock rate."""
         used = {**assume, "in_stock_rate": assume["in_stock_rate"] if leaves is None else leaves}
-        return network.averages(self.learn, self.world.stocked(self.learn, assume["popular_min_units"]), self.moved, self.places, used)
+        return network.averages(self.learn, self.world.stocked(self.learn, assume), self.moved, self.places, used)
 
     def goods(self, assume):
         """Reais per month for the goods of a warehouse, depending on its size, one number per place: the money
-        tied up on the shelves, and moving in the products that are new on the list every month, whether they
-        will be sold or not. Returns the exact curve and the straight line for the programme."""
+        tied up on the shelves, moving in the products that are new on the list every month, and sending back
+        what is left of those that dropped out. Returns the exact curve and the straight line for the programme."""
         key = tuple(assume[k] for k in ("popular_min_units", "in_stock_rate", "replenish_weeks", "holding_rate_year", "shared_truck_tonne_km", "handling_per_unit"))
         if key not in self.kept:
-            goods, shelves = self.world.list_of(self.day.date(), assume)
-            month_ago, _ = self.world.list_of((self.day - pd.DateOffset(months=1)).date(), assume)
-            new = ~goods.product_id.isin(month_ago.product_id).to_numpy()
-            per_unit = np.column_stack([reroute.moving_in(goods[new], place, assume) for place in self.capitals]) + assume["handling_per_unit"]
+            month_ago, rows = self.day - pd.DateOffset(months=1), []
+            for place in self.capitals:
+                (now, shelves), (before, old) = (self.world.list_of(day, assume, place["state"]) for day in (self.day, month_ago))
+                moving = lambda goods, stay: np.where(goods.product_id.isin(stay.product_id), 0.0, reroute.moving_in(goods, place, assume) + assume["handling_per_unit"])
+                rows.append((shelves, old, moving(now, before), moving(before, now)))
 
             def curve(size):
-                levels = shelves.cheapest_levels(size)
-                return shelves.value(size, levels) * assume["holding_rate_year"] / 12.0 + levels[new] @ per_unit
+                return np.array([shelves.value(size) * assume["holding_rate_year"] / 12.0 + shelves.cheapest_levels(size) @ moving_in + old.on_the_shelf(size) @ moving_out
+                                 for shelves, old, moving_in, moving_out in rows])
             self.kept[key] = curve, stock.straight_line(curve)
         return self.kept[key]
 
@@ -132,14 +154,15 @@ class Shop:
 
     serve   state -> its warehouse, or None if it ships directly
     share   state -> its forecast share of the country's orders; fixes how large each warehouse is planned
+    since   costs are only counted from this day on, if the warehouses have been open for longer
     times   the shelves are planned for so many times the orders (stress test)
     slower  new stock takes so many times as long to arrive (stress test)
     """
 
-    def __init__(self, world, assume, serve, share, first, end, times=1.0, slower=1.0):
+    def __init__(self, world, assume, serve, share, first, end, since=None, times=1.0, slower=1.0):
         self.world, self.assume, self.serve = world, assume, serve
         self.first, self.end = pd.Timestamp(first), pd.Timestamp(end)
-        self.days = (self.end - self.first).days
+        self.days, self.since = (self.end - self.first).days, (pd.Timestamp(since or first) - self.first).days
         self.lead = 7.0 * assume["replenish_weeks"] * slower
         self.sizes = {w: times * sum(share[s] for s in share if serve[s] == w) for w in sorted({w for w in serve.values() if w})}
         self.lists, self.goods = self.monthly_lists()
@@ -147,15 +170,17 @@ class Shop:
         self.truck = {w: dict(zip(self.goods.index, reroute.moving_in(self.goods, place[w], assume))) for w in self.sizes}
 
     def monthly_lists(self):
-        """Opening day and the first day of every later month: products and units to keep, per warehouse.
-        Also one table with price, weight and seller of every product, as on its first list."""
+        """Per warehouse the list of the opening day and of the first day of every later month: when it is fixed,
+        when it starts, products and units to keep. Also one table with price, weight and seller of every product,
+        as on its first list."""
         months = [d for d in pd.date_range(self.first, self.end, freq="MS") if self.first < d < self.end]
         lists, tables = {w: [] for w in self.sizes}, []
         for day in [self.first, *months]:
-            goods, shelves = self.world.list_of(day.date(), self.assume)
-            tables.append(goods)
+            start = (day - self.first).days
             for w, size in self.sizes.items():
-                lists[w].append(((day - self.first).days, dict(zip(goods.product_id, shelves.cheapest_levels(size).tolist()))))
+                goods, shelves = self.world.list_of(day.date(), self.assume, w)
+                tables.append(goods)
+                lists[w].append((max(0, start - days_ahead(self.assume)), start, dict(zip(goods.product_id, shelves.cheapest_levels(size).tolist()))))
         return lists, pd.concat(tables).drop_duplicates("product_id").set_index("product_id")
 
     def play(self, states, orders, closed=None):
@@ -168,33 +193,35 @@ class Shop:
         for w in self.sizes:
             mine = np.flatnonzero(where == w)
             shut = closed[1:] if closed is not None and closed[0] == w else None
-            played = shelf_replay.play([orders[i] for i in mine], self.lists[w], self.lead, self.days, shut)
+            played = shelf_replay.play([orders[i] for i in mine], self.lists[w], self.lead, self.days, shut, self.since)
             found[mine], listed[mine] = played.found, played.listed
-            opening, moved_in = self.lists[w][0][1], sum(n for _, _, n in played.arrivals)
+            truck, handling, opening = self.truck[w], self.assume["handling_per_unit"], self.lists[w][0][2]
+            count = lambda moves: sum(n for _, _, n in moves)
             goods[w] = {
-                "value": worth(played.unit_days) / self.days, "value_on_the_last_day": worth(played.left),
-                "value_not_on_the_list": worth({p: n for p, n in played.left.items() if p not in played.level}),
-                "units_sold": sum(opening.values()) + moved_in - sum(played.left.values()), "units_moved_in": moved_in,
-                "kg_moved_in": sum(n * kg[p] for _, p, n in played.arrivals), "trucks": sum(n * self.truck[w][p] for _, p, n in played.arrivals),
+                "value": worth(played.unit_days) / (self.days - self.since), "value_on_the_last_day": worth(played.left),
+                "units_opening": sum(opening.values()), "units_moved_in": count(played.arrivals), "units_sent_back": count(played.sent_back),
+                "units_sold": played.sold, "units_left": sum(played.left.values()),
+                "kg_moved_in": sum(n * kg[p] for _, p, n in played.arrivals), "trucks": sum(n * truck[p] for _, p, n in played.arrivals),
+                "sending_back": sum(n * (truck[p] + handling) for _, p, n in played.sent_back),
                 "pick_ups": len({(int(day // 7), seller[p]) for day, p, _ in played.arrivals}),     # one stop per seller and week
-                "opening": sum(n * (self.truck[w][p] + self.assume["handling_per_unit"]) for p, n in opening.items()),
+                "opening": sum(n * (truck[p] + handling) for p, n in opening.items()),
             }
         return found, listed, goods
 
     def leaving_the_list(self):
         """Average share of the listed products that are no longer listed in the next month."""
-        lists = [set(products) for _, products in next(iter(self.lists.values()))]
+        lists = [set(products) for _, _, products in next(iter(self.lists.values()))]
         return float(np.mean([len(old - new) / len(old) for old, new in zip(lists, lists[1:])]))
 
-    def costs(self, goods, blocks, monthly_orders):
-        """What the warehouses cost, in reais per order of the country. Trucks and receiving are paid for every
-        unit that was moved in after the opening day, sold or not. Filling the shelves for the first time is a
-        one-off (`opening`) and is reported separately."""
-        a, months = self.assume, self.days / 7 / network.WEEKS_PER_MONTH
+    def costs(self, goods, monthly_orders):
+        """What the warehouses cost besides the fee per parcel, in reais per order of the country. Trucks and receiving
+        are paid for every unit that was moved in after the opening day, sold or not, and once more for what goes back.
+        Filling the shelves for the first time is a one-off (`opening`) and is reported separately."""
+        a, months = self.assume, (self.days - self.since) / 7 / network.WEEKS_PER_MONTH
+        total = lambda key: sum(g[key] for g in goods.values())
         month = {
-            "trucks": sum(g["trucks"] for g in goods.values()) / months,
-            "handling": sum(g["units_moved_in"] for g in goods.values()) * a["handling_per_unit"] / months,
-            "building": sum(a["site_fee_month"] + blocks[w] * a["block_rent_month"] for w in goods),
-            "stock": sum(g["value"] for g in goods.values()) * a["holding_rate_year"] / 12.0,
+            "trucks": total("trucks") / months, "handling": total("units_moved_in") * a["handling_per_unit"] / months,
+            "sending_back": total("sending_back") / months, "stock": total("value") * a["holding_rate_year"] / 12.0,
+            "monthly_fee": len(goods) * a["monthly_fee"],
         }
         return {name: float(reais / monthly_orders) for name, reais in month.items()}

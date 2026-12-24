@@ -23,6 +23,10 @@
   },
   "days_when_distance_halves": 0.8428
  },
+ "rio_slower_than_minas_at_the_same_distance": {
+  "learning": 0.3437,
+  "held_out": 0.2602
+ },
  "freight_errors": [
   {
    "method": "所有线路用同一个中位数",
@@ -191,11 +195,5 @@
    "real_freight": 13.36,
    "planned_freight": 16.25
   }
- ],
- "rio_as_origin": {
-  "states": 14,
-  "parcels": 637,
-  "real_ratio": 0.972,
-  "formula_ratio": 1.017
- }
+ ]
 }

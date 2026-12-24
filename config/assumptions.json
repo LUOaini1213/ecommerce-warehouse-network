@@ -11,46 +11,36 @@
   "note": "汇报时用的界线：几天以内送到。只用来描述结果，不影响选仓。"
  },
  "price_of_speed": {
-  "highest": 30,
+  "highest": 15,
   "largest": 4,
-  "on_the_page": 40,
-  "note": "为全国每单平均快一天愿意多付的钱（雷亚尔）。选仓时从 0 试到 highest，最多看到 4 个仓；网页上可以拖到 on_the_page。"
+  "note": "为全国每单平均快一天愿意多付的钱（雷亚尔）。选仓时和网页上都从 0 试到 highest，最多看到 4 个仓。"
  },
  "assumptions": {
-  "site_fee_month": {
-   "name": "每个仓每月的固定费（不论大小）",
-   "unit": "雷亚尔/月",
-   "base": 6000,
-   "low": 1000,
-   "high": 60000,
-   "why": "主管、系统、安保和起步水电。没有公开数字可查，完全是假设，所以变动范围放得最大。",
+  "fee_per_parcel": {
+   "name": "第三方仓每发一个包裹的收费",
+   "unit": "雷亚尔",
+   "base": 20.0,
+   "low": 10.0,
+   "high": 40.0,
+   "why": "存放、拣货、打包都算在内的全包价。没有公开报价可查，完全是假设，所以变动范围放得大。",
    "source": null
   },
-  "block_rent_month": {
-   "name": "每块场地的租金（500 平方米）",
+  "monthly_fee": {
+   "name": "第三方仓每月另收的固定费",
    "unit": "雷亚尔/月",
-   "base": 9000,
-   "low": 4500,
-   "high": 27000,
-   "why": "2018 年底高标准物流园区平均要价每平方米 18.22 雷亚尔，500 平方米约 9,100。每个仓至少租一块。",
-   "source": "https://setcesp.org.br/direspecialidade/logistica/mercado-de-condominios-logisticos-se-recupera-em-2018-e-otimismo-segue-neste-ano/"
-  },
-  "block_orders_week": {
-   "name": "每块场地每周最多处理的订单数",
-   "unit": "单/周",
-   "base": 2000,
-   "low": 1000,
-   "high": 4000,
-   "why": "平均每天约 290 单。单量更大时按比例加租。",
+   "base": 0,
+   "low": 0,
+   "high": 3000,
+   "why": "有的仓有最低月费。基准假设没有。",
    "source": null
   },
   "handling_per_unit": {
-   "name": "每件货收货和上架的费用",
+   "name": "每件货收货上架或退回的费用",
    "unit": "雷亚尔/件",
    "base": 2.0,
    "low": 0.0,
    "high": 6.0,
-   "why": "搬进仓的每一件都要算，不管后来有没有卖掉。拣货打包原来由卖家做，假设两边成本相同，互相抵消。",
+   "why": "搬进仓的和退回卖家的每一件都要算，不管后来有没有卖掉。",
    "source": null
   },
   "shared_truck_tonne_km": {
@@ -59,7 +49,7 @@
    "base": 3.3,
    "low": 0.6,
    "high": 6.6,
-   "why": "搬进仓的货少，装不满一辆车，所以拼车。没有查到公开的拼车运价。2018 年 11 月官方最低运价是每公里每轴 1.05 到 1.28 雷亚尔（100 到 400 公里），三轴货车约 3.3；假设拼车相当于一辆车只装 1 吨。",
+   "why": "搬进仓和退回的货都少，装不满一辆车，所以拼车。没有查到公开的拼车运价。2018 年 11 月官方最低运价是每公里每轴 1.05 到 1.28 雷亚尔（100 到 400 公里），三轴货车约 3.3；假设拼车相当于一辆车只装 1 吨。",
    "source": "https://www.legisweb.com.br/legislacao/?id=369550"
   },
   "warehouse_dispatch_days": {
@@ -80,15 +70,6 @@
    "why": "数据里约 98% 的包裹在周一到周五交给承运商，周末备好的货周一才交出去。没有考虑节假日。",
    "source": null
   },
-  "capacity_headroom": {
-   "name": "规划时给处理能力留的余量",
-   "unit": "倍",
-   "base": 1.2,
-   "low": 1.0,
-   "high": 1.5,
-   "why": "平均周单量乘 1.2 以后，仍不超过租下的处理能力。",
-   "source": null
-  },
   "in_stock_rate": {
    "name": "计划的有货率（决定备多少货）",
    "unit": "比例",
@@ -104,7 +85,7 @@
    "base": 2.0,
    "low": 1.0,
    "high": 4.0,
-   "why": "从发现要补货到货上架，包括等每周一趟的车。",
+   "why": "从发现要补货到货上架，包括等每周一趟的车。清单也提前这么久定好。",
    "source": null
   },
   "holding_rate_year": {
@@ -113,17 +94,24 @@
    "base": 0.25,
    "low": 0.1,
    "high": 0.4,
-   "why": "资金占用、损耗和过时。场地费已经单独算，不在里面。",
+   "why": "资金占用、损耗和过时。存放费已经算在第三方仓的收费里，不在这里面。",
    "source": null
   },
   "popular_min_units": {
-   "name": "畅销品的门槛（过去 90 天卖出的件数）",
+   "name": "畅销品的门槛（定清单以前 90 天全国卖出的件数）",
    "unit": "件",
-   "base": 3,
+   "base": 10,
    "low": 1,
-   "high": 5,
-   "why": "卖得太少的商品提前放进仓里，多半会变成积压。",
+   "high": 20,
+   "why": "按包裹收费时，清单越短，每快一天越便宜。再放宽到 10 件以下，多出来的每一天比在圣保罗再开一个仓还贵（用决策日的数据算）。",
    "source": null
   }
+ },
+ "own_site": {
+  "name": "自己租场地，每月的固定费用",
+  "unit": "雷亚尔/月",
+  "month": 15000,
+  "why": "只用来和第三方仓比较。租金 9,000：2018 年底高标准物流园区平均要价每平方米 18.22 雷亚尔，按 500 平方米算。另加主管、系统、安保和水电 6,000，是假设。",
+  "source": "https://setcesp.org.br/direspecialidade/logistica/mercado-de-condominios-logisticos-se-recupera-em-2018-e-otimismo-segue-neste-ano/"
  }
 }

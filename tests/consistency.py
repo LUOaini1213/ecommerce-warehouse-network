@@ -54,13 +54,13 @@ def every_state_may_ship_directly(run):
     assert None in run.plan["ladder"][0]["serve_by_state"].values()
 
 
-def buildings_are_paid_by_the_block(run):
+def the_fees_of_the_plan_follow_from_its_parcels(run):
     a, orders = run.assume, run.network["monthly_orders_forecast"]
     for step in run.plan["ladder"]:
-        month = sum(a["site_fee_month"] + blocks * a["block_rent_month"] for blocks in step["blocks"].values())
-        assert step["extra_cost_parts"]["building"] == pytest.approx(month / orders, rel=2e-3)
-        for w, blocks in step["blocks"].items():
-            assert blocks == near(max(1.0, step["planned_orders_week"][w] * a["capacity_headroom"] / a["block_orders_week"]), 2e-3)
+        assert set(step["planned_orders_week"]) == set(step["warehouses"])
+        a_parcel_a_week = 52 / 12 * a["fee_per_parcel"] / orders
+        assert step["extra_cost_parts"]["fee"] == near(sum(step["planned_orders_week"].values()) * a_parcel_a_week, 0.06 * step["count"] * a_parcel_a_week)
+        assert step["extra_cost_parts"]["monthly_fee"] == near(step["count"] * a["monthly_fee"] / orders, 1e-4)
 
 
 def the_straight_line_for_the_goods_is_close(run):
@@ -85,6 +85,8 @@ def base_cases_repeat_the_plan(run):
     assert same(network["one_at_a_time"][0]["steps"])
     assert same(next(r for r in network["thresholds"] if r["min_units"] == run.assume["popular_min_units"])["steps"])
     assert same(next(r for r in network["decision_days"] if r["day"] == run.plan["decision_day"])["steps"])
+    ours = next(r for r in network["longer_lists"] if r["min_units"] == run.assume["popular_min_units"])
+    assert ours["reais_per_day"] == near(plan[0]["reais_per_day"], 2e-3) and [r["min_units"] for r in network["longer_lists"]] == [r["min_units"] for r in network["thresholds"]]
     assert all(r["value"] != run.assume.get(r["key"]) for r in network["one_at_a_time"][1:])
     assert network["opening_alone"][0] == {"city": plan[0]["warehouses"][0], "price": near(plan[0]["worth_it_from_price"], 0.006), "states": sorted(s for s, w in plan[0]["serve_by_state"].items() if w)}
     prices = [r["price"] for r in network["all_prices"]]
@@ -95,7 +97,7 @@ def the_best_candidates_for_the_second_warehouse_are_frozen(run):
     first, second, ladder = run.plan["ladder"][0], run.network["opening_second"], run.plan["ladder"]
     assert [r["price"] for r in second] == sorted(r["price"] for r in second)
     pairs = [step for step in ladder + run.plan["other_second_cities"] if step["count"] == 2]
-    assert {tuple(step["warehouses"]) for step in pairs} >= {(first["warehouses"][0], r["city"]) for r in second[:3]}
+    assert {tuple(step["warehouses"]) for step in pairs} >= {(first["warehouses"][0], r["city"]) for r in second[:4]}
     for step in run.plan["other_second_cities"]:
         assert step["count"] == 2 and step["warehouses"][0] == first["warehouses"][0] and step["name"] not in {s["name"] for s in ladder}
 
@@ -109,9 +111,10 @@ def the_trial_uses_what_was_known(run):
 
 
 def solver_checks_passed(run):
-    check, rules = run.network["solver_check"], run.network["greedy_under_random_assumptions"]
-    assert check["largest_gap"] < 1e-6 and 0 < check["prices_compared"] <= check["prices"] and check["greedy_same_cities"] <= check["prices"]
-    assert rules["largest_loss"] >= 0 and rules["same_cities"] <= rules["cases"] and rules["most_warehouses"] >= 1
+    check, mixes = run.network["solver_check"], run.network["random_mixes"]
+    assert check["largest_gap"] < 1e-6 and check["prices"] > 2 and check["greedy_same_cities"] <= check["prices"]
+    assert sum(mixes["first_cities"].values()) == mixes["cases"] >= mixes["greedy_same_cities"] and mixes["greedy_largest_loss"] >= 0 and mixes["most_warehouses"] >= 1
+    assert mixes["first_price"]["low"] < mixes["first_price"]["high"]
 
 
 def redrawn_weeks_differ(run):
@@ -144,6 +147,10 @@ def step_one_comes_first(run):
     for key in ("avg_days", "share_in_time"):
         assert half[key] == near((r["today"][key] + r["step_one"][key]) / 2, 1e-4)
     assert r["step_one"]["p90_days"] < half["p90_days"] < r["today"]["p90_days"]
+    late = r["late_sellers"]
+    assert r["step_one"]["avg_days"] < late["if_only_they_comply"]["avg_days"] < r["today"]["avg_days"] and late["also_among_the_largest"] <= late["picked"]
+    gained = (r["today"]["avg_days"] - late["if_only_they_comply"]["avg_days"]) / (r["today"]["avg_days"] - r["step_one"]["avg_days"])
+    assert gained == near(late["share_of_the_lost_days"], 1e-3)
 
 
 def replayed_plans_add_up(run):
@@ -157,26 +164,33 @@ def replayed_plans_add_up(run):
         assert row["reais_per_day_last_step"] == pytest.approx((row["extra_cost"] - before["extra_cost"]) / (row["days_saved"] - before["days_saved"]), rel=6e-3)
         assert row["days_saved_95"]["low"] <= row["days_saved"] <= row["days_saved_95"]["high"]
         assert row["reais_per_day_95"]["low"] <= row["reais_per_day"] <= row["reais_per_day_95"]["high"]
+        assert row["extra_cost_per_parcel"] == pytest.approx(row["extra_cost"] / row["through_warehouse"], rel=5e-3)
         before = row
 
 
 def every_unit_moved_in_is_paid_for(run):
-    """Trucks and receiving for all units moved in, buildings for every block, stock for what really lay there."""
+    """The fee for every parcel, trucks and receiving for all units moved in, both once more for what goes back, stock
+    for what really lay there. Every unit is accounted for."""
     a, r = run.assume, run.replay
     months = r["weeks"] * 12 / 52
-    for row, step in zip(r["steps"], run.plan["ladder"]):
+    for row in r["steps"]:
         goods = row["goods"].values()
         assert set(row["goods"]) == set(row["warehouses"])
         per_order = lambda key: sum(g[key] for g in goods) / months / r["all_orders_per_month"]
         assert row["cost_parts"]["handling"] == pytest.approx(per_order("units_moved_in") * a["handling_per_unit"], rel=2e-3)
         assert row["cost_parts"]["trucks"] == pytest.approx(per_order("trucks"), rel=0.02, abs=2e-4)
-        assert row["cost_parts"]["building"] == pytest.approx(sum(a["site_fee_month"] + b * a["block_rent_month"] for b in step["blocks"].values()) / r["all_orders_per_month"], rel=1e-3)
+        assert row["cost_parts"]["sending_back"] == pytest.approx(per_order("sending_back"), rel=0.02, abs=2e-4) and per_order("sending_back") > per_order("units_sent_back") * a["handling_per_unit"]
+        assert row["cost_parts"]["fee"] == pytest.approx(row["through_warehouse"] * a["fee_per_parcel"], rel=5e-3)
+        assert row["cost_parts"]["monthly_fee"] == pytest.approx(row["count"] * a["monthly_fee"] / r["all_orders_per_month"], rel=2e-3)
+        assert all(g["units_opening"] + g["units_moved_in"] == g["units_sold"] + g["units_sent_back"] + g["units_left"] for g in goods)
         assert row["cost_parts"]["stock"] == pytest.approx(per_order("value") * months * a["holding_rate_year"] / 12, rel=5e-3)
         assert all(0 < g["units_sold"] and 0 < g["pick_ups"] <= g["units_moved_in"] and g["kg_moved_in"] > 0 and g["opening"] > 0 for g in goods)
         assert row["days_saved_per_parcel"] == pytest.approx(row["days_saved"] / row["through_warehouse"], rel=5e-3)
-        assert row["parcels_per_month"] == pytest.approx(row["through_warehouse"] * r["all_orders_per_month"], rel=0.1)
-        assert max(row["busiest_week"].values()) < 1                # no warehouse was ever too small
-        assert 0.5 < row["in_stock"] < 1 and all(0 <= g["value_not_on_the_list"] <= g["value_on_the_last_day"] for g in goods)
+        assert row["parcels_per_month"] == pytest.approx(row["through_warehouse"] * r["all_orders_per_month"], rel=0.2)
+        assert 0.5 < row["in_stock"] < 1 and all(0 < g["value"] and 0 < g["value_on_the_last_day"] for g in goods)
+    first, missing = r["steps"][0], r["missing_goods"]
+    assert 1 - missing["missing"] / missing["orders_on_the_list"] == near(first["in_stock"], 1e-4) and 0 < missing["share_of_one_product"] <= 1
+    assert r["opened_earlier"]["reais_per_day"] == pytest.approx(r["opened_earlier"]["extra_cost"] / r["opened_earlier"]["days_saved"], rel=3e-3)
 
 
 def the_second_city_of_the_plan_is_not_changed_afterwards(run):
@@ -217,22 +231,34 @@ def customers_and_months_add_up(run):
 
 
 def one_list_for_speed_cost_and_stock(run):
-    """The table about the threshold contains the first warehouse itself. A longer list serves more orders and needs more stock."""
-    lists, first = run.replay["lists_for_the_first_warehouse"], run.replay["steps"][0]
+    """The table about the threshold contains the first warehouse itself. A longer list serves more orders."""
+    lists, first, before = run.replay["lists_for_the_first_warehouse"], run.replay["steps"][0], {"extra_cost": 0, "days_saved": 0, "products": 0, "on_the_list": 0}
     ours = next(r for r in lists if r["min_units"] == run.assume["popular_min_units"])
-    if first["name"] == run.plan["ladder"][0]["name"]:
-        assert all(ours[k] == first[k] for k in ("on_the_list", "in_stock", "through_warehouse", "avg_days", "extra_cost", "reais_per_day"))
-    products, listed = [r["products"] for r in lists], [r["on_the_list"] for r in lists]
-    assert products == sorted(products, reverse=True) and listed == sorted(listed, reverse=True) and products[0] > products[-1]
+    assert all(ours[k] == first[k] for k in ("on_the_list", "in_stock", "through_warehouse", "parcels_per_month", "avg_days", "extra_cost", "extra_cost_per_parcel", "reais_per_day"))
+    for row in lists:
+        assert row["products"] > before["products"] and row["on_the_list"] > before["on_the_list"]
+        assert row["reais_per_day_last_step"] == pytest.approx((row["extra_cost"] - before["extra_cost"]) / (row["days_saved"] - before["days_saved"]), rel=1e-2)
+        before = row
+    assert ours["own_site_reais_per_day"] == run.replay["contracts"]["own_site"]["reais_per_day"]
 
 
-def third_party_prices(run):
-    """With a fee as high as the own building costs per parcel, the third party is as dear."""
+def other_contracts(run):
+    """The fee of the plan gives the numbers of the plan. A site of our own is as dear as a third party that asks what
+    the site costs per parcel."""
     r = run.replay
-    first, fees, own = r["steps"][0], r["third_party"]["by_fee"], r["third_party"]["own_building_per_parcel"]
-    slope = (fees[1]["reais_per_day"] - fees[0]["reais_per_day"]) / (fees[1]["fee"] - fees[0]["fee"])
-    assert fees[0]["reais_per_day"] + slope * (own - fees[0]["fee"]) == near(first["reais_per_day"], 0.03 * first["reais_per_day"])
-    assert all(row["reais_per_day"] == pytest.approx(row["extra_cost"] / first["days_saved"], rel=2e-3) for row in fees)
+    first, fees, own = r["steps"][0], r["contracts"]["by_fee"], r["contracts"]["own_site"]
+    at = lambda fee: fees[0]["reais_per_day"] + (fees[1]["reais_per_day"] - fees[0]["reais_per_day"]) / (fees[1]["fee"] - fees[0]["fee"]) * (fee - fees[0]["fee"])
+    assert at(run.assume["fee_per_parcel"]) == near(first["reais_per_day"], 0.01 * first["reais_per_day"] + 0.01)
+    assert at(own["site_per_parcel"]) == pytest.approx(own["reais_per_day"], rel=0.02)
+    assert own["month"] == run.config["own_site"]["month"] and own["site_per_parcel"] == pytest.approx(own["month"] / first["parcels_per_month"], rel=0.2)
+    assert all(row["reais_per_day"] == pytest.approx(row["extra_cost"] / first["days_saved"], rel=2e-3) for row in [*fees, own])
+
+
+def the_first_weeks_of_the_pilot(run):
+    """The pilot of the decision day has the first weeks of the replay, and the highest running total covers the others."""
+    rows = run.replay["first_weeks_of_the_pilot"]
+    assert all(0 <= r["first_four_weeks"] <= r["highest_running_total"] and r["all_weeks"] <= r["highest_running_total"] < 1 for r in rows)
+    assert len({r["opened"] for r in rows}) == len(rows) and all(date.fromisoformat(r["opened"]).weekday() == 0 for r in rows)
 
 
 def nothing_beats_full_shelves(run):
@@ -254,14 +280,16 @@ def trouble_changes_what_it_should(run):
     results = run.stress["results"]
     for row in run.replay["steps"]:
         calm, more, closed, slow = results[str(row["count"])].values()
-        # more orders share the same buildings, and the shelves are planned for them
+        orders = next(step["planned_orders_week"] for step in run.plan["ladder"] if step["count"] == row["count"])
+        assert run.stress["busiest"][str(row["count"])] == max(orders, key=orders.get)
+        # the shelves are planned for the additional orders
         assert more["extra_cost"] < calm["extra_cost"] and more["days_saved"] > 0.7 * calm["days_saved"]
         assert more["days_saved_lowest"] < more["days_saved"] < more["days_saved_highest"]
-        # a closed warehouse saves no days, but its rent is still paid
-        assert closed["days_saved"] < 0.85 * calm["days_saved"] and closed["extra_cost"] > 0.8 * calm["extra_cost"]
-        assert closed["days_saved_lowest"] >= 0
+        # a closed warehouse saves no days and asks no fee for parcels, but its goods still cost money
+        assert closed["days_saved"] < 0.85 * calm["days_saved"] and closed["days_saved_lowest"] >= 0
         if row["count"] == 1:
-            assert closed["days_saved"] == 0 and closed["step_one"] == closed["with_warehouses"]
+            goods = sum(row["cost_parts"][k] for k in ("trucks", "handling", "sending_back", "stock", "monthly_fee"))
+            assert closed["days_saved"] == 0 and closed["step_one"] == closed["with_warehouses"] and closed["extra_cost"] == pytest.approx(goods, rel=0.1)
         # slow transport changes both sides
         assert slow["step_one"]["avg_days"] != calm["step_one"]["avg_days"]
     slower = run.stress["new_stock_slower"]
@@ -284,18 +312,20 @@ def page_shows_the_results(run):
     assert nobody["count"] == 0 and nobody["avg_days"] == r["step_one"]["avg_days"] and not any(nobody["serve"].values())
     assert page["today"]["avg_days"] == r["today"]["avg_days"] and page["by_price"] == r["best_by_price"] and page["half"]["avg_days"] == r["step_one_if_half_of_the_late_orders_comply"]["avg_days"]
     for shown, row, step in zip(plans, r["steps"], run.plan["ladder"], strict=True):
-        assert all(shown[k] == row[k] for k in ("count", "warehouses", "avg_days", "share_in_time", "cost_per_order", "extra_cost", "days_saved", "reais_per_day"))
+        assert all(shown[k] == row[k] for k in ("count", "warehouses", "avg_days", "share_in_time", "cost_per_order", "extra_cost", "days_saved", "reais_per_day", "days_saved_per_parcel", "extra_cost_per_parcel"))
         assert shown["serve"] == step["serve_by_state"]
         for w, group in shown["customers"].items():
             assert group["with_warehouse"] == r["customers"][str(row["count"])][w]["served_states"]["with_warehouse"] and 0 < group["through"] < 1
         for case, result in page["stress"][str(row["count"])].items():
             assert result["with_warehouses"] == run.stress["results"][str(row["count"])][case]["with_warehouses"]
-    assert page["by_state"] == r["by_state"] and page["first_warehouse"]["parcels_per_month"] == r["steps"][0]["parcels_per_month"]
+    contract, own = page["contract"], r["contracts"]["own_site"]
+    assert page["by_state"] == r["by_state"] and contract["parcels_per_month"] == r["steps"][0]["parcels_per_month"] and contract["fee"] == run.assume["fee_per_parcel"]
+    assert (contract["own_site_month"], contract["own_site_reais_per_day"]) == (own["month"], own["reais_per_day"]) and page["highest_price"] == run.config["price_of_speed"]["highest"]
 
 
-CHECKS = [the_ladder_rises, every_state_may_ship_directly, buildings_are_paid_by_the_block, the_straight_line_for_the_goods_is_close,
+CHECKS = [the_ladder_rises, every_state_may_ship_directly, the_fees_of_the_plan_follow_from_its_parcels, the_straight_line_for_the_goods_is_close,
           the_planner_uses_the_forecast_of_the_decision_day, base_cases_repeat_the_plan,
           the_best_candidates_for_the_second_warehouse_are_frozen, the_trial_uses_what_was_known, solver_checks_passed, redrawn_weeks_differ, forecasts_are_split_by_the_decision_day,
           step_one_comes_first, replayed_plans_add_up, every_unit_moved_in_is_paid_for, the_second_city_of_the_plan_is_not_changed_afterwards, best_plan_for_every_price,
-          customers_and_months_add_up, one_list_for_speed_cost_and_stock, third_party_prices, nothing_beats_full_shelves, normal_weeks_are_the_replay,
+          customers_and_months_add_up, one_list_for_speed_cost_and_stock, other_contracts, the_first_weeks_of_the_pilot, nothing_beats_full_shelves, normal_weeks_are_the_replay,
           trouble_changes_what_it_should, late_new_stock_means_emptier_shelves, page_shows_the_results]

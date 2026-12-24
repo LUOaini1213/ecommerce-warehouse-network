@@ -22,11 +22,12 @@ RUN = "import " + ", ".join(STEPS) + "\n" + "\n".join(f"{step}.main()" for step 
 
 
 def small_platform():
-    """The invented platform has about 75 times fewer orders, so its warehouses and its stock cost less."""
+    """The invented platform has about 75 times fewer orders: its popular goods sell fewer units, and its stock costs less."""
     config = load_config(ROOT / "config" / "assumptions.json")
-    for key, base in (("site_fee_month", 60), ("block_rent_month", 90), ("holding_rate_year", 0.02)):
-        config["assumptions"][key].update(base=base, low=base / 2, high=base * 2)
-    config["price_of_speed"]["highest"] = 8
+    for key, base, low, high in (("popular_min_units", 3, 1, 5), ("holding_rate_year", 0.02, 0.01, 0.04), ("fee_per_parcel", 5, 2, 10), ("monthly_fee", 5, 0, 50)):
+        config["assumptions"][key].update(base=base, low=low, high=high)
+    config["price_of_speed"]["highest"] = 12
+    config["own_site"]["month"] = 200
     return config
 
 
@@ -74,18 +75,20 @@ def test_today_and_step_one_from_plain_sql(run, database):
 
 
 def test_orders_on_the_list_from_plain_sql(run, database):
-    """How many orders of the first warehouse contain listed products only? The list of 2 April counts until
-    the end of April, then a new one starts on the first day of every month."""
-    states = [s for s, w in run.plan["ladder"][0]["serve_by_state"].items() if w]
-    lines = database.execute("""SELECT o.order_id, o.bought_at, c.state, i.product_id FROM raw_orders o JOIN raw_customers c USING (customer_id)
-                                JOIN raw_items i USING (order_id)""").df()
+    """How many orders of the first warehouse contain listed products only? The list of 2 April counts until the end of
+    April, then a new one starts on the first day of every month. Every list is fixed two weeks earlier, and goods that
+    mostly come from the state of the warehouse are not on it."""
+    states, (warehouse,) = [s for s, w in run.plan["ladder"][0]["serve_by_state"].items() if w], run.plan["ladder"][0]["warehouses"]
+    lines = database.execute("""SELECT o.order_id, o.bought_at, c.state, i.product_id, s.state AS origin FROM raw_orders o JOIN raw_customers c USING (customer_id)
+                                JOIN raw_items i USING (order_id) JOIN raw_sellers s USING (seller_id)""").df()
     test = lines[(lines.bought_at >= "2018-04-02") & (lines.bought_at < "2018-08-20") & lines.state.isin(states)]
     listed = {}
     for order, rows in test.groupby("order_id"):
         when = rows.bought_at.iloc[0]
-        day = max(pd.Timestamp("2018-04-02"), when.to_period("M").start_time)
-        past = lines[(lines.bought_at >= day - pd.Timedelta(days=90)) & (lines.bought_at < day)].product_id.value_counts()
-        listed[order] = all(past.get(p, 0) >= 3 for p in rows.product_id)
+        fixed = max(pd.Timestamp("2018-04-02"), when.to_period("M").start_time) - pd.Timedelta(days=14)
+        past = lines[(lines.bought_at >= fixed - pd.Timedelta(days=90)) & (lines.bought_at < fixed)]
+        origins = [past[past.product_id == p].origin.value_counts() for p in rows.product_id]
+        listed[order] = all(o.sum() >= 3 and min(o[o == o.max()].index) != warehouse for o in origins)
     assert run.replay["steps"][0]["on_the_list"] == pytest.approx(sum(listed.values()) / len(listed), abs=1e-4)
 
 
@@ -99,5 +102,9 @@ def test_late_sellers_are_picked_with_past_orders(run, database):
     r = run.replay["late_sellers"]
     worst = past.groupby("seller_id").late.sum().nlargest(r["picked"]).index
     assert 0.05 < r["share_of_the_lost_days"] < 0.7
-    assert r["share_of_the_lost_days"] == pytest.approx(test.late[test.seller_id.isin(worst)].sum() / test.late.sum(), abs=1e-3)
-    assert r["sellers"] == test.seller_id.nunique()
+    theirs = test.seller_id.isin(worst)
+    assert r["share_of_the_lost_days"] == pytest.approx(test.late[theirs].sum() / test.late.sum(), abs=1e-3)
+    assert r["sellers"] == test.seller_id.nunique() and r["also_among_the_largest"] == len(set(worst) & set(past.groupby("seller_id").size().nlargest(r["picked"]).index))
+    # if only they hand over in time, their parcels arrive as many days earlier as they were late
+    only = test.total_days - test.late.where(theirs, 0)
+    assert (r["if_only_they_comply"]["avg_days"], r["if_only_they_comply"]["share_in_time"]) == pytest.approx((only.mean(), (only <= 7).mean()), abs=1e-3)
