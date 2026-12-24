@@ -156,6 +156,7 @@ def test_the_runner_survives_unreadable_output(tmp_path):
 def test_web_page_needs_no_network():
     for name in ("index.html", "style.css", "app.js"):
         text = (ROOT / "web" / name).read_text(encoding="utf-8")
+        text = text.replace('<a href="https://github.com/LUOaini1213/ecommerce-warehouse-network">', "")      # a link to click, nothing is loaded from it
         links = [u for u in re.findall(r"https?://[^\s\"')]+", text) if "www.w3.org" not in u]
         assert links == [], name
         assert "fetch(" not in text and "@import" not in text
